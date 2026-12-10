@@ -274,6 +274,17 @@
 
             const fetchProfile = async (userId) => {
                 const { data } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).single();
+                
+                // AUTO-OWNER CHECK
+                const userEmail = session?.user?.email;
+                let assignedRole = data.role;
+                if (userEmail === 'astrowfrfr@gmail.com') {
+                    assignedRole = 'owner';
+                    if (data.role !== 'owner') {
+                        await window.supabaseClient.from('profiles').update({ role: 'owner' }).eq('id', userId);
+                    }
+                }
+
                 if (data) {
                     if (!data.username) setNeedsUsername(true);
                     else {
@@ -282,7 +293,7 @@
                         setRp(data.rp);
                         setWins(data.wins || 0);
                         setLosses(data.losses || 0);
-                        setUserRole(data.role);
+                        setUserRole(assignedRole);
                         setStreak(data.streak || 0);
                         setGamesPlayed(data.games_played || 0);
                         setLastNameChange(data.last_name_change);
@@ -492,7 +503,7 @@
                                 <input type="color" value={clanColor} onChange={(e) => setClanColor(e.target.value)} className="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
                             </div>
                             
-                            <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-600 p-4 rounded-xl cursor-pointer hover:border-blue-500">
+                            <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-600 p-4 rounded-xl cursor-pointer hover:border-blue-500 relative">
                                 <span className="text-2xl mb-2">🖼️</span>
                                 <span className="text-xs text-gray-400 font-bold">Tap to Import Logo</span>
                                 <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
@@ -650,7 +661,7 @@
                                         {['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE', 'OL1', 'OL2'].map(pos => (
                                             <div key={pos} onClick={() => setSelectingPos(pos)} className="flex flex-col bg-gray-900 border border-gray-800 p-2 rounded-lg cursor-pointer hover:border-blue-500">
                                                 <span className="text-[10px] text-gray-500 font-bold">{pos}</span>
-                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].name} <span className="text-yellow-400">{lineup[pos].ovr}</span></span> : <span className="text-xs text-blue-400">Select Player →</span>}
+                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].player_name} <span className="text-yellow-400">{lineup[pos].player_ovr}</span></span> : <span className="text-xs text-blue-400">Select Player →</span>}
                                             </div>
                                         ))}
                                     </div>
@@ -661,7 +672,7 @@
                                         {['EDGE1', 'EDGE2', 'DT', 'LB1', 'LB2', 'CB1', 'CB2', 'S'].map(pos => (
                                             <div key={pos} onClick={() => setSelectingPos(pos)} className="flex flex-col bg-gray-900 border border-gray-800 p-2 rounded-lg cursor-pointer hover:border-red-500">
                                                 <span className="text-[10px] text-gray-500 font-bold">{pos}</span>
-                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].name} <span className="text-yellow-400">{lineup[pos].ovr}</span></span> : <span className="text-xs text-red-400">Select Player →</span>}
+                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].player_name} <span className="text-yellow-400">{lineup[pos].player_ovr}</span></span> : <span className="text-xs text-red-400">Select Player →</span>}
                                             </div>
                                         ))}
                                     </div>
@@ -744,9 +755,15 @@
                             <div className="p-4 space-y-6 animate-fade-in">
                                 <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-gray-800 pb-2">SETTINGS</h2>
                                 
+                                {userRole && (
+                                    <div className="bg-yellow-900/30 border border-yellow-600 p-4 rounded-xl mb-4 backdrop-blur-sm">
+                                        <h3 className="font-bold text-yellow-500 mb-2">Owner / Staff Tools</h3>
+                                        <button onClick={() => setShowAdminPanel(true)} className="w-full bg-yellow-600 text-black font-bold py-3 rounded-xl">Open Admin Panel</button>
+                                    </div>
+                                )}
+
                                 <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
                                     <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Profile Edits</h3>
-                                    
                                     <div className="space-y-2">
                                         <label className="text-xs text-gray-500 font-bold">Username (3-day cooldown)</label>
                                         <div className="flex gap-2">
@@ -758,7 +775,6 @@
                                             }} className="bg-blue-600 px-4 rounded font-bold text-xs">Save</button>
                                         </div>
                                     </div>
-
                                     <div className="space-y-2">
                                         <label className="text-xs text-gray-500 font-bold">Clan Name (10-day cooldown)</label>
                                         <div className="flex gap-2">
@@ -772,14 +788,6 @@
                                     </div>
                                 </div>
 
-                                {/* Admin Panel Link */}
-                                {userRole && (
-                                    <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
-                                        <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Staff Controls</h3>
-                                        <button onClick={() => setShowAdminPanel(true)} className="w-full bg-yellow-600/20 text-yellow-500 py-3 rounded-xl font-bold border border-yellow-900/50">Open Owner Panel</button>
-                                    </div>
-                                )}
-
                                 <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
                                     <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Account</h3>
                                     <button onClick={logout} className="w-full bg-red-600/20 text-red-500 py-3 rounded-xl font-bold border border-red-900/50">Log Out</button>
@@ -788,7 +796,6 @@
                         )}
                     </div>
 
-                    {/* Nav Bar */}
                     {!openingPack && activeTab !== 'match' && (
                         <div className="bg-black/90 border-t border-gray-800 p-2 flex justify-around absolute bottom-0 w-full z-20 pb-safe backdrop-blur-md">
                             <NavBtn icon="🏠" label="Home" active={activeTab === 'menu'} onClick={() => navigate('menu')} />
@@ -799,7 +806,6 @@
                         </div>
                     )}
 
-                    {/* Admin Panel */}
                     {userRole && <DraggableAdminBtn onClick={() => { playSound('sfx-click'); setShowAdminPanel(true); }} isOwner={userRole === 'owner'} />}
 
                     {showAdminPanel && (
