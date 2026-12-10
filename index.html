@@ -12,58 +12,158 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700;900&family=Inter:wght@400;600;700;800&display=swap');
-        html, body { margin: 0; padding: 0; height: 100%; width: 100%; background-color: #050507; color: #fff; font-family: 'Inter', sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;700;900&family=Inter:wght@400;600;700;800;900&display=swap');
+        
+        html, body {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            background-color: #020617; color: #fff;
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none;
+        }
         .font-oswald { font-family: 'Oswald', sans-serif; }
-        ::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-track { background: #111; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
-        #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-        .animated-bg { background: radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.22) 0%, transparent 65%); }
-        .perspective-1000 { perspective: 1000px; } .transform-style-3d { transform-style: preserve-3d; } .backface-hidden { backface-visibility: hidden; } .rotate-y-180 { transform: rotateY(180deg); }
-        .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
-        .card-hover:hover { transform: scale(1.03) translateY(-3px); }
+        .font-bebas { font-family: 'Bebas Neue', sans-serif; }
 
-        /* CUSTOM PROGRAM FRAMES */
-        /* MOST FEARED (Voided) */
-        .frame-most-feared {
-            background: radial-gradient(circle at 50% 35%, #450a0a 0%, #1a0505 55%, #09090b 100%);
-            border: 2.5px solid #ea580c;
-            box-shadow: 0 0 28px rgba(234, 88, 12, 0.75), inset 0 0 22px rgba(220, 38, 38, 0.65);
-        }
-        .badge-most-feared {
-            background: linear-gradient(90deg, #1f2937 0%, #450a0a 20%, #7f1d1d 50%, #450a0a 80%, #1f2937 100%);
-            border-top: 1.5px solid #f97316;
-            border-bottom: 1.5px solid #ea580c;
-            text-shadow: 0 0 8px rgba(251, 146, 60, 0.9);
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+
+        /* BLUE STARFIELD CANVAS */
+        #starfield {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 25%, #0c244a 0%, #050d1f 55%, #01030a 100%);
         }
 
-        /* ZERO CHILL (Grandmaster) */
-        .frame-zero-chill {
-            background: radial-gradient(circle at 50% 35%, #083344 0%, #0f172a 60%, #020617 100%);
-            border: 2.5px solid #67e8f9;
-            box-shadow: 0 0 25px rgba(34, 211, 238, 0.65), inset 0 0 20px rgba(56, 189, 248, 0.45);
+        /* HOLLOW BEBAS NEUE FILL TEXT (INSPIRED BY SFA 7-44 GRAPHIC) */
+        .bebas-outline {
+            font-family: 'Bebas Neue', sans-serif;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(255, 255, 255, 0.35);
+            letter-spacing: 0.06em;
         }
-        .badge-zero-chill {
-            background: linear-gradient(90deg, #164e63 0%, #0e7490 50%, #164e63 100%);
-            border-top: 1.5px solid #cffafe;
-            border-bottom: 1.5px solid #22d3ee;
-            text-shadow: 0 0 8px rgba(165, 243, 252, 0.9);
-        }
-
-        /* GOLDEN TICKET (Superstar) */
-        .frame-golden-ticket {
-            background: radial-gradient(circle at 50% 35%, #422006 0%, #18181b 60%, #09090b 100%);
-            border: 2.5px solid #facc15;
-            box-shadow: 0 0 22px rgba(250, 204, 21, 0.6), inset 0 0 18px rgba(234, 179, 8, 0.35), 0 0 10px rgba(56, 189, 248, 0.4);
-        }
-        .badge-golden-ticket {
-            background: linear-gradient(90deg, #27272a 0%, #713f12 35%, #854d0e 50%, #713f12 65%, #27272a 100%);
-            border-top: 1.5px solid #fef08a;
-            border-bottom: 1.5px solid #eab308;
-            text-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+        .bebas-fill {
+            font-family: 'Bebas Neue', sans-serif;
+            background: linear-gradient(180deg, #ffffff 0%, #93c5fd 55%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.06em;
+            filter: drop-shadow(0 0 18px rgba(59, 130, 246, 0.65));
         }
 
-        .glow-secret { box-shadow: 0 0 30px rgba(234,179,8,0.8), inset 0 0 15px rgba(234,179,8,0.4); border-color: #eab308; }
-        .glow-legendary { box-shadow: 0 0 18px rgba(245,158,11,0.5); border-color: #f59e0b; }
+        /* 3D FLIP & HOVER */
+        .perspective-1000 { perspective: 1200px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .card-hover { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+        .card-hover:hover { transform: translateY(-4px) scale(1.02); }
+
+        /* SHIMMER & ANIMATED MATERIAL OVERLAYS */
+        @keyframes metalShimmer {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            100% { transform: translateX(240%) skewX(-22deg); }
+        }
+        @keyframes electricPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+        @keyframes magmaGlow {
+            0%, 100% { box-shadow: 0 0 24px rgba(234, 88, 12, 0.8), inset 0 0 20px rgba(220, 38, 38, 0.7); }
+            50% { box-shadow: 0 0 38px rgba(249, 115, 22, 1), inset 0 0 28px rgba(239, 68, 68, 0.9); }
+        }
+        .shimmer-sweep::after {
+            content: "";
+            position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            animation: metalShimmer 3.4s infinite ease-in-out;
+            pointer-events: none; z-index: 15;
+        }
+
+        /* TIERED CARD MATERIALS & BORDERS */
+        /* 1. BRONZE - INDUSTRIAL SCRATCHED BRONZE & STEEL CORNERS */
+        .mat-bronze {
+            background: linear-gradient(145deg, #432818 0%, #1c1917 50%, #291d16 100%);
+            border: 3px solid #9a5b2e;
+            box-shadow: inset 0 0 0 2px #292524, 0 6px 16px rgba(0,0,0,0.75);
+        }
+        /* 2. SILVER - POLISHED CHROME & LAYERED BEVELS */
+        .mat-silver {
+            background: linear-gradient(145deg, #94a3b8 0%, #334155 45%, #cbd5e1 100%);
+            border: 3px solid #e2e8f0;
+            box-shadow: inset 0 0 0 2px #475569, 0 6px 18px rgba(148,163,184,0.35);
+        }
+        /* 3. PLATINUM / JADE / EPIC - METALLIC LAYERED EDGES */
+        .mat-platinum {
+            background: linear-gradient(145deg, #0e7490 0%, #0f172a 55%, #155e75 100%);
+            border: 3px solid #38bdf8;
+            box-shadow: inset 0 0 0 2px #0284c7, 0 0 16px rgba(56,189,248,0.4);
+        }
+        .mat-epic {
+            background: linear-gradient(145deg, #6b21a8 0%, #18181b 55%, #86198f 100%);
+            border: 3px solid #e879f9;
+            box-shadow: inset 0 0 0 2px #a21caf, 0 0 18px rgba(232,121,249,0.45);
+        }
+        .mat-jade {
+            background: linear-gradient(145deg, #065f46 0%, #090d16 55%, #047857 100%);
+            border: 3px solid #34d399;
+            box-shadow: inset 0 0 0 2px #059669, 0 0 18px rgba(52,211,153,0.45);
+        }
+        /* 4. LEGENDARY - INTRICATE GOLD FILIGREE */
+        .mat-legendary {
+            background: linear-gradient(145deg, #92400e 0%, #1c1917 48%, #b45309 100%);
+            border: 3px solid #fbbf24;
+            box-shadow: inset 0 0 0 2px #d97706, 0 0 22px rgba(251,191,36,0.55);
+        }
+        /* 5. SUPERSTAR -> GOLDEN TICKET (GOLD + CHROME + ELECTRIC CYAN ARCS) */
+        .mat-golden-ticket {
+            background: radial-gradient(circle at 50% 30%, #713f12 0%, #18181b 58%, #09090b 100%);
+            border: 3.5px solid #facc15;
+            box-shadow: inset 0 0 0 2px #e2e8f0, 0 0 26px rgba(250, 204, 21, 0.7), 0 0 12px rgba(56, 189, 248, 0.55);
+        }
+        /* 6. GRANDMASTER -> ZERO CHILL (FROSTED ICE & SNOWFLAKES) */
+        .mat-zero-chill {
+            background: radial-gradient(circle at 50% 30%, #0e7490 0%, #0f172a 58%, #020617 100%);
+            border: 3.5px solid #a5f3fc;
+            box-shadow: inset 0 0 0 2px #22d3ee, 0 0 28px rgba(34, 211, 238, 0.75);
+        }
+        /* 7. VOIDED -> MOST FEARED (MAGMA CRACKS & OBSIDIAN SPIKES) */
+        .mat-most-feared {
+            background: radial-gradient(circle at 50% 30%, #7f1d1d 0%, #180404 58%, #050505 100%);
+            border: 3.5px solid #f97316;
+            animation: magmaGlow 2.4s infinite ease-in-out;
+        }
+        /* 8. SECRET -> CANTON LTD */
+        .mat-secret {
+            background: radial-gradient(circle at 50% 30%, #854d0e 0%, #09090b 65%, #000000 100%);
+            border: 3.5px solid #fde047;
+            box-shadow: inset 0 0 0 2px #eab308, 0 0 30px rgba(253, 224, 71, 0.85);
+        }
+
+        /* PACK OPENING SHAKE & RIP ANIMATIONS */
+        @keyframes packShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-6px, -4px) rotate(-2deg); }
+            30% { transform: translate(6px, 3px) rotate(2deg); }
+            45% { transform: translate(-8px, 2px) rotate(-3deg); }
+            60% { transform: translate(8px, -3px) rotate(3deg); }
+            75% { transform: translate(-4px, 4px) rotate(-1.5deg); }
+            90% { transform: translate(4px, -2px) rotate(1.5deg); }
+        }
+        @keyframes screenImpactShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-10px, 8px); }
+            40% { transform: translate(10px, -8px); }
+            60% { transform: translate(-7px, -5px); }
+            80% { transform: translate(7px, 5px); }
+        }
+        @keyframes packPopReveal {
+            0% { transform: scale(0.35) rotateY(90deg); opacity: 0; }
+            70% { transform: scale(1.08) rotateY(-6deg); opacity: 1; }
+            100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+        }
+        .animate-pack-shake { animation: packShake 0.55s infinite; }
+        .animate-screen-shake { animation: screenImpactShake 0.45s ease-out; }
+        .animate-card-burst { animation: packPopReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         .draggable-btn { position: absolute; z-index: 100; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #991b1b); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.6); cursor: grab; touch-action: none; border: 2px solid rgba(255,255,255,0.2); }
         .draggable-btn:active { cursor: grabbing; transform: scale(0.95); }
@@ -72,17 +172,56 @@
 </head>
 <body>
     <canvas id="starfield"></canvas>
+    
+    <!-- AUDIO ASSETS (GitHub intro.mp4 + Sound Library SFX) -->
+    <audio id="intro-music" preload="auto"><source src="./intro.mp4" type="video/mp4"><source src="/intro.mp4" type="video/mp4"></audio>
     <audio id="bg-music" loop><source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg"></audio>
-    <audio id="sfx-click"><source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" type="audio/mpeg"></audio>
-    <audio id="sfx-pack"><source src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfx-click" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfx-flip" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2073/2073-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfx-pack-rip" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" type="audio/mpeg"></audio>
+    <audio id="sfx-pack-elite" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3" type="audio/mpeg"></audio>
 
-    <div id="root" class="h-full w-full relative"></div>
+    <div id="root" class="h-full w-full relative z-10"></div>
 
     <script>
-        const canvas = document.getElementById('starfield'); const ctx = canvas.getContext('2d'); let stars = [];
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } window.addEventListener('resize', resize); resize();
-        for(let i=0; i<100; i++) stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, size: Math.random()*2, speed: Math.random()*0.5 + 0.1 });
-        function animate() { ctx.clearRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "rgba(255,255,255,0.8)"; stars.forEach(s => { s.y += s.speed; if(s.y > canvas.height) { s.y = 0; s.x = Math.random()*canvas.width; } ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); }); requestAnimationFrame(animate); } animate();
+        // FLOWING BLUE STARFIELD BACKGROUND
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 160; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2.2 + 0.4,
+                speedY: Math.random() * 0.65 + 0.15,
+                speedX: (Math.random() - 0.5) * 0.2,
+                alpha: Math.random() * 0.75 + 0.25,
+                hue: Math.random() > 0.35 ? '190, 225, 255' : '96, 165, 250'
+            });
+        }
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                s.y += s.speedY;
+                s.x += s.speedX;
+                if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+                if (s.x > canvas.width) s.x = 0;
+                if (s.x < 0) s.x = canvas.width;
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(${s.hue}, ${s.alpha})`;
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
 
         const SUPABASE_URL = "https://lvfqbyfzvhypwpcxjsrt.supabase.co";
         const SUPABASE_KEY = "sb_publishable_H0nYIXIwIFHEGToZRcAwMQ_9ZSYjNNF";
@@ -92,27 +231,24 @@
     <script type="text/babel">
         const { useState, useEffect, useRef, useMemo } = React;
 
-        // PROGRAM & RARITY MAPPING
-        // Voided -> MOST FEARED
-        // Grandmaster (I-IV) -> ZERO CHILL
-        // Superstar (I-III) -> GOLDEN TICKET
+        // PROGRAM & MATERIAL DEFINITIONS
         const RARITY_TIERS = {
-            "Voided": { program: "MOST FEARED", frameClass: "frame-most-feared", badgeClass: "badge-most-feared", ovrColor: "text-orange-400", color: "from-red-950 to-black border-orange-500 text-orange-200", minOvr: 150, maxOvr: 250 },
-            "Secret": { program: "CANTON LTD", frameClass: "glow-secret border-yellow-400 bg-gradient-to-b from-yellow-950 via-zinc-900 to-black", badgeClass: "bg-yellow-600/30 border-y border-yellow-400 text-yellow-200", ovrColor: "text-yellow-300", color: "from-black to-gray-900 border-yellow-500 text-yellow-200", minOvr: 98, maxOvr: 99 },
-            "Grandmaster IV": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 97, maxOvr: 97 },
-            "Grandmaster III": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 96, maxOvr: 96 },
-            "Grandmaster II": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 95, maxOvr: 95 },
-            "Grandmaster I": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 94, maxOvr: 94 },
-            "Grandmaster": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 93, maxOvr: 93 },
-            "Superstar III": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 91, maxOvr: 92 },
-            "Superstar II": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 89, maxOvr: 90 },
-            "Superstar": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 87, maxOvr: 88 },
-            "Legendary": { program: "ALL-MADDEN", frameClass: "glow-legendary border-amber-400 bg-gradient-to-b from-amber-800 to-zinc-950", badgeClass: "bg-amber-600/40 border-y border-amber-300 text-amber-100", ovrColor: "text-amber-300", color: "from-yellow-700 to-amber-500 border-yellow-300", minOvr: 84, maxOvr: 86 },
-            "Jade": { program: "EMERALD", frameClass: "border-emerald-400 bg-gradient-to-b from-emerald-900 to-zinc-950", badgeClass: "bg-emerald-700/40 border-y border-emerald-400 text-emerald-100", ovrColor: "text-emerald-300", color: "from-emerald-900 to-green-600 border-green-400", minOvr: 81, maxOvr: 83 },
-            "Epic": { program: "PHENOM", frameClass: "border-fuchsia-400 bg-gradient-to-b from-purple-900 to-zinc-950", badgeClass: "bg-purple-700/40 border-y border-fuchsia-400 text-fuchsia-100", ovrColor: "text-fuchsia-300", color: "from-purple-900 to-fuchsia-700 border-fuchsia-400", minOvr: 77, maxOvr: 80 },
-            "Platinum": { program: "CORE ELITE", frameClass: "border-cyan-400 bg-gradient-to-b from-blue-900 to-zinc-950", badgeClass: "bg-blue-700/40 border-y border-cyan-400 text-cyan-100", ovrColor: "text-cyan-300", color: "from-blue-900 to-cyan-700 border-cyan-400", minOvr: 72, maxOvr: 76 },
-            "Silver": { program: "CORE SILVER", frameClass: "border-gray-400 bg-gradient-to-b from-gray-700 to-zinc-950", badgeClass: "bg-gray-600/40 border-y border-gray-300 text-gray-100", ovrColor: "text-gray-200", color: "from-gray-600 to-gray-400 border-gray-300 text-white", minOvr: 66, maxOvr: 71 },
-            "Bronze": { program: "CORE BRONZE", frameClass: "border-amber-700 bg-gradient-to-b from-orange-950 to-zinc-950", badgeClass: "bg-orange-800/40 border-y border-amber-600 text-amber-200", ovrColor: "text-amber-400", color: "from-orange-900 to-amber-700 border-amber-600 text-amber-100", minOvr: 60, maxOvr: 65 }
+            "Voided": { program: "MOST FEARED", matClass: "mat-most-feared shimmer-sweep", accent: "#f97316", glowHex: "rgba(249, 115, 22, 0.9)", packGlow: "shadow-[0_0_80px_rgba(249,115,22,0.95)] border-orange-500", minOvr: 150, maxOvr: 250 },
+            "Secret": { program: "CANTON LTD", matClass: "mat-secret shimmer-sweep", accent: "#fde047", glowHex: "rgba(253, 224, 71, 0.9)", packGlow: "shadow-[0_0_75px_rgba(253,224,71,0.9)] border-yellow-300", minOvr: 98, maxOvr: 99 },
+            "Grandmaster IV": { program: "ZERO CHILL", matClass: "mat-zero-chill shimmer-sweep", accent: "#67e8f9", glowHex: "rgba(34, 211, 238, 0.9)", packGlow: "shadow-[0_0_75px_rgba(34,211,238,0.95)] border-cyan-300", minOvr: 97, maxOvr: 97 },
+            "Grandmaster III": { program: "ZERO CHILL", matClass: "mat-zero-chill shimmer-sweep", accent: "#67e8f9", glowHex: "rgba(34, 211, 238, 0.9)", packGlow: "shadow-[0_0_75px_rgba(34,211,238,0.95)] border-cyan-300", minOvr: 96, maxOvr: 96 },
+            "Grandmaster II": { program: "ZERO CHILL", matClass: "mat-zero-chill shimmer-sweep", accent: "#67e8f9", glowHex: "rgba(34, 211, 238, 0.9)", packGlow: "shadow-[0_0_75px_rgba(34,211,238,0.95)] border-cyan-300", minOvr: 95, maxOvr: 95 },
+            "Grandmaster I": { program: "ZERO CHILL", matClass: "mat-zero-chill shimmer-sweep", accent: "#67e8f9", glowHex: "rgba(34, 211, 238, 0.9)", packGlow: "shadow-[0_0_75px_rgba(34,211,238,0.95)] border-cyan-300", minOvr: 94, maxOvr: 94 },
+            "Grandmaster": { program: "ZERO CHILL", matClass: "mat-zero-chill shimmer-sweep", accent: "#67e8f9", glowHex: "rgba(34, 211, 238, 0.9)", packGlow: "shadow-[0_0_75px_rgba(34,211,238,0.95)] border-cyan-300", minOvr: 93, maxOvr: 93 },
+            "Superstar III": { program: "GOLDEN TICKET", matClass: "mat-golden-ticket shimmer-sweep", accent: "#facc15", glowHex: "rgba(250, 204, 21, 0.9)", packGlow: "shadow-[0_0_70px_rgba(250,204,21,0.9)] border-yellow-400", minOvr: 91, maxOvr: 92 },
+            "Superstar II": { program: "GOLDEN TICKET", matClass: "mat-golden-ticket shimmer-sweep", accent: "#facc15", glowHex: "rgba(250, 204, 21, 0.9)", packGlow: "shadow-[0_0_70px_rgba(250,204,21,0.9)] border-yellow-400", minOvr: 89, maxOvr: 90 },
+            "Superstar": { program: "GOLDEN TICKET", matClass: "mat-golden-ticket shimmer-sweep", accent: "#facc15", glowHex: "rgba(250, 204, 21, 0.9)", packGlow: "shadow-[0_0_70px_rgba(250,204,21,0.9)] border-yellow-400", minOvr: 87, maxOvr: 88 },
+            "Legendary": { program: "ALL-MADDEN", matClass: "mat-legendary shimmer-sweep", accent: "#fbbf24", glowHex: "rgba(245, 158, 11, 0.8)", packGlow: "shadow-[0_0_60px_rgba(245,158,11,0.85)] border-amber-400", minOvr: 84, maxOvr: 86 },
+            "Jade": { program: "EMERALD", matClass: "mat-jade", accent: "#34d399", glowHex: "rgba(16, 185, 129, 0.8)", packGlow: "shadow-[0_0_55px_rgba(16,185,129,0.85)] border-emerald-400", minOvr: 81, maxOvr: 83 },
+            "Epic": { program: "PHENOM", matClass: "mat-epic", accent: "#e879f9", glowHex: "rgba(217, 70, 239, 0.8)", packGlow: "shadow-[0_0_55px_rgba(217,70,239,0.85)] border-fuchsia-400", minOvr: 77, maxOvr: 80 },
+            "Platinum": { program: "CORE ELITE", matClass: "mat-platinum", accent: "#38bdf8", glowHex: "rgba(56, 189, 248, 0.75)", packGlow: "shadow-[0_0_50px_rgba(56,189,248,0.8)] border-sky-400", minOvr: 72, maxOvr: 76 },
+            "Silver": { program: "CORE SILVER", matClass: "mat-silver", accent: "#cbd5e1", glowHex: "rgba(34, 197, 94, 0.75)", packGlow: "shadow-[0_0_50px_rgba(34,197,94,0.85)] border-green-400", minOvr: 66, maxOvr: 71 },
+            "Bronze": { program: "CORE BRONZE", matClass: "mat-bronze", accent: "#d97706", glowHex: "rgba(34, 197, 94, 0.75)", packGlow: "shadow-[0_0_50px_rgba(34,197,94,0.85)] border-green-400", minOvr: 60, maxOvr: 65 }
         };
 
         const RANK_TIERS = [
@@ -130,39 +266,38 @@
             { id: 'legend', name: 'SlackedOut Legend', ovr: 115, desc: 'Voided-tier CPU boss squad. Maximum challenge.', color: 'border-purple-500 text-purple-300', badge: 'bg-purple-900/40' }
         ];
 
-        // Generate 6-stat grid tailored to card program & position (matches Zero Chill, Golden Ticket, Most Feared images)
-        const getCardStats = (ovr, pos, rarity) => {
+        // FULL 8 KEY ATTRIBUTES FOR BACK OF CARD (Matches Caleb Downs Card Back Image)
+        const getFullPlayerBio = (name, ovr, pos, rarity) => {
             const cap = (n) => Math.max(55, Math.min(250, Math.round(n)));
-            if (rarity === "Voided") {
-                return [
-                    { label: "SPD", val: cap(ovr - 2) },
-                    { label: "ACC", val: cap(ovr) },
-                    { label: "TAK", val: cap(pos === "QB" || pos === "WR" || pos === "RB" ? ovr - 18 : ovr + 2) },
-                    { label: "POW", val: cap(ovr - 1) },
-                    { label: "BKS", val: cap(pos === "QB" || pos === "WR" || pos === "RB" ? ovr - 22 : ovr) },
-                    { label: "PUR", val: cap(ovr - 3) }
-                ];
-            }
-            if (rarity.startsWith("Superstar")) {
-                // GOLDEN TICKET stats: SPD, THP, RUN, DAC, MAC, SAC
-                return [
-                    { label: "SPD", val: cap(ovr + 1) },
-                    { label: "THP", val: cap(pos === "QB" ? ovr + 3 : ovr - 12) },
-                    { label: "RUN", val: cap(ovr) },
-                    { label: "DAC", val: cap(pos === "QB" ? ovr + 1 : ovr - 15) },
-                    { label: "MAC", val: cap(pos === "QB" ? ovr + 2 : ovr - 14) },
-                    { label: "SAC", val: cap(pos === "QB" ? ovr + 3 : ovr - 13) }
-                ];
-            }
-            // ZERO CHILL (Grandmaster) & standard stats: SPD, ACC, AGI, COD, CTH, JMP
-            return [
-                { label: "SPD", val: cap(ovr + 1) },
-                { label: "ACC", val: cap(ovr + 2) },
-                { label: "AGI", val: cap(ovr) },
-                { label: "COD", val: cap(ovr - 1) },
-                { label: "CTH", val: cap(["WR", "TE", "RB", "CB", "S"].includes(pos) ? ovr + 2 : ovr - 10) },
-                { label: "JMP", val: cap(ovr + 1) }
+            // Deterministic jersey & measurables based on name hash
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
+            const jersey = (Math.abs(hash) % 98) + 1;
+            const heights = ["5' 11\"", "6' 0\"", "6' 1\"", "6' 2\"", "6' 3\"", "6' 4\"", "6' 5\""];
+            const ht = heights[Math.abs(hash) % heights.length];
+            const wt = pos === "OT" || pos === "OG" || pos === "DT" ? 305 + (Math.abs(hash) % 25) : pos === "EDGE" || pos === "LB" || pos === "TE" ? 235 + (Math.abs(hash) % 25) : 190 + (Math.abs(hash) % 30);
+
+            const isQB = pos === "QB";
+            const isDef = ["EDGE", "DT", "LB", "CB", "S"].includes(pos);
+
+            const attrs = isQB ? [
+                { label: "SPD", val: cap(ovr - 4) }, { label: "ACC", val: cap(ovr - 2) },
+                { label: "THP", val: cap(ovr + 3) }, { label: "SAC", val: cap(ovr + 2) },
+                { label: "MAC", val: cap(ovr + 1) }, { label: "DAC", val: cap(ovr + 1) },
+                { label: "RUN", val: cap(ovr - 3) }, { label: "AWR", val: cap(ovr + 2) }
+            ] : isDef ? [
+                { label: "SPD", val: cap(ovr + 1) }, { label: "ACC", val: cap(ovr + 1) },
+                { label: "TAK", val: cap(ovr - 1) }, { label: "PRC", val: cap(ovr) },
+                { label: "PUR", val: cap(ovr - 1) }, { label: "MCV", val: cap(ovr + 1) },
+                { label: "ZCV", val: cap(ovr + 1) }, { label: "POW", val: cap(ovr + 2) }
+            ] : [
+                { label: "SPD", val: cap(ovr + 2) }, { label: "ACC", val: cap(ovr + 2) },
+                { label: "AGI", val: cap(ovr + 1) }, { label: "COD", val: cap(ovr) },
+                { label: "CTH", val: cap(ovr + 1) }, { label: "SPC", val: cap(ovr) },
+                { label: "TRK", val: cap(ovr - 2) }, { label: "JMP", val: cap(ovr + 1) }
             ];
+
+            return { jersey, ht, wt, attrs };
         };
 
         const generateDatabase = () => {
@@ -182,21 +317,19 @@
                         ovr,
                         rarity,
                         archetype: archetypes[i % archetypes.length],
-                        team: ovr < 70 ? "HS" : ovr < 85 ? "CFB" : "NFL",
-                        stats: getCardStats(ovr, pos, rarity)
+                        team: ovr < 70 ? "HS" : ovr < 85 ? "CFB" : "NFL"
                     });
                 }
             };
 
-            // 5 MOST FEARED (VOIDED) LEGENDS
             const voidedLegends = [
-                { id: "v1", name: "Tom Brady", pos: "QB", ovr: 150, rarity: "Voided", archetype: "Field General", team: "NFL" },
-                { id: "v2", name: "Jerry Rice", pos: "WR", ovr: 160, rarity: "Voided", archetype: "Deep Threat", team: "NFL" },
-                { id: "v3", name: "Barry Sanders", pos: "RB", ovr: 170, rarity: "Voided", archetype: "Elusive Back", team: "NFL" },
-                { id: "v4", name: "Lawrence Taylor", pos: "EDGE", ovr: 180, rarity: "Voided", archetype: "Speed Rusher", team: "NFL" },
-                { id: "v5", name: "Deion Sanders", pos: "CB", ovr: 205, rarity: "Voided", archetype: "Man Cover", team: "NFL" }
+                { id: "v1", name: "Tom Brady", pos: "QB", ovr: 150, rarity: "Voided", archetype: "FIELD GENERAL", team: "NFL" },
+                { id: "v2", name: "Jerry Rice", pos: "WR", ovr: 160, rarity: "Voided", archetype: "DEEP THREAT", team: "NFL" },
+                { id: "v3", name: "Barry Sanders", pos: "RB", ovr: 170, rarity: "Voided", archetype: "ELUSIVE BACK", team: "NFL" },
+                { id: "v4", name: "Lawrence Taylor", pos: "EDGE", ovr: 180, rarity: "Voided", archetype: "SPEED RUSHER", team: "NFL" },
+                { id: "v5", name: "Deion Sanders", pos: "CB", ovr: 205, rarity: "Voided", archetype: "MAN TO MAN", team: "NFL" }
             ];
-            voidedLegends.forEach(v => db.push({ ...v, stats: getCardStats(v.ovr, v.pos, "Voided") }));
+            voidedLegends.forEach(v => db.push(v));
 
             addPlayers("QB", 42, 60, [
                 "Ryan Montgomery", "Deuce Knight", "Cutter Boley", "Husan Longstreet", "Julian Lewis", "Matt Zollers", "Bryce Underwood", "Dante Moore", "Jackson Arnold", "DJ Lagway",
@@ -204,7 +337,7 @@
                 "Trevor Lawrence", "Bo Nix", "Tua Tagovailoa", "Drake Maye", "Caleb Williams", "Kyler Murray", "Baker Mayfield", "Dak Prescott", "Jayden Daniels", "Matthew Stafford",
                 "Brock Purdy", "Jordan Love", "CJ Stroud", "Jalen Hurts", "Justin Herbert", "Joe Burrow", "Josh Allen", "Lamar Jackson", "Drew Brees", "Peyton Manning",
                 "Joe Montana", "Patrick Mahomes"
-            ], ["Field General", "Improviser", "Strong Arm", "Scrambler"]);
+            ], ["FIELD GENERAL", "IMPROVISER", "STRONG ARM", "SCRAMBLER"]);
 
             addPlayers("RB", 45, 60, [
                 "Jamarion Louis", "Ousmane Kromah", "Nate Frazier", "TreVeyon Henderson", "Gideon Davidson", "Bo Jackson", "Jaden Berry", "Kewan Lacy", "Justice Haynes", "Jordan Owens",
@@ -212,7 +345,7 @@
                 "Ollie Gordon", "Kaleb Johnson", "Ashton Jeanty", "Chuba Hubbard", "Rachaad White", "D'Andre Swift", "Najee Harris", "Tony Pollard", "James Cook", "David Montgomery",
                 "Kenneth Walker", "Aaron Jones", "De'Von Achane", "Alvin Kamara", "Breece Hall", "Kyren Williams", "Josh Jacobs", "Jahmyr Gibbs", "Bijan Robinson", "Jonathan Taylor",
                 "Christian McCaffrey", "Saquon Barkley", "Derrick Henry", "Adrian Peterson", "LaDainian Tomlinson"
-            ], ["Elusive Back", "Power Back", "Receiving Back", "Balanced"]);
+            ], ["ELUSIVE BACK", "POWER BACK", "RECEIVING BACK", "BALANCED"]);
 
             addPlayers("WR", 52, 60, [
                 "Vernell Brown", "Jaime Ffrench", "Kaliq Lockett", "Jerome Myles", "Dakorien Moore", "Ryan Williams", "Jeremiah Smith", "Cam Coleman", "Nyck Harbor", "Zachariah Branch",
@@ -221,66 +354,65 @@
                 "Brian Thomas Jr", "Tee Higgins", "Brandon Aiyuk", "Drake London", "Terry McLaurin", "DK Metcalf", "DJ Moore", "Marvin Harrison Jr", "Malik Nabers", "Garrett Wilson",
                 "Nico Collins", "Puka Nacua", "Davante Adams", "AJ Brown", "Amon-Ra St. Brown", "CeeDee Lamb", "Tyreek Hill", "Ja'Marr Chase", "Justin Jefferson", "Calvin Johnson",
                 "Randy Moss", "Terrell Owens"
-            ], ["Deep Threat", "Slot", "Physical", "Playmaker"]);
+            ], ["DEEP THREAT", "SLOT", "PHYSICAL", "PLAYMAKER"]);
 
             addPlayers("TE", 32, 61, [
                 "Linkon Cure", "Elyiss Williams", "Kendrick Law", "Jack Endries", "Mason Taylor", "Harold Fannin Jr", "Colston Loveland", "Tyler Warren", "Cade Otton", "Cole Kmet",
                 "Dalton Kincaid", "Pat Freiermuth", "Jake Ferguson", "Evan Engram", "David Njoku", "Isaiah Likely", "Kyle Pitts", "Tucker Kraft", "Dallas Goedert", "TJ Hockenson",
                 "Brock Bowers", "Mark Andrews", "Trey McBride", "Sam LaPorta", "George Kittle", "Travis Kelce", "Antonio Gates", "Shannon Sharpe", "Tony Gonzalez", "Rob Gronkowski",
                 "Vernon Davis", "Jimmy Graham"
-            ], ["Vertical Threat", "Blocking", "Possession"]);
+            ], ["VERTICAL THREAT", "BLOCKING", "POSSESSION"]);
 
             addPlayers("OT", 25, 60, [
                 "Kelvin Banks", "Will Campbell", "Aireontae Ersery", "Josh Simmons", "Emery Jones", "Armand Membou", "Ikem Ekwonu", "Charles Cross", "Paris Johnson", "Broderick Jones",
                 "Bernhard Raimann", "Taylor Decker", "Garett Bolles", "Kolton Miller", "Ronnie Stanley", "Andrew Thomas", "Christian Darrisaw", "Rashawn Slater", "Jordan Mailata", "Laremy Tunsil",
                 "Lane Johnson", "Tristan Wirfs", "Penei Sewell", "Trent Williams", "Anthony Munoz"
-            ], ["Pass Protector", "Run Blocker"]);
+            ], ["PASS PROTECTOR", "RUN BLOCKER"]);
 
             addPlayers("OG", 25, 61, [
                 "Tyler Booker", "Donovan Jackson", "Tate Ratledge", "Dylan Fairchild", "Jaeden Roberts", "O'Cyrus Torrence", "Steve Avila", "Peter Skoronski", "Matthew Bergeron", "Robert Hunt",
                 "Kevin Dotson", "Jonah Jackson", "Elgton Jenkins", "Joel Bitonio", "Brandon Scherff", "Landon Dickerson", "Quinn Meinerz", "Trey Smith", "Joe Thuney", "Chris Lindstrom",
                 "Zack Martin", "Quenton Nelson", "Tyler Smith", "Marshal Yanda", "Larry Allen"
-            ], ["Pass Protector", "Run Blocker"]);
+            ], ["PASS PROTECTOR", "RUN BLOCKER"]);
 
             addPlayers("EDGE", 35, 60, [
                 "Dylan Stewart", "Colin Simmons", "Williams Nwaneri", "Elijah Rushing", "LJ McCray", "Abdul Carter", "James Pearce Jr", "Mykel Williams", "Nic Scourton", "Jack Sawyer",
                 "JT Tuimoloau", "Jared Verse", "Laiatu Latu", "Chop Robinson", "Dallas Turner", "Will Anderson Jr", "Jaelan Phillips", "Kayvon Thibodeaux", "Travon Walker", "Rashan Gary",
                 "Montez Sweat", "Josh Hines-Allen", "Brian Burns", "Haason Reddick", "Danielle Hunter", "Trey Hendrickson", "Aidan Hutchinson", "Maxx Crosby", "Micah Parsons", "Nick Bosa",
                 "Myles Garrett", "TJ Watt", "Khalil Mack", "Von Miller", "Reggie White"
-            ], ["Speed Rusher", "Power Rusher"]);
+            ], ["SPEED RUSHER", "POWER RUSHER"]);
 
             addPlayers("DT", 28, 61, [
                 "Peter Woods", "Walter Nolen", "Mason Graham", "Kenneth Grant", "Deone Walker", "Tyleik Williams", "Derrick Harmon", "Byron Murphy", "Jer'Zhan Newton", "Calijah Kancey",
                 "Jalen Carter", "Jordan Davis", "Devonte Wyatt", "Milton Williams", "Alim McNeill", "Ed Oliver", "Christian Wilkins", "Derrick Brown", "Vita Vea", "Kenny Clark",
                 "DeForest Buckner", "Leonard Williams", "Jeffery Simmons", "Quinnen Williams", "Dexter Lawrence", "Chris Jones", "Aaron Donald", "Warren Sapp"
-            ], ["Run Stopper", "Pass Rusher"]);
+            ], ["RUN STOPPER", "PASS RUSHER"]);
 
             addPlayers("LB", 32, 60, [
                 "Anthony Hill Jr", "Harold Perkins", "CJ Allen", "Sonny Styles", "Jihaad Campbell", "Barrett Carter", "Danny Stutsman", "Edgerrin Cooper", "Payton Wilson", "Junior Colson",
                 "Jeremiah Trotter Jr", "Jack Campbell", "Trenton Simpson", "Drew Sanders", "Nakobe Dean", "Devin Lloyd", "Quay Walker", "Leo Chenal", "Nick Bolton", "Jeremiah Owusu-Koramoah",
                 "Azeez Al-Shaair", "Ernest Jones", "Zaire Franklin", "Bobby Okereke", "Patrick Queen", "Tremaine Edmunds", "Lavonte David", "Demario Davis", "Bobby Wagner", "Dre Greenlaw",
                 "Roquan Smith", "Fred Warner"
-            ], ["Field General", "Pass Coverage", "Run Stopper"]);
+            ], ["FIELD GENERAL", "PASS COVERAGE", "RUN STOPPER"]);
 
             addPlayers("CB", 35, 60, [
                 "Ellis Robinson IV", "DJ Pickett", "Zabien Brown", "Charles Lester III", "Kobe Black", "Will Johnson", "Benjamin Morrison", "Jahdae Barron", "Tacario Davis", "Mansoor Delane",
                 "Quinyon Mitchell", "Terrion Arnold", "Nate Wiggins", "Cooper DeJean", "Kool-Aid McKinstry", "Kamari Lassiter", "Devon Witherspoon", "Christian Gonzalez", "Joey Porter Jr", "Emmanuel Forbes",
                 "Tariq Woolen", "Sauce Gardner", "Derek Stingley Jr", "Trent McDuffie", "DaRon Bland", "Charvarius Ward", "L'Jarius Sneed", "AJ Terrell", "Trevon Diggs", "Marlon Humphrey",
                 "Denzel Ward", "Marshon Lattimore", "Jaylon Johnson", "Jalen Ramsey", "Patrick Surtain II"
-            ], ["Man Cover", "Zone Cover", "Slot"]);
+            ], ["MAN TO MAN", "ZONE", "SLOT"]);
 
             addPlayers("S", 28, 61, [
                 "KJ Bolden", "Caleb Downs", "Malaki Starks", "Xavier Nwankpa", "Dillon Thieneman", "Kamari Ramsey", "Billy Bowman", "Tyler Nubin", "Cole Bishop", "Javon Bullard",
                 "Jaden Hicks", "Kamren Kinchens", "Brian Branch", "Antonio Johnson", "Sydney Brown", "Jalen Pitre", "Kerby Joseph", "Camryn Bynum", "Talanoa Hufanga", "Jevon Holland",
                 "Xavier McKinney", "Antoine Winfield Jr", "Jessie Bates III", "Budda Baker", "Derwin James", "Minkah Fitzpatrick", "Kyle Hamilton", "Ed Reed"
-            ], ["Zone", "Run Support", "Hybrid"]);
+            ], ["RUN SUPPORT", "ZONE", "HYBRID"]);
 
             addPlayers("K", 14, 62, [
                 "Peyton Woodring", "Bert Auburn", "Will Reichard", "Joshua Karty", "Cam Little", "Jake Moody", "Brandon Aubrey", "Tyler Bass", "Jake Elliott", "Evan McPherson",
                 "Younghoe Koo", "Harrison Butker", "Justin Tucker", "Adam Vinatieri"
-            ], ["Power", "Accurate"]);
+            ], ["POWER", "ACCURATE"]);
 
-            // Secret 98 OVR Legends
             const secrets = [
                 { name: "Patrick Mahomes", pos: "QB" }, { name: "Randy Moss", pos: "WR" }, { name: "Aaron Donald", pos: "DT" },
                 { name: "Ray Lewis", pos: "LB" }, { name: "Calvin Johnson", pos: "WR" }, { name: "Ed Reed", pos: "S" },
@@ -294,9 +426,8 @@
                     pos: s.pos,
                     ovr: 98,
                     rarity: "Secret",
-                    archetype: "Canton Legend",
-                    team: "NFL",
-                    stats: getCardStats(98, s.pos, "Secret")
+                    archetype: "CANTON LEGEND",
+                    team: "NFL"
                 });
             });
 
@@ -339,24 +470,128 @@
             { id: 32, cat: "Championship", name: "National Champion Ring", cost: 0, cardsCount: 5, tag: "CHAMPION", art: "💍", desc: "Earn 12 total wins to claim a Guaranteed ZERO CHILL III (96 OVR)!", guaranteed: "Grandmaster III", reqType: 'wins', req: 12, odds: "Zero Chill III+: 100%" }
         ];
 
-        const ParticleIntro = ({ onComplete }) => {
-            useEffect(() => { const t = setTimeout(onComplete, 1800); return () => clearTimeout(t); }, [onComplete]);
+        // --- MADDEN-STYLE LOADING SCREEN WITH natty.GIF & HOLLOW BEBAS NEUE FILL ---
+        const MaddenLoadingScreen = ({ onFinished, audioEnabled }) => {
+            const [progress, setProgress] = useState(0);
+            const [statusText, setStatusText] = useState("INITIALIZING ULTIMATE TEAM ENGINE...");
+
+            useEffect(() => {
+                // Start playing intro.mp4 audio
+                const introAudio = document.getElementById('intro-music');
+                if (introAudio && audioEnabled) {
+                    introAudio.volume = 0.85;
+                    introAudio.currentTime = 0;
+                    introAudio.play().catch(() => {});
+                }
+
+                const stages = [
+                    { pct: 18, text: "CONNECTING TO SUPABASE REALTIME..." },
+                    { pct: 39, text: "LOADING 500+ ULTIMATE TEAM ROSTERS..." },
+                    { pct: 62, text: "FORGING MOST FEARED & ZERO CHILL FRAMES..." },
+                    { pct: 84, text: "CALIBRATING ONLINE RANKED MATCHMAKING..." },
+                    { pct: 100, text: "ALL SYSTEMS READY • ENTERING HUB" }
+                ];
+
+                let current = 0;
+                const timer = setInterval(() => {
+                    current += 2;
+                    if (current > 100) current = 100;
+                    setProgress(current);
+
+                    const stage = stages.find(s => current <= s.pct) || stages[stages.length - 1];
+                    setStatusText(stage.text);
+
+                    // Smoothly fade out intro.mp4 between 75% and 100%
+                    if (introAudio && current >= 75) {
+                        const remaining = Math.max(0, (100 - current) / 25);
+                        introAudio.volume = Math.max(0, Math.min(0.85, remaining * 0.85));
+                    }
+
+                    if (current >= 100) {
+                        clearInterval(timer);
+                        if (introAudio) {
+                            introAudio.pause();
+                            introAudio.currentTime = 0;
+                        }
+                        setTimeout(() => onFinished(), 350);
+                    }
+                }, 55);
+
+                return () => clearInterval(timer);
+            }, []);
+
             return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black" onTouchStart={() => document.getElementById('bg-music').play().catch(()=>{})}>
-                    <h1 className="text-5xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600 font-oswald animate-pulse z-10">SLACKEDOUT</h1>
+                <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between overflow-hidden">
+                    {/* Fitted natty.GIF Background */}
+                    <img
+                        src="./natty.GIF"
+                        onError={(e) => {
+                            if (!e.target.dataset.retried) {
+                                e.target.dataset.retried = "1";
+                                e.target.src = "./natty.gif";
+                            }
+                        }}
+                        alt="Michigan National Championship"
+                        className="absolute inset-0 w-full h-full object-cover object-center opacity-60 scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/55 to-[#020617]/75"></div>
+
+                    {/* Top Madden Style Header */}
+                    <div className="relative z-10 p-5 flex justify-between items-center">
+                        <div className="bg-black/60 backdrop-blur-md border border-blue-400/30 px-3 py-1 rounded text-[11px] font-black tracking-widest uppercase text-blue-300 font-oswald">
+                            MICHIGAN • NATIONAL CHAMPIONS EDITION
+                        </div>
+                        <div className="text-xs font-mono text-gray-300 bg-black/50 px-2.5 py-1 rounded border border-white/10">
+                            v2.4 LIVE
+                        </div>
+                    </div>
+
+                    {/* Center Hollow Bebas Neue Text Filling With Progress */}
+                    <div className="relative z-10 flex flex-col items-center justify-center px-4 text-center my-auto">
+                        <div className="relative inline-block select-none">
+                            {/* Hollow Outline Base */}
+                            <h1 className="bebas-outline text-7xl sm:text-9xl leading-none">
+                                SLACKEDOUT
+                            </h1>
+                            {/* Solid Gradient Fill Clipped by Progress % */}
+                            <h1
+                                className="bebas-fill text-7xl sm:text-9xl leading-none absolute inset-0 overflow-hidden transition-all duration-75"
+                                style={{ clipPath: `inset(0 ${100 - progress}% 0 0)` }}
+                            >
+                                SLACKEDOUT
+                            </h1>
+                        </div>
+                        <p className="font-oswald uppercase tracking-[0.35em] text-xs sm:text-sm text-blue-200 font-bold mt-2 drop-shadow">
+                            ULTIMATE TEAM DYNASTY
+                        </p>
+                    </div>
+
+                    {/* Bottom Sleek Madden Progress Bar */}
+                    <div className="relative z-10 p-6 sm:p-8 max-w-2xl w-full mx-auto space-y-2">
+                        <div className="flex justify-between items-end text-xs font-oswald tracking-wider">
+                            <span className="text-blue-300 font-bold uppercase animate-pulse">{statusText}</span>
+                            <span className="text-white font-black text-base">{progress}%</span>
+                        </div>
+                        <div className="w-full h-3 bg-slate-900/90 border border-blue-400/40 rounded-full overflow-hidden p-0.5 backdrop-blur-md shadow-[0_0_20px_rgba(37,99,235,0.45)]">
+                            <div
+                                className="h-full rounded-full bg-gradient-to-r from-blue-600 via-cyan-400 to-yellow-400 transition-all duration-75"
+                                style={{ width: `${progress}%` }}
+                            ></div>
+                        </div>
+                    </div>
                 </div>
             );
         };
 
-        // Helper to resolve player portrait with fallback for .JPG / .png
-        const PlayerPortrait = ({ name, rarity, pos, sizeClass = "w-full h-full" }) => {
+        // PLAYER PORTRAIT / EMOJI GRAPHIC
+        const PlayerGraphic = ({ name, rarity, pos }) => {
             const [imgIdx, setImgIdx] = useState(0);
             const voidedMap = {
-                "Tom Brady": ["/brady.JPG", "/brady.jpg", "/brady.png", "/brady.PNG"],
-                "Jerry Rice": ["/rice.JPG", "/rice.jpg", "/rice.png", "/rice.PNG"],
-                "Barry Sanders": ["/sanders.JPG", "/sanders.jpg", "/sanders.png", "/sanders.PNG"],
-                "Deion Sanders": ["/deion.JPG", "/deion.jpg", "/deion.png", "/deion.PNG"],
-                "Lawrence Taylor": ["/taylor.JPG", "/taylor.jpg", "/taylor.png", "/taylor.PNG"]
+                "Tom Brady": ["./brady.JPG", "./brady.jpg", "./brady.png", "./brady.PNG"],
+                "Jerry Rice": ["./rice.JPG", "./rice.jpg", "./rice.png", "./rice.PNG"],
+                "Barry Sanders": ["./sanders.JPG", "./sanders.jpg", "./sanders.png", "./sanders.PNG"],
+                "Deion Sanders": ["./deion.JPG", "./deion.jpg", "./deion.png", "./deion.PNG"],
+                "Lawrence Taylor": ["./taylor.JPG", "./taylor.jpg", "./taylor.png", "./taylor.PNG"]
             };
 
             const sources = voidedMap[name] || [];
@@ -366,127 +601,312 @@
                         src={sources[imgIdx]}
                         alt={name}
                         onError={() => setImgIdx(prev => prev + 1)}
-                        className={`${sizeClass} object-cover object-top`}
+                        className="w-full h-full object-cover object-top"
                     />
                 );
             }
 
-            // Styled silhouette / jersey badge fallback for non-photo cards
-            const posIcons = { QB: "🎯", RB: "⚡", WR: "🙌", TE: "🛡️", OT: "🧱", OG: "🧱", EDGE: "💥", DT: "🦍", LB: "⚔️", CB: "🔒", S: "🦅", K: "👟" };
+            const posGraphic = {
+                QB: "🏈", RB: "🏃🏾‍♂️", WR: "🙌🏾", TE: "🦾", OT: "🛡️", OG: "🧱",
+                EDGE: "💥", DT: "🦍", LB: "⚔️", CB: "🔒", S: "🦅", K: "👟"
+            };
             return (
-                <div className="w-full h-full flex flex-col items-center justify-center opacity-75">
-                    <span className="text-3xl sm:text-4xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">{posIcons[pos] || "🏈"}</span>
+                <div className="w-full h-full flex flex-col items-center justify-center relative">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/5 border border-white/15 flex items-center justify-center shadow-inner backdrop-blur-[1px]">
+                        <span className="text-4xl sm:text-5xl drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">{posGraphic[pos] || "🏈"}</span>
+                    </div>
                 </div>
             );
         };
 
-        // DETAILED CARD COMPONENT (Supports Pack Flip + Direct MyTeam / Catalog Display)
-        const DetailedPlayerCard = ({ player, onClick, isFlipped = true, flipMode = false, size = "md", badgeText = null, selected = false }) => {
-            // Normalize inventory row or DB object
+        // 2-SIDED MADDEN COMBINE / ULTIMATE TEAM CARD (FRONT GRAPHIC + TAP-TO-FLIP KEY ATTRIBUTES BACK)
+        const UltimatePlayerCard = ({ player, size = "md", badgeText = null, onSelectAction = null, selected = false, onFlipSound }) => {
+            const [flipped, setFlipped] = useState(false);
+
             const name = player.player_name || player.name || "Unknown Player";
             const ovr = player.player_ovr || player.ovr || 75;
             const pos = player.player_pos || player.pos || "ATH";
             const rarity = player.player_rarity || player.rarity || "Bronze";
+            const archetype = player.archetype || (RARITY_TIERS[rarity]?.program || "CORE");
             const tier = RARITY_TIERS[rarity] || RARITY_TIERS["Bronze"];
-            const stats = player.stats || getCardStats(ovr, pos, rarity);
+            const bio = useMemo(() => getFullPlayerBio(name, ovr, pos, rarity), [name, ovr, pos, rarity]);
 
-            const nameParts = name.split(" ");
-            const firstName = nameParts[0];
-            const lastName = nameParts.slice(1).join(" ") || "";
+            const parts = name.split(" ");
+            const firstName = parts[0];
+            const lastName = parts.slice(1).join(" ") || parts[0];
 
             const sizeClasses = size === "sm"
-                ? "w-full h-44"
+                ? "w-full h-52"
                 : size === "lg"
-                ? "w-56 h-80"
-                : "w-36 h-56 sm:w-40 sm:h-60";
+                ? "w-64 h-96"
+                : "w-40 h-64 sm:w-44 sm:h-72";
 
-            const cardFace = (
-                <div className={`w-full h-full rounded-xl p-1.5 flex flex-col justify-between relative overflow-hidden ${tier.frameClass} ${selected ? 'ring-2 ring-yellow-400' : ''}`}>
-                    {/* Decorative Program Background Accents */}
-                    {rarity === "Voided" && (
-                        <div className="absolute inset-0 pointer-events-none opacity-35 bg-[radial-gradient(circle_at_50%_20%,rgba(249,115,22,0.5),transparent_70%)]"></div>
-                    )}
-                    {rarity.startsWith("Grandmaster") && (
-                        <>
-                            <span className="absolute top-8 right-2 text-cyan-200/35 text-lg pointer-events-none">❄️</span>
-                            <span className="absolute bottom-14 left-2 text-cyan-200/30 text-sm pointer-events-none">❄️</span>
-                        </>
-                    )}
-                    {rarity.startsWith("Superstar") && (
-                        <div className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(135deg,rgba(250,204,21,0.25)_0%,transparent_50%,rgba(56,189,248,0.25)_100%)]"></div>
-                    )}
+            const handleCardTap = (e) => {
+                e.stopPropagation();
+                if (onFlipSound) onFlipSound();
+                setFlipped(f => !f);
+            };
 
-                    {/* Top Row: OVR Shield + Position & Program Gems */}
-                    <div className="flex justify-between items-start z-10">
-                        <div className="bg-black/80 border border-white/25 rounded-lg px-1.5 py-0.5 flex flex-col items-center shadow-lg">
-                            <span className={`text-lg sm:text-xl font-black font-oswald leading-none ${tier.ovrColor}`}>{ovr}</span>
-                            <span className="text-[8px] font-bold tracking-widest text-gray-300 uppercase">OVR</span>
-                        </div>
-                        <div className="flex flex-col items-end gap-0.5">
-                            <span className="bg-black/80 border border-white/20 px-1.5 py-0.5 rounded text-[9px] font-black font-oswald tracking-wider text-white">
-                                {pos}
-                            </span>
-                            {badgeText && (
-                                <span className="bg-green-600 text-white text-[7px] font-black px-1.5 py-0.2 rounded uppercase tracking-wider">
-                                    {badgeText}
-                                </span>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Center Player Image / Artwork */}
-                    <div className="relative flex-1 my-1 rounded-lg overflow-hidden flex items-center justify-center z-0">
-                        <PlayerPortrait name={name} rarity={rarity} pos={pos} />
-                        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
-                    </div>
-
-                    {/* Player First & Last Name */}
-                    <div className="z-10 text-center -mt-3 mb-0.5 px-1">
-                        <p className="text-[9px] uppercase tracking-widest text-gray-300 font-semibold leading-none truncate">{firstName}</p>
-                        <p className="text-xs sm:text-sm font-black uppercase font-oswald tracking-wide text-white leading-tight truncate drop-shadow">
-                            {lastName || firstName}
-                        </p>
-                    </div>
-
-                    {/* Program Ribbon Banner (MOST FEARED / ZERO CHILL / GOLDEN TICKET) */}
-                    <div className={`z-10 py-0.5 px-1 rounded text-center ${tier.badgeClass}`}>
-                        <span className="text-[8px] sm:text-[9px] font-black font-oswald tracking-widest uppercase text-white block leading-none">
-                            {tier.program}
-                        </span>
-                    </div>
-
-                    {/* 6-Stat Bottom Grid (SPD / ACC / etc.) */}
-                    <div className="z-10 grid grid-cols-6 gap-0.5 mt-1 bg-black/85 border border-white/15 rounded p-0.5">
-                        {stats.map((st, idx) => (
-                            <div key={idx} className="flex flex-col items-center">
-                                <span className="text-[6px] sm:text-[7px] font-bold text-gray-400 leading-none">{st.label}</span>
-                                <span className="text-[8px] sm:text-[9px] font-black font-oswald text-white leading-tight">{st.val}</span>
+            return (
+                <div className={`perspective-1000 ${sizeClasses} cursor-pointer card-hover shrink-0 select-none`} onClick={handleCardTap}>
+                    <div className={`relative w-full h-full duration-500 transform-style-3d ${flipped ? 'rotate-y-180' : ''}`}>
+                        
+                        {/* === FRONT OF CARD (EXACTLY LIKE CALEB DOWNS COMBINE / PROGRAM FRAME) === */}
+                        <div className={`absolute inset-0 w-full h-full backface-hidden rounded-xl overflow-hidden flex flex-col justify-between ${tier.matClass} ${selected ? 'ring-2 ring-yellow-400' : ''}`}>
+                            
+                            {/* Geometric Background Pattern & Side Hash Marks (Like Caleb Downs image) */}
+                            <div className="absolute inset-0 pointer-events-none opacity-25">
+                                <svg className="w-full h-full" viewBox="0 0 200 300" fill="none">
+                                    <path d="M15 70 L35 90 L15 110" stroke={tier.accent} strokeWidth="3" />
+                                    <path d="M15 100 L35 120 L15 140" stroke="#38bdf8" strokeWidth="3" />
+                                    <line x1="175" y1="65" x2="195" y2="65" stroke="#38bdf8" strokeWidth="3" />
+                                    <line x1="175" y1="85" x2="195" y2="85" stroke="#38bdf8" strokeWidth="3" />
+                                    <line x1="175" y1="105" x2="195" y2="105" stroke="#38bdf8" strokeWidth="3" />
+                                    <line x1="175" y1="125" x2="195" y2="125" stroke="#38bdf8" strokeWidth="3" />
+                                    <circle cx="185" cy="75" r="4" stroke="#38bdf8" strokeWidth="2" />
+                                </svg>
                             </div>
-                        ))}
+
+                            {/* Program Specific Effects */}
+                            {rarity.startsWith("Grandmaster") && (
+                                <>
+                                    <span className="absolute top-12 right-3 text-cyan-200/45 text-base pointer-events-none">❄️</span>
+                                    <span className="absolute bottom-20 left-3 text-cyan-200/35 text-sm pointer-events-none">❄️</span>
+                                </>
+                            )}
+                            {rarity.startsWith("Superstar") && (
+                                <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(125deg,rgba(250,204,21,0.18)_0%,transparent_45%,rgba(56,189,248,0.22)_100%)]"></div>
+                            )}
+
+                            {/* Top Row: Bold OVR + Position Left, Program Shield Right */}
+                            <div className="relative z-10 p-2 flex justify-between items-start">
+                                <div className="leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                                    <div className="text-2xl sm:text-3xl font-black font-oswald text-white tracking-tight">{ovr}</div>
+                                    <div className="text-xs sm:text-sm font-black font-oswald text-gray-200 tracking-wider">{pos}</div>
+                                </div>
+                                <div className="flex flex-col items-end gap-1">
+                                    <div className="bg-black/75 border border-white/25 px-1.5 py-0.5 rounded text-[8px] font-black font-oswald tracking-widest uppercase text-white shadow">
+                                        {tier.program}
+                                    </div>
+                                    {badgeText && (
+                                        <span className="bg-blue-600 text-white text-[7px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">
+                                            {badgeText}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Center Player Graphic / Portrait */}
+                            <div className="relative flex-1 flex items-center justify-center overflow-hidden z-0 -my-2">
+                                <PlayerGraphic name={name} rarity={rarity} pos={pos} />
+                            </div>
+
+                            {/* Bottom Chevron Banner + First/Last Name + Archetype (Matches Caleb Downs Front) */}
+                            <div className="relative z-10 pt-3 pb-2 px-2 bg-gradient-to-t from-black via-black/95 to-transparent border-t border-white/15">
+                                <div className="flex items-center gap-1.5">
+                                    <div className="bg-blue-950 border border-blue-400/50 rounded px-1 py-0.5 text-[8px] font-black font-oswald text-blue-300 shrink-0">
+                                        UT
+                                    </div>
+                                    <div className="min-w-0 text-left">
+                                        <p className="text-[9px] font-bold text-gray-300 leading-none truncate">{firstName}</p>
+                                        <p className="text-xs sm:text-sm font-black uppercase font-oswald text-white tracking-wide leading-tight truncate">
+                                            {lastName}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="mt-1 flex justify-between items-center border-t border-white/10 pt-1">
+                                    <span className="text-[7px] sm:text-[8px] font-bold tracking-widest text-gray-300 uppercase truncate">
+                                        {archetype}
+                                    </span>
+                                    <span className="text-[7px] text-blue-400 font-bold">↻ STATS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* === BACK OF CARD (EXACTLY LIKE KEY ATTRIBUTES BACK IMAGE) === */}
+                        <div className={`absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-xl overflow-hidden flex flex-col justify-between p-2.5 bg-gradient-to-b from-[#0b1f44] via-[#09152e] to-[#060d1f] border-2`} style={{ borderColor: tier.accent }}>
+                            {/* Decorative Diagonal Stripes & Hatch Lines */}
+                            <div className="absolute inset-0 pointer-events-none opacity-20 bg-[repeating-linear-gradient(45deg,transparent,transparent_8px,rgba(59,130,246,0.35)_8px,rgba(59,130,246,0.35)_10px)]"></div>
+
+                            <div className="relative z-10">
+                                <div className="text-center border-b border-blue-400/30 pb-1 mb-2">
+                                    <span className="text-[9px] sm:text-[10px] font-black tracking-widest uppercase text-white font-oswald">
+                                        KEY ATTRIBUTES
+                                    </span>
+                                </div>
+
+                                {/* 2 Rows x 4 Columns Key Attributes Grid */}
+                                <div className="grid grid-cols-4 gap-y-2 gap-x-1 text-center">
+                                    {bio.attrs.map((attr, i) => (
+                                        <div key={i} className="flex flex-col items-center">
+                                            <span className="text-[7px] sm:text-[8px] font-bold text-blue-200 tracking-wider">{attr.label}</span>
+                                            <span className="text-xs sm:text-sm font-black font-oswald text-white leading-tight">{attr.val}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Measurables Row (HT, WT, #, POS) */}
+                            <div className="relative z-10 my-1 py-1 border-y border-red-500/40 bg-black/40 text-center">
+                                <span className="text-[8px] sm:text-[9px] font-black font-oswald tracking-wider text-white">
+                                    HT {bio.ht} &nbsp; WT {bio.wt} LBS &nbsp; #{bio.jersey} &nbsp; {pos}
+                                </span>
+                            </div>
+
+                            {/* Bottom Name & Action */}
+                            <div className="relative z-10 flex items-center justify-between gap-1">
+                                <div className="min-w-0">
+                                    <p className="text-[8px] text-blue-300 font-bold leading-none truncate">{firstName}</p>
+                                    <p className="text-xs font-black font-oswald uppercase text-white truncate">{lastName}</p>
+                                </div>
+                                {onSelectAction ? (
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onSelectAction(player); }}
+                                        className="bg-yellow-400 hover:bg-yellow-300 text-black text-[8px] font-black px-2 py-1 rounded uppercase font-oswald shrink-0"
+                                    >
+                                        EQUIP
+                                    </button>
+                                ) : (
+                                    <span className="text-[8px] font-bold text-gray-400">↻ FRONT</span>
+                                )}
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             );
+        };
 
-            if (!flipMode) {
-                return (
-                    <div className={`${sizeClasses} cursor-pointer card-hover shrink-0`} onClick={onClick}>
-                        {cardFace}
-                    </div>
-                );
-            }
+        // --- UT PACK RIP-OPENING CINEMATIC STAGE ---
+        const PackOpeningModal = ({ pack, cards, onComplete, playSfx }) => {
+            // stages: 'sealed' -> 'ripping' -> 'burst' -> 'cards'
+            const [stage, setStage] = useState('sealed');
+            const [screenShake, setScreenShake] = useState(false);
+
+            // Determine highest rarity pulled in this pack for glow color & special effects
+            const bestCard = useMemo(() => {
+                return [...cards].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))[0] || cards[0];
+            }, [cards]);
+
+            const bestTier = RARITY_TIERS[bestCard?.rarity] || RARITY_TIERS["Bronze"];
+            const isHighRarity = (bestCard?.ovr || 0) >= 87; // Golden Ticket / Zero Chill / Most Feared / Canton LTD
+
+            const triggerRip = () => {
+                if (stage !== 'sealed') return;
+                setStage('ripping');
+                playSfx('sfx-pack-rip');
+
+                setTimeout(() => {
+                    setStage('burst');
+                    if (isHighRarity) {
+                        setScreenShake(true);
+                        playSfx('sfx-pack-elite');
+                        setTimeout(() => setScreenShake(false), 600);
+                    }
+                    setTimeout(() => {
+                        setStage('cards');
+                    }, 650);
+                }, 750);
+            };
 
             return (
-                <div className={`perspective-1000 ${sizeClasses} cursor-pointer shrink-0 card-hover`} onClick={onClick}>
-                    <div className={`relative w-full h-full duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
-                        <div className="absolute w-full h-full backface-hidden bg-gradient-to-b from-gray-900 to-black border-2 border-gray-700 rounded-xl flex flex-col items-center justify-center shadow-xl">
-                            <span className="text-3xl mb-2">🏈</span>
-                            <h1 className="text-2xl font-black text-gray-500 font-oswald tracking-widest">SO</h1>
-                            <span className="text-[9px] text-gray-500 uppercase mt-1 font-bold">Tap to Reveal</span>
+                <div className={`fixed inset-0 z-50 bg-[#020617]/95 backdrop-blur-lg flex flex-col items-center justify-center p-4 overflow-y-auto ${screenShake ? 'animate-screen-shake' : ''}`}>
+                    {/* Dynamic Rarity Radial Aura Behind Pack */}
+                    <div
+                        className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+                        style={{
+                            background: `radial-gradient(circle at 50% 45%, ${bestTier.glowHex} 0%, transparent 62%)`,
+                            opacity: stage === 'sealed' ? 0.35 : stage === 'ripping' ? 0.75 : 0.9
+                        }}
+                    ></div>
+
+                    {/* STAGE 1 & 2: 3D UT SEALED / RIPPING PACK */}
+                    {(stage === 'sealed' || stage === 'ripping' || stage === 'burst') && (
+                        <div className="relative z-10 flex flex-col items-center">
+                            <p className="text-xs font-black tracking-[0.3em] uppercase text-blue-300 font-oswald mb-4">
+                                {pack.name}
+                            </p>
+
+                            <div
+                                onClick={triggerRip}
+                                className={`relative w-56 h-80 sm:w-64 sm:h-96 rounded-2xl cursor-pointer transition-all duration-300 flex flex-col justify-between overflow-hidden border-4 bg-gradient-to-b from-slate-900 via-[#0b1936] to-black ${bestTier.packGlow} ${stage === 'ripping' ? 'animate-pack-shake scale-105' : 'hover:scale-105'} ${stage === 'burst' ? 'scale-125 opacity-0' : ''}`}
+                            >
+                                {/* Foil Crimp Top */}
+                                <div className="h-5 w-full bg-[repeating-linear-gradient(90deg,#1e293b,#1e293b_4px,#334155_4px,#334155_8px)] border-b border-white/20"></div>
+
+                                {/* Tear Strip Line */}
+                                <div className={`relative w-full py-1.5 px-3 flex items-center justify-between border-y border-dashed border-white/50 bg-black/50 transition-transform duration-500 ${stage === 'ripping' ? 'translate-x-full opacity-0' : ''}`}>
+                                    <span className="text-[9px] font-black tracking-widest text-yellow-400">✂ TEAR TO OPEN</span>
+                                    <span className="text-[9px] font-mono text-gray-300">{pack.cardsCount} CARDS</span>
+                                </div>
+
+                                {/* Center UT Emblem (Matches Short Video UT Pack) */}
+                                <div className="flex-1 flex flex-col items-center justify-center p-4 text-center relative">
+                                    <div
+                                        className="w-28 h-28 rounded-2xl rotate-45 flex items-center justify-center border-2 border-white/40 shadow-2xl mb-4"
+                                        style={{ background: `linear-gradient(135deg, ${bestTier.glowHex}, #0f172a)` }}
+                                    >
+                                        <span className="-rotate-45 text-5xl font-black font-bebas tracking-wider text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                                            UT
+                                        </span>
+                                    </div>
+                                    <h3 className="text-xl font-black font-oswald tracking-widest uppercase text-white mt-2">
+                                        ULTIMATE TEAM
+                                    </h3>
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-300 mt-1">
+                                        {pack.tag} EDITION
+                                    </span>
+                                </div>
+
+                                {/* Foil Crimp Bottom */}
+                                <div className="h-5 w-full bg-[repeating-linear-gradient(90deg,#1e293b,#1e293b_4px,#334155_4px,#334155_8px)] border-t border-white/20"></div>
+                            </div>
+
+                            <button
+                                onClick={triggerRip}
+                                className="mt-6 bg-white text-black font-black font-oswald tracking-widest uppercase px-8 py-3 rounded-full text-sm shadow-[0_0_25px_rgba(255,255,255,0.5)] animate-bounce"
+                            >
+                                {stage === 'sealed' ? 'TAP PACK TO RIP OPEN' : 'RIPPING PACK...'}
+                            </button>
                         </div>
-                        <div className="absolute w-full h-full backface-hidden rotate-y-180">
-                            {cardFace}
+                    )}
+
+                    {/* STAGE 3: REVEALED CARDS WITH TAP-TO-FLIP KEY ATTRIBUTES */}
+                    {stage === 'cards' && (
+                        <div className="relative z-10 flex flex-col items-center w-full max-w-4xl">
+                            <div className="text-center mb-4">
+                                <span
+                                    className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest border"
+                                    style={{ borderColor: bestTier.accent, color: bestTier.accent, backgroundColor: 'rgba(0,0,0,0.65)' }}
+                                >
+                                    BEST PULL: {bestCard.ovr} OVR {bestCard.name} ({bestTier.program})
+                                </span>
+                                <h2 className="text-2xl sm:text-3xl font-black font-oswald tracking-widest text-white mt-2">
+                                    PACK RESULTS
+                                </h2>
+                                <p className="text-xs text-blue-200">Tap any card to flip & inspect full Key Attributes</p>
+                            </div>
+
+                            <div className="flex flex-wrap gap-3 sm:gap-4 justify-center">
+                                {cards.map((player, idx) => (
+                                    <div key={idx} className="animate-card-burst" style={{ animationDelay: `${idx * 90}ms` }}>
+                                        <UltimatePlayerCard
+                                            player={player}
+                                            size="md"
+                                            onFlipSound={() => playSfx('sfx-flip')}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={onComplete}
+                                className="mt-7 bg-blue-600 hover:bg-blue-500 text-white px-10 py-3.5 rounded-full font-black font-oswald tracking-widest uppercase text-sm shadow-[0_0_25px_rgba(37,99,235,0.75)]"
+                            >
+                                ADD ALL TO MY ITEMS
+                            </button>
                         </div>
-                    </div>
+                    )}
                 </div>
             );
         };
@@ -507,7 +927,7 @@
 
         function NavBtn({ icon, label, active, onClick }) {
             return (
-                <button onClick={onClick} className={`flex flex-col items-center p-1 w-16 transition-colors ${active ? 'text-white' : 'text-gray-500'}`}>
+                <button onClick={onClick} className={`flex flex-col items-center p-1 w-16 transition-colors ${active ? 'text-blue-400' : 'text-gray-500'}`}>
                     <span className="text-xl mb-0.5">{icon}</span>
                     <span className="text-[9px] font-bold font-oswald tracking-wide">{label}</span>
                 </button>
@@ -516,7 +936,8 @@
 
         // --- MAIN APP ---
         function App() {
-            const [loading, setLoading] = useState(true);
+            const [checkingAuth, setCheckingAuth] = useState(true);
+            const [showMaddenLoader, setShowMaddenLoader] = useState(false);
             const [session, setSession] = useState(null);
             const [activeTab, setActiveTab] = useState('menu');
 
@@ -528,7 +949,7 @@
             const [displayName, setDisplayName] = useState("");
             const [clanName, setClanName] = useState("");
             const [clanLogo, setClanLogo] = useState("");
-            const [clanColor, setClanColor] = useState("#15803d");
+            const [clanColor, setClanColor] = useState("#1d4ed8");
             const [coins, setCoins] = useState(5000);
             const [inventory, setInventory] = useState([]);
             const [userRole, setUserRole] = useState(null);
@@ -541,23 +962,24 @@
             
             const [editClanInput, setEditClanInput] = useState("");
 
-            // Lineup & Madden-style My Team / Catalog State
+            // Lineup & Madden Catalog State
             const [lineup, setLineup] = useState({
                 QB: null, RB: null, WR1: null, WR2: null, WR3: null, TE: null, OL1: null, OL2: null,
                 EDGE1: null, EDGE2: null, DT: null, LB1: null, LB2: null, CB1: null, CB2: null, S: null
             });
             const [selectingPos, setSelectingPos] = useState(null);
-            const [teamSubTab, setTeamSubTab] = useState('lineup'); // 'lineup' | 'items' | 'catalog'
+            const [teamSubTab, setTeamSubTab] = useState('lineup');
             const [catalogSearch, setCatalogSearch] = useState('');
             const [catalogPosFilter, setCatalogPosFilter] = useState('ALL');
             const [catalogProgramFilter, setCatalogProgramFilter] = useState('ALL');
             const [catalogSortOrder, setCatalogSortOrder] = useState('desc');
-            const [inspectedCard, setInspectedCard] = useState(null);
 
-            // Pack Preview Modal
+            // Pack Opening & Preview State
             const [previewPack, setPreviewPack] = useState(null);
+            const [activePackData, setActivePackData] = useState(null);
+            const [packResults, setPackResults] = useState([]);
 
-            // CPU Difficulty Modal & Online Queue State
+            // CPU Difficulty & Online Queue State
             const [showCpuModal, setShowCpuModal] = useState(false);
             const [isQueueing, setIsQueueing] = useState(false);
             const [queueStatus, setQueueStatus] = useState("Searching for online opponent...");
@@ -580,9 +1002,6 @@
             const [spawnInput, setSpawnInput] = useState("");
             const [blacklistInput, setBlacklistInput] = useState("");
             const [ownerCheats, setOwnerCheats] = useState({ autoWin: false, autoInt: false, autoSack: false, autoTD: false });
-            const [openingPack, setOpeningPack] = useState(false);
-            const [packResults, setPackResults] = useState([]);
-            const [revealedCards, setRevealedCards] = useState([]);
             const [audioEnabled, setAudioEnabled] = useState(true);
             const [packCategory, setPackCategory] = useState("Currency");
 
@@ -592,23 +1011,28 @@
             useEffect(() => {
                 const checkSession = async () => {
                     try {
-                        const { data: { session } } = await window.supabaseClient.auth.getSession();
-                        setSession(session);
-                        if (session) await fetchProfile(session);
-                        else setLoading(false);
+                        const { data: { session: existingSession } } = await window.supabaseClient.auth.getSession();
+                        if (existingSession) {
+                            setSession(existingSession);
+                            setShowMaddenLoader(true);
+                            await fetchProfile(existingSession);
+                        }
                     } catch (e) {
                         console.error("Session check error:", e);
-                        setLoading(false);
+                    } finally {
+                        setCheckingAuth(false);
                     }
                 };
                 checkSession();
 
-                const { data: authListener } = window.supabaseClient.auth.onAuthStateChange(async (_event, currentSession) => {
-                    setSession(currentSession);
-                    if (currentSession) {
+                const { data: authListener } = window.supabaseClient.auth.onAuthStateChange(async (event, currentSession) => {
+                    if (event === 'SIGNED_IN' && currentSession) {
+                        setSession(currentSession);
+                        setShowMaddenLoader(true);
                         await fetchProfile(currentSession);
-                    } else {
-                        setLoading(false);
+                    } else if (event === 'SIGNED_OUT') {
+                        setSession(null);
+                        setShowMaddenLoader(false);
                     }
                 });
                 return () => {
@@ -623,13 +1047,10 @@
                 const defaultName = userEmail ? userEmail.split('@')[0] : "Player";
 
                 try {
-                    const { data, error } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
-                    if (error) console.error("DB Fetch Error:", error);
+                    const { data } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
 
                     let assignedRole = data?.role || 'user';
-                    if (userEmail === 'astrowfrfr@gmail.com') {
-                        assignedRole = 'owner';
-                    }
+                    if (userEmail === 'astrowfrfr@gmail.com') assignedRole = 'owner';
 
                     if (data) {
                         const resolvedName = data.username || defaultName;
@@ -644,54 +1065,35 @@
                         setTotalTds(data.total_tds ?? 0);
                         setClanName(data.clan_name || "");
                         setClanLogo(data.clan_logo || "");
-                        setClanColor(data.clan_color || "#15803d");
+                        setClanColor(data.clan_color || "#1d4ed8");
 
                         if (!data.username || (userEmail === 'astrowfrfr@gmail.com' && data.role !== 'owner')) {
-                            await window.supabaseClient.from('profiles').update({ 
-                                username: resolvedName, 
-                                role: assignedRole 
-                            }).eq('id', userId);
+                            await window.supabaseClient.from('profiles').update({ username: resolvedName, role: assignedRole }).eq('id', userId);
                         }
                     } else {
                         const newProfile = {
-                            id: userId,
-                            username: defaultName,
-                            coins: 5000,
-                            role: assignedRole,
-                            rp: 0,
-                            wins: 0,
-                            losses: 0,
-                            streak: 0,
-                            games_played: 0,
-                            total_tds: 0,
-                            clan_name: "Free Agents",
-                            clan_color: "#15803d"
+                            id: userId, username: defaultName, coins: 5000, role: assignedRole,
+                            rp: 0, wins: 0, losses: 0, streak: 0, games_played: 0, total_tds: 0,
+                            clan_name: "Free Agents", clan_color: "#1d4ed8"
                         };
-                        const { error: insertError } = await window.supabaseClient.from('profiles').insert([newProfile]);
-                        if (insertError) console.error("Profile Insert Error:", insertError);
-                        
+                        await window.supabaseClient.from('profiles').insert([newProfile]);
                         setDisplayName(defaultName);
                         setCoins(5000);
                         setUserRole(assignedRole);
                         setClanName("Free Agents");
-                        setClanColor("#15803d");
+                        setClanColor("#1d4ed8");
                     }
 
-                    const { data: invData, error: invError } = await window.supabaseClient.from('inventory').select('*').eq('user_id', userId);
-                    if (invError) console.error("Inventory Fetch Error:", invError);
+                    const { data: invData } = await window.supabaseClient.from('inventory').select('*').eq('user_id', userId);
                     if (invData) setInventory(invData);
-
                 } catch (err) {
                     console.error("Fetch Profile Exception:", err);
-                } finally {
-                    setLoading(false);
                 }
             };
 
             const saveProfile = async (updates) => {
                 if (!session?.user?.id) return;
-                const { error } = await window.supabaseClient.from('profiles').update(updates).eq('id', session.user.id);
-                if (error) console.error("Save Profile Error:", error);
+                await window.supabaseClient.from('profiles').update(updates).eq('id', session.user.id);
             };
 
             const fetchLeaderboard = async () => {
@@ -699,7 +1101,7 @@
                 if (data) setLeaderboard(data);
             };
 
-            useEffect(() => { if(activeTab === 'leaderboard') fetchLeaderboard(); }, [activeTab, lbSort]);
+            useEffect(() => { if (activeTab === 'leaderboard') fetchLeaderboard(); }, [activeTab, lbSort]);
 
             const handleAuth = async (e) => {
                 e.preventDefault();
@@ -709,7 +1111,7 @@
                         const { data, error } = await window.supabaseClient.auth.signUp({ email: authEmail, password: authPassword });
                         if (error) alert(error.message);
                         else if (data?.user && !data?.session) {
-                            alert("Account created! Please confirm your email before logging in.");
+                            alert("Account created! Confirm email or sign in.");
                         }
                     } else {
                         const { error } = await window.supabaseClient.auth.signInWithPassword({ email: authEmail, password: authPassword });
@@ -737,24 +1139,32 @@
             const logout = async () => {
                 await cleanupQueue();
                 await window.supabaseClient.auth.signOut();
-                setSession(null); 
-                setDisplayName(""); 
+                setSession(null);
+                setDisplayName("");
                 setInventory([]);
                 setActiveTab('menu');
             };
 
-            const playSound = (id) => { if(audioEnabled) { const a = document.getElementById(id); if(a) { a.currentTime = 0; a.play().catch(()=>{}); } } };
+            const playSound = (id) => {
+                if (!audioEnabled) return;
+                const a = document.getElementById(id);
+                if (a) {
+                    a.currentTime = 0;
+                    a.play().catch(() => {});
+                }
+            };
+
             const currentRank = useMemo(() => RANK_TIERS.find(r => rp >= r.minRP && rp <= r.maxRP) || RANK_TIERS[0], [rp]);
             const navigate = (tab) => { playSound('sfx-click'); setActiveTab(tab); };
 
             const startPackOpening = async (pack) => {
                 if (pack.cost > coins) return alert("Not enough coins!");
-                playSound('sfx-pack'); 
+                playSound('sfx-click');
                 setPreviewPack(null);
                 const newCoins = coins - pack.cost;
-                setCoins(newCoins); 
+                setCoins(newCoins);
                 await saveProfile({ coins: newCoins });
-                
+
                 let basePool = PLAYER_DB;
                 if (pack.posFilter) {
                     basePool = PLAYER_DB.filter(p => pack.posFilter.includes(p.pos));
@@ -764,7 +1174,6 @@
                 for (let i = 0; i < 5; i++) {
                     let pool = basePool;
                     if (i === 4) {
-                        // Guaranteed slot (with 8% Most Feared chance on Ultimate pack #18)
                         if (pack.id === 18 && Math.random() < 0.08) {
                             pool = PLAYER_DB.filter(p => p.rarity === "Voided");
                         } else {
@@ -776,28 +1185,26 @@
                     if (!pool || pool.length === 0) pool = PLAYER_DB.filter(p => p.rarity !== "Voided");
                     newCards.push(pool[Math.floor(Math.random() * pool.length)]);
                 }
-                setPackResults(newCards); 
-                setRevealedCards(new Array(5).fill(false)); 
-                setOpeningPack(true);
+                setPackResults(newCards);
+                setActivePackData(pack);
             };
 
             const finishPackOpening = async () => {
-                playSound('sfx-click'); 
-                setOpeningPack(false);
-                
-                const inserts = packResults.map(p => ({ 
-                    user_id: session.user.id, 
-                    player_name: p.name, 
-                    player_ovr: p.ovr, 
-                    player_pos: p.pos, 
-                    player_rarity: p.rarity 
+                playSound('sfx-click');
+                const cardsToSave = [...packResults];
+                setActivePackData(null);
+                setPackResults([]);
+
+                const inserts = cardsToSave.map(p => ({
+                    user_id: session.user.id,
+                    player_name: p.name,
+                    player_ovr: p.ovr,
+                    player_pos: p.pos,
+                    player_rarity: p.rarity
                 }));
 
                 const { data, error } = await window.supabaseClient.from('inventory').insert(inserts).select();
-                if (error) {
-                    console.error("Inventory Insert Error:", error);
-                    alert("Error saving cards to Supabase: " + error.message);
-                } else if (data) {
+                if (!error && data) {
                     setInventory(prev => [...prev, ...data]);
                 } else {
                     setInventory(prev => [...prev, ...inserts]);
@@ -813,28 +1220,28 @@
             const autoBestLineup = () => {
                 playSound('sfx-click');
                 const sorted = [...inventory].sort((a, b) => (b.player_ovr || b.ovr) - (a.player_ovr || a.ovr));
-                const usedIds = new Set();
+                const usedKeys = new Set();
                 const nextLineup = { ...lineup };
 
                 Object.keys(nextLineup).forEach(slot => {
                     const basePos = slot.replace(/[0-9]/g, '');
-                    const match = sorted.find(item => {
+                    const match = sorted.find((item, i) => {
                         const itemPos = item.player_pos || item.pos;
-                        const uniqueKey = item.id || `${item.player_name}-${item.player_ovr}-${sorted.indexOf(item)}`;
-                        if (usedIds.has(uniqueKey)) return false;
-                        if (basePos === 'OL') return itemPos === 'OT' || itemPos === 'OG' || itemPos === 'OL';
+                        const uniqueKey = item.id || `${item.player_name}-${item.player_ovr}-${i}`;
+                        if (usedKeys.has(uniqueKey)) return false;
+                        if (basePos === 'OL') return ['OT', 'OG', 'OL'].includes(itemPos);
                         return itemPos === basePos;
                     });
                     if (match) {
-                        const uniqueKey = match.id || `${match.player_name}-${match.player_ovr}-${sorted.indexOf(match)}`;
-                        usedIds.add(uniqueKey);
+                        const idx = sorted.indexOf(match);
+                        const uniqueKey = match.id || `${match.player_name}-${match.player_ovr}-${idx}`;
+                        usedKeys.add(uniqueKey);
                         nextLineup[slot] = match;
                     }
                 });
                 setLineup(nextLineup);
             };
 
-            // Filtered list for My Items & Catalog tabs
             const displayedCatalogItems = useMemo(() => {
                 const sourceList = teamSubTab === 'items' ? inventory : PLAYER_DB;
                 return sourceList
@@ -866,24 +1273,12 @@
                 setMatchSummary(null);
                 const isHome = Math.random() > 0.5;
                 setMatchState({
-                    active: true,
-                    mode: 'cpu',
-                    difficulty: diff,
-                    oppName: `CPU (${diff.name.toUpperCase()})`,
-                    oppOvr: diff.ovr,
-                    homeScore: 0,
-                    awayScore: 0,
-                    clock: "12:00",
-                    quarter: "1ST QTR",
-                    possession: 'home',
-                    down: 1,
-                    distance: 10,
-                    yardLine: 25,
-                    firstDownLine: 35,
-                    drivePlays: 0,
-                    driveYards: 0,
-                    commentary: `VS CPU (${diff.name} - ${diff.ovr} OVR). Kickoff!`,
-                    isHome
+                    active: true, mode: 'cpu', difficulty: diff,
+                    oppName: `CPU (${diff.name.toUpperCase()})`, oppOvr: diff.ovr,
+                    homeScore: 0, awayScore: 0, clock: "12:00", quarter: "1ST QTR",
+                    possession: 'home', down: 1, distance: 10, yardLine: 25, firstDownLine: 35,
+                    drivePlays: 0, driveYards: 0,
+                    commentary: `VS CPU (${diff.name} - ${diff.ovr} OVR). Kickoff!`, isHome
                 });
                 navigate('match');
             };
@@ -920,8 +1315,7 @@
                     .limit(1);
 
                 if (searchErr) {
-                    console.error("Queue search error:", searchErr);
-                    alert("Matchmaking table not found! Make sure you created match_queue in Supabase.");
+                    alert("Matchmaking table not found! Run the match_queue SQL in Supabase first.");
                     setIsQueueing(false);
                     return;
                 }
@@ -930,11 +1324,7 @@
                     const opp = waitingPlayers[0];
                     const { error: claimErr } = await window.supabaseClient
                         .from('match_queue')
-                        .update({
-                            status: 'matched',
-                            matched_with: session.user.id,
-                            opponent_name: clanName || displayName
-                        })
+                        .update({ status: 'matched', matched_with: session.user.id, opponent_name: clanName || displayName })
                         .eq('id', opp.id)
                         .eq('status', 'searching');
 
@@ -958,7 +1348,6 @@
                     .single();
 
                 if (insErr) {
-                    console.error("Queue insert error:", insErr);
                     alert("Could not join online queue: " + insErr.message);
                     setIsQueueing(false);
                     return;
@@ -967,9 +1356,7 @@
                 activeQueueIdRef.current = inserted.id;
                 setQueueStatus("Waiting for another online player to queue...");
 
-                queueTimerRef.current = setInterval(() => {
-                    setQueueSeconds(s => s + 1);
-                }, 1000);
+                queueTimerRef.current = setInterval(() => setQueueSeconds(s => s + 1), 1000);
 
                 queueIntervalRef.current = setInterval(async () => {
                     const { data: myTicket } = await window.supabaseClient
@@ -996,11 +1383,7 @@
                         const opp = others[0];
                         const { error: updateErr } = await window.supabaseClient
                             .from('match_queue')
-                            .update({
-                                status: 'matched',
-                                matched_with: session.user.id,
-                                opponent_name: clanName || displayName
-                            })
+                            .update({ status: 'matched', matched_with: session.user.id, opponent_name: clanName || displayName })
                             .eq('id', opp.id)
                             .eq('status', 'searching');
 
@@ -1015,24 +1398,12 @@
             const launchOnlineMatch = (oppLabel, oppOvr, isHome) => {
                 setMatchSummary(null);
                 setMatchState({
-                    active: true,
-                    mode: 'ranked',
-                    difficulty: null,
-                    oppName: oppLabel,
-                    oppOvr: oppOvr,
-                    homeScore: 0,
-                    awayScore: 0,
-                    clock: "12:00",
-                    quarter: "1ST QTR",
-                    possession: 'home',
-                    down: 1,
-                    distance: 10,
-                    yardLine: 25,
-                    firstDownLine: 35,
-                    drivePlays: 0,
-                    driveYards: 0,
-                    commentary: `ONLINE RANKED MATCH vs ${oppLabel} (${oppOvr} OVR)!`,
-                    isHome
+                    active: true, mode: 'ranked', difficulty: null,
+                    oppName: oppLabel, oppOvr: oppOvr,
+                    homeScore: 0, awayScore: 0, clock: "12:00", quarter: "1ST QTR",
+                    possession: 'home', down: 1, distance: 10, yardLine: 25, firstDownLine: 35,
+                    drivePlays: 0, driveYards: 0,
+                    commentary: `ONLINE RANKED MATCH vs ${oppLabel} (${oppOvr} OVR)!`, isHome
                 });
                 navigate('match');
             };
@@ -1127,21 +1498,10 @@
                 const rpChange = isRanked ? (isWin ? 25 : -15) : 0;
                 const newRp = Math.max(0, rp + rpChange);
 
-                setWins(newWins); 
-                setLosses(newLosses); 
-                setRp(newRp); 
-                setStreak(newStreak); 
-                setGamesPlayed(newGames);
-                setCoins(newCoins);
+                setWins(newWins); setLosses(newLosses); setRp(newRp); 
+                setStreak(newStreak); setGamesPlayed(newGames); setCoins(newCoins);
 
-                await saveProfile({ 
-                    wins: newWins, 
-                    losses: newLosses, 
-                    rp: newRp, 
-                    streak: newStreak, 
-                    games_played: newGames,
-                    coins: newCoins
-                });
+                await saveProfile({ wins: newWins, losses: newLosses, rp: newRp, streak: newStreak, games_played: newGames, coins: newCoins });
 
                 setMatchSummary({
                     win: isWin,
@@ -1154,43 +1514,65 @@
                 navigate('menu');
             };
 
-            if (loading) return <ParticleIntro onComplete={() => {}} />;
-
+            // 1. BLUE STARFIELD LOGIN SCREEN (No auto-skip into hub; transitions to Madden Loader on login)
             if (!session) {
                 return (
-                    <div className="h-full w-full bg-gray-950 flex flex-col items-center justify-center p-6 text-white relative">
-                        <div className="absolute inset-0 animated-bg"></div>
-                        <h1 className="text-5xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600 font-oswald mb-8 z-10">SLACKEDOUT</h1>
-                        <div className="bg-gray-900/80 backdrop-blur-md border border-gray-800 p-6 rounded-xl w-full max-w-sm z-10">
-                            <h2 className="text-xl font-bold mb-4">{isSignUp ? 'Create Account' : 'Email Login'}</h2>
+                    <div className="h-full w-full flex flex-col items-center justify-center p-6 text-white relative">
+                        <div className="text-center mb-8 z-10">
+                            <h1 className="bebas-fill text-6xl sm:text-7xl tracking-wider leading-none">
+                                SLACKEDOUT
+                            </h1>
+                            <p className="text-xs font-oswald uppercase tracking-[0.35em] text-blue-300 font-bold mt-1">
+                                ULTIMATE TEAM
+                            </p>
+                        </div>
+
+                        <div className="bg-[#071126]/85 backdrop-blur-xl border border-blue-500/30 p-6 rounded-2xl w-full max-w-sm z-10 shadow-[0_0_40px_rgba(30,64,175,0.4)]">
+                            <h2 className="text-xl font-black font-oswald tracking-wide mb-1 text-white">
+                                {isSignUp ? 'CREATE DYNASTY ACCOUNT' : 'PLAYER SIGN IN'}
+                            </h2>
+                            <p className="text-xs text-blue-200/70 mb-5">Sign in with your email to load your roster & rank</p>
+
                             <form onSubmit={handleAuth} className="space-y-4">
-                                <input type="email" placeholder="Email Address" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
-                                <input type="password" placeholder="Password (min 6 chars)" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
-                                <button type="submit" disabled={authLoading} className="w-full bg-blue-600 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(37,99,235,0.5)] disabled:opacity-50">
-                                    {authLoading ? 'Authenticating...' : (isSignUp ? 'Sign Up with Email' : 'Log In with Email')}
+                                <input type="email" placeholder="Email Address" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full bg-slate-950/80 border border-blue-400/30 rounded-xl p-3 text-white outline-none focus:border-blue-400 text-sm" required />
+                                <input type="password" placeholder="Password (min 6 chars)" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="w-full bg-slate-950/80 border border-blue-400/30 rounded-xl p-3 text-white outline-none focus:border-blue-400 text-sm" required />
+                                <button type="submit" disabled={authLoading || checkingAuth} className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 py-3.5 rounded-xl font-black font-oswald tracking-widest uppercase shadow-[0_0_20px_rgba(59,130,246,0.5)] disabled:opacity-50">
+                                    {authLoading ? 'AUTHENTICATING...' : (isSignUp ? 'SIGN UP & ENTER' : 'LOG IN & LOAD GAME')}
                                 </button>
                             </form>
-                            <p className="text-sm text-center mt-4 text-gray-400 cursor-pointer hover:text-white" onClick={() => setIsSignUp(!isSignUp)}>
-                                {isSignUp ? 'Already have an account? Log in' : "Don't have an account? Sign up"}
+
+                            <p className="text-xs text-center mt-5 text-blue-200/80 cursor-pointer hover:text-white font-semibold" onClick={() => setIsSignUp(!isSignUp)}>
+                                {isSignUp ? 'Already have an account? Log in' : "Don't have an account? Create one"}
                             </p>
                         </div>
                     </div>
                 );
             }
 
+            // 2. SLEEK MADDEN LOADING SCREEN (natty.GIF + Hollow Bebas Neue Fill + intro.mp4 Fade Out)
+            if (showMaddenLoader) {
+                return (
+                    <MaddenLoadingScreen
+                        audioEnabled={audioEnabled}
+                        onFinished={() => setShowMaddenLoader(false)}
+                    />
+                );
+            }
+
+            // 3. MAIN ULTIMATE TEAM HUB
             return (
-                <div className="h-full w-full bg-gray-950 text-white flex flex-col relative overflow-hidden">
-                    <div className="bg-black/90 backdrop-blur-md p-3.5 flex justify-between items-center border-b border-gray-800 z-20 shrink-0">
+                <div className="h-full w-full bg-[#020617]/80 text-white flex flex-col relative overflow-hidden">
+                    <div className="bg-[#050c1d]/90 backdrop-blur-md p-3.5 flex justify-between items-center border-b border-blue-900/40 z-20 shrink-0">
                         <div className="flex items-center gap-2">
-                            <div className="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 font-oswald">SLACKED<span className="text-blue-500">OUT</span></div>
-                            <div className="h-4 w-px bg-gray-700 mx-1"></div>
+                            <div className="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-white to-blue-200 font-oswald">SLACKED<span className="text-blue-400">OUT</span></div>
+                            <div className="h-4 w-px bg-blue-900/60 mx-1"></div>
                             <div className="flex items-center gap-1 cursor-pointer" onClick={() => navigate('profile')}>
-                                <span className={`text-sm font-bold ${userRole === 'owner' ? 'gold-gradient' : 'text-gray-300'}`}>{displayName}</span>
-                                {userRole === 'owner' && <img src="/owner.PNG" alt="Owner" className="w-5 h-5 rounded-full border border-yellow-500 ml-1" />}
+                                <span className={`text-sm font-bold ${userRole === 'owner' ? 'gold-gradient' : 'text-gray-200'}`}>{displayName}</span>
+                                {userRole === 'owner' && <img src="./owner.PNG" alt="Owner" className="w-5 h-5 rounded-full border border-yellow-500 ml-1" />}
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
-                            <span className="text-[11px] font-bold text-gray-400 hidden sm:inline">OVR <span className="text-white">{calculateTeamOvr()}</span></span>
+                            <span className="text-[11px] font-bold text-blue-300 hidden sm:inline">OVR <span className="text-white">{calculateTeamOvr()}</span></span>
                             <div className="text-sm font-bold text-yellow-400">💰 {coins.toLocaleString()} SC</div>
                         </div>
                     </div>
@@ -1203,7 +1585,7 @@
                                 <h2 className="text-center text-2xl font-black font-oswald tracking-widest" style={{ color: clanColor }}>{clanName || "FREE AGENTS"}</h2>
                                 
                                 {matchSummary && (
-                                    <div className={`p-4 rounded-xl border ${matchSummary.win ? 'bg-green-950/60 border-green-500' : 'bg-red-950/60 border-red-500'} flex justify-between items-center`}>
+                                    <div className={`p-4 rounded-xl border ${matchSummary.win ? 'bg-green-950/70 border-green-500' : 'bg-red-950/70 border-red-500'} flex justify-between items-center backdrop-blur-md`}>
                                         <div>
                                             <p className="text-xs font-bold uppercase text-gray-400">{matchSummary.mode}</p>
                                             <p className={`text-xl font-black font-oswald ${matchSummary.win ? 'text-green-400' : 'text-red-400'}`}>
@@ -1218,7 +1600,7 @@
                                 )}
 
                                 <div className="space-y-3 mt-2">
-                                    <button onClick={() => navigate('ranked')} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(37,99,235,0.4)] flex flex-col items-center">
+                                    <button onClick={() => navigate('ranked')} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_25px_rgba(37,99,235,0.45)] flex flex-col items-center border border-blue-400/30">
                                         <span>🌐 Online Ranked H2H</span>
                                         <span className="text-[10px] font-sans font-semibold text-blue-200 tracking-normal mt-0.5">Live Online Matchmaking • +25 RP & +500-1,000 SC</span>
                                     </button>
@@ -1230,49 +1612,49 @@
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3 mt-2">
-                                    <button onClick={() => navigate('lineup')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🛡️</span><span className="font-bold text-sm">My Team & Catalog</span><span className="text-[10px] text-yellow-400 font-bold">OVR: {calculateTeamOvr()} • {inventory.length} Cards</span></button>
-                                    <button onClick={() => navigate('packs')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🎁</span><span className="font-bold text-sm">Pack Store</span><span className="text-[10px] text-cyan-400 font-bold">Zero Chill & Most Feared</span></button>
-                                    <button onClick={() => navigate('leaderboard')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">📊</span><span className="font-bold text-sm">Leaderboard</span></button>
-                                    <button onClick={() => navigate('settings')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">⚙️</span><span className="font-bold text-sm">Settings</span></button>
+                                    <button onClick={() => navigate('lineup')} className="bg-[#081226]/85 border border-blue-900/50 p-4 rounded-xl flex flex-col items-center backdrop-blur-sm"><span className="text-2xl mb-1">🛡️</span><span className="font-bold text-sm">My Team & Catalog</span><span className="text-[10px] text-yellow-400 font-bold">OVR: {calculateTeamOvr()} • {inventory.length} Cards</span></button>
+                                    <button onClick={() => navigate('packs')} className="bg-[#081226]/85 border border-blue-900/50 p-4 rounded-xl flex flex-col items-center backdrop-blur-sm"><span className="text-2xl mb-1">🎁</span><span className="font-bold text-sm">Pack Store</span><span className="text-[10px] text-cyan-400 font-bold">UT Pack Rip & Programs</span></button>
+                                    <button onClick={() => navigate('leaderboard')} className="bg-[#081226]/85 border border-blue-900/50 p-4 rounded-xl flex flex-col items-center backdrop-blur-sm"><span className="text-2xl mb-1">📊</span><span className="font-bold text-sm">Leaderboard</span></button>
+                                    <button onClick={() => navigate('settings')} className="bg-[#081226]/85 border border-blue-900/50 p-4 rounded-xl flex flex-col items-center backdrop-blur-sm"><span className="text-2xl mb-1">⚙️</span><span className="font-bold text-sm">Settings</span></button>
                                 </div>
                             </div>
                         )}
 
                         {activeTab === 'profile' && (
                             <div className="p-4 space-y-4 animate-fade-in">
-                                <div className="bg-gray-900 border border-gray-800 p-6 rounded-xl flex flex-col items-center relative overflow-hidden">
+                                <div className="bg-[#081226]/90 border border-blue-900/50 p-6 rounded-xl flex flex-col items-center relative overflow-hidden">
                                     {clanLogo && <img src={clanLogo} className="w-24 h-24 rounded-full object-contain mb-4 border-4" style={{ borderColor: clanColor }} />}
                                     <h2 className={`text-3xl font-black font-oswald ${userRole === 'owner' ? 'gold-gradient' : 'text-white'}`}>{displayName}</h2>
-                                    <p className="text-xs text-gray-500 mt-0.5">{session.user.email}</p>
-                                    <p className="text-gray-400 font-bold mt-2">{clanName || 'No Clan'}</p>
-                                    {userRole === 'owner' && <img src="/owner.PNG" className="absolute top-4 right-4 w-12 h-12 rounded-full border-2 border-yellow-500" />}
+                                    <p className="text-xs text-blue-300/70 mt-0.5">{session.user.email}</p>
+                                    <p className="text-gray-300 font-bold mt-2">{clanName || 'No Clan'}</p>
+                                    {userRole === 'owner' && <img src="./owner.PNG" className="absolute top-4 right-4 w-12 h-12 rounded-full border-2 border-yellow-500" />}
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl text-center"><p className="text-xs text-gray-500 font-bold uppercase">Record</p><p className="text-2xl font-black">{wins} - {losses}</p></div>
-                                    <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl text-center"><p className="text-xs text-gray-500 font-bold uppercase">Win Rate</p><p className="text-2xl font-black text-green-400">{wins + losses === 0 ? '0%' : Math.round((wins/(wins+losses))*100)+'%'}</p></div>
-                                    <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl text-center"><p className="text-xs text-gray-500 font-bold uppercase">Win Streak</p><p className="text-2xl font-black text-yellow-400">{streak}</p></div>
-                                    <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl text-center"><p className="text-xs text-gray-500 font-bold uppercase">Games Played</p><p className="text-2xl font-black">{gamesPlayed}</p></div>
-                                    <div className="bg-gray-900 border border-gray-800 p-4 rounded-xl text-center col-span-2"><p className="text-xs text-gray-500 font-bold uppercase">Total Touchdowns</p><p className="text-2xl font-black text-yellow-500">{totalTds}</p></div>
+                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl text-center"><p className="text-xs text-blue-300/70 font-bold uppercase">Record</p><p className="text-2xl font-black">{wins} - {losses}</p></div>
+                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl text-center"><p className="text-xs text-blue-300/70 font-bold uppercase">Win Rate</p><p className="text-2xl font-black text-green-400">{wins + losses === 0 ? '0%' : Math.round((wins/(wins+losses))*100)+'%'}</p></div>
+                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl text-center"><p className="text-xs text-blue-300/70 font-bold uppercase">Win Streak</p><p className="text-2xl font-black text-yellow-400">{streak}</p></div>
+                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl text-center"><p className="text-xs text-blue-300/70 font-bold uppercase">Games Played</p><p className="text-2xl font-black">{gamesPlayed}</p></div>
+                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl text-center col-span-2"><p className="text-xs text-blue-300/70 font-bold uppercase">Total Touchdowns</p><p className="text-2xl font-black text-yellow-500">{totalTds}</p></div>
                                 </div>
                             </div>
                         )}
 
                         {activeTab === 'leaderboard' && (
                             <div className="p-4 animate-fade-in">
-                                <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-gray-800 pb-2 mb-4">LEADERBOARD</h2>
+                                <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-blue-900/50 pb-2 mb-4">LEADERBOARD</h2>
                                 <div className="flex gap-2 overflow-x-auto pb-4">
                                     {['wins', 'streak', 'rp'].map(s => (
-                                        <button key={s} onClick={() => setLbSort(s)} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold uppercase ${lbSort === s ? 'bg-blue-600' : 'bg-gray-800 text-gray-400'}`}>{s === 'wins' ? 'All-Time Wins' : s === 'streak' ? 'Highest Streak' : 'Ranked Points'}</button>
+                                        <button key={s} onClick={() => setLbSort(s)} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold uppercase ${lbSort === s ? 'bg-blue-600' : 'bg-slate-900 text-gray-400'}`}>{s === 'wins' ? 'All-Time Wins' : s === 'streak' ? 'Highest Streak' : 'Ranked Points'}</button>
                                     ))}
                                 </div>
                                 <div className="space-y-2">
                                     {leaderboard.map((p, i) => (
-                                        <div key={i} className="flex justify-between items-center bg-gray-900 p-3 rounded-lg border border-gray-800">
+                                        <div key={i} className="flex justify-between items-center bg-[#081226]/90 p-3 rounded-lg border border-blue-900/40">
                                             <div className="flex items-center gap-3">
-                                                <span className={`font-black w-6 text-center ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-300' : i === 2 ? 'text-amber-600' : 'text-gray-600'}`}>{i + 1}</span>
+                                                <span className={`font-black w-6 text-center ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-300' : i === 2 ? 'text-amber-600' : 'text-gray-500'}`}>{i + 1}</span>
                                                 <div>
                                                     <p className={`font-bold ${i < 3 ? 'gold-gradient' : 'text-white'}`}>{p.username || 'Player'}</p>
-                                                    <p className="text-[10px] text-gray-500">{p.clan_name || 'No Clan'}</p>
+                                                    <p className="text-[10px] text-gray-400">{p.clan_name || 'No Clan'}</p>
                                                 </div>
                                             </div>
                                             <div className="text-right">
@@ -1286,23 +1668,23 @@
 
                         {activeTab === 'ranked' && (
                             <div className="p-4 space-y-4 animate-fade-in">
-                                <div className="bg-gray-900/80 border border-gray-800 p-5 rounded-xl text-center shadow-lg relative overflow-hidden backdrop-blur-sm">
+                                <div className="bg-[#081226]/90 border border-blue-900/50 p-5 rounded-xl text-center shadow-lg relative overflow-hidden backdrop-blur-sm">
                                     <div className="absolute top-0 right-0 bg-yellow-500 text-black text-[10px] font-bold px-3 py-1 rounded-bl-lg">ONLINE RANKED</div>
                                     <h2 className={`text-3xl font-black font-oswald tracking-widest mt-2 ${currentRank.color}`}>{currentRank.name}</h2>
                                     <div className="text-4xl font-black text-white mt-1">{rp} <span className="text-lg text-gray-400">RP</span></div>
                                     <div className="mt-4">
-                                        <div className="w-full bg-black rounded-full h-3 border border-gray-700 overflow-hidden">
-                                            <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all" style={{ width: `${Math.min(100, ((rp - currentRank.minRP) / (currentRank.maxRP - currentRank.minRP)) * 100)}%` }}></div>
+                                        <div className="w-full bg-black rounded-full h-3 border border-blue-900/60 overflow-hidden">
+                                            <div className="bg-gradient-to-r from-blue-500 to-cyan-400 h-full rounded-full transition-all" style={{ width: `${Math.min(100, ((rp - currentRank.minRP) / (currentRank.maxRP - currentRank.minRP)) * 100)}%` }}></div>
                                         </div>
                                     </div>
-                                    <p className="text-xs text-gray-400 mt-3">Win Reward: <span className="text-yellow-400 font-bold">+500 to +1,000 SC</span> & <span className="text-green-400 font-bold">+25 RP</span></p>
+                                    <p className="text-xs text-gray-300 mt-3">Win Reward: <span className="text-yellow-400 font-bold">+500 to +1,000 SC</span> & <span className="text-green-400 font-bold">+25 RP</span></p>
                                 </div>
 
                                 <button onClick={startRankedQueue} className="w-full bg-green-600 hover:bg-green-500 py-4 rounded-xl text-lg font-bold uppercase tracking-widest font-oswald mt-2 shadow-[0_0_20px_rgba(22,163,74,0.4)]">
                                     🌐 Queue Online Ranked Match
                                 </button>
 
-                                <button onClick={() => { playSound('sfx-click'); setShowCpuModal(true); }} className="w-full bg-gray-900 hover:bg-gray-800 border border-emerald-600/50 text-emerald-400 py-3.5 rounded-xl text-sm font-bold uppercase tracking-wider font-oswald">
+                                <button onClick={() => { playSound('sfx-click'); setShowCpuModal(true); }} className="w-full bg-[#081226] hover:bg-slate-900 border border-emerald-600/50 text-emerald-400 py-3.5 rounded-xl text-sm font-bold uppercase tracking-wider font-oswald">
                                     🤖 Or Play Games VS CPU (+500-1,000 SC)
                                 </button>
                             </div>
@@ -1311,27 +1693,19 @@
                         {/* DETAILED PACK STORE */}
                         {activeTab === 'packs' && (
                             <div className="p-4 space-y-4 animate-fade-in">
-                                <div className="flex justify-between items-end border-b border-gray-800 pb-2">
+                                <div className="flex justify-between items-end border-b border-blue-900/50 pb-2">
                                     <div>
-                                        <h2 className="text-2xl font-black font-oswald tracking-wider">PACK STORE</h2>
-                                        <p className="text-[11px] text-gray-400">5 Cards Per Pack • Tap Info for Odds</p>
+                                        <h2 className="text-2xl font-black font-oswald tracking-wider">UT PACK STORE</h2>
+                                        <p className="text-[11px] text-blue-300/80">Interactive Pack Rip • Tap Revealed Cards for Back Attributes</p>
                                     </div>
                                     <div className="text-xs font-bold text-yellow-400 bg-yellow-950/50 border border-yellow-600/40 px-2.5 py-1 rounded">
                                         {coins.toLocaleString()} SC
                                     </div>
                                 </div>
 
-                                {/* Featured Program Banner */}
-                                <div className="bg-gradient-to-r from-red-950 via-cyan-950 to-amber-950 border border-white/15 rounded-xl p-3 flex justify-between items-center">
-                                    <div>
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-orange-400 block">FEATURED PROGRAMS LIVE</span>
-                                        <p className="text-xs font-bold text-white">🌋 Most Feared (150-205) • ❄️ Zero Chill (93-97) • 🎫 Golden Ticket (87-92)</p>
-                                    </div>
-                                </div>
-
                                 <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                                     {["Currency", "Milestone", "Streak", "Performance", "Championship"].map(cat => (
-                                        <button key={cat} onClick={() => { playSound('sfx-click'); setPackCategory(cat); }} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold ${packCategory === cat ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 border border-gray-600'}`}>{cat}</button>
+                                        <button key={cat} onClick={() => { playSound('sfx-click'); setPackCategory(cat); }} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold ${packCategory === cat ? 'bg-blue-600 text-white' : 'bg-[#081226] text-gray-400 border border-blue-900/50'}`}>{cat}</button>
                                     ))}
                                 </div>
 
@@ -1348,10 +1722,10 @@
                                         const guarTier = RARITY_TIERS[pack.guaranteed] || RARITY_TIERS["Bronze"];
 
                                         return (
-                                            <div key={pack.id} className={`bg-gray-900/90 border border-gray-800 rounded-xl p-3.5 flex flex-col justify-between relative overflow-hidden ${isLocked ? 'opacity-65' : 'hover:border-blue-500/50'}`}>
+                                            <div key={pack.id} className={`bg-[#081226]/90 border border-blue-900/50 rounded-xl p-3.5 flex flex-col justify-between relative overflow-hidden ${isLocked ? 'opacity-65' : 'hover:border-blue-400'}`}>
                                                 <div>
                                                     <div className="flex justify-between items-start mb-2">
-                                                        <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${guarTier.badgeClass}`}>
+                                                        <span className="text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider bg-black/70 border border-white/15" style={{ color: guarTier.accent }}>
                                                             {pack.tag}
                                                         </span>
                                                         <button onClick={() => setPreviewPack(pack)} className="text-[10px] text-blue-400 hover:text-blue-300 font-bold underline">
@@ -1360,9 +1734,9 @@
                                                     </div>
 
                                                     <div className="flex items-center gap-3 my-2">
-                                                        <div className={`w-14 h-20 rounded-lg flex flex-col items-center justify-center text-2xl shrink-0 ${guarTier.frameClass}`}>
+                                                        <div className={`w-14 h-20 rounded-lg flex flex-col items-center justify-center text-2xl shrink-0 ${guarTier.matClass}`}>
                                                             <span>{isLocked ? '🔒' : pack.art}</span>
-                                                            <span className="text-[7px] font-black font-oswald text-white mt-1">{pack.cardsCount}X</span>
+                                                            <span className="text-[8px] font-black font-oswald text-white mt-1">UT • {pack.cardsCount}X</span>
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <h3 className="font-black font-oswald text-base tracking-wide text-white truncate">{pack.name}</h3>
@@ -1372,8 +1746,8 @@
                                                     </div>
                                                 </div>
 
-                                                <button onClick={() => { if(!isLocked) startPackOpening(pack); }} className={`w-full text-xs font-black font-oswald tracking-wider py-2.5 rounded-lg mt-2 uppercase ${isLocked ? 'bg-gray-800 text-gray-400 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg'}`}>
-                                                    {isLocked ? `🔒 ${lockReason}` : (pack.cost === 0 ? 'CLAIM FREE PACK' : `BUY PACK • ${pack.cost.toLocaleString()} SC`)}
+                                                <button onClick={() => { if(!isLocked) startPackOpening(pack); }} className={`w-full text-xs font-black font-oswald tracking-wider py-2.5 rounded-lg mt-2 uppercase ${isLocked ? 'bg-slate-900 text-gray-500 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg'}`}>
+                                                    {isLocked ? `🔒 ${lockReason}` : (pack.cost === 0 ? 'CLAIM FREE PACK' : `BUY & RIP PACK • ${pack.cost.toLocaleString()} SC`)}
                                                 </button>
                                             </div>
                                         )
@@ -1385,52 +1759,20 @@
                         {/* PACK ODDS PREVIEW MODAL */}
                         {previewPack && (
                             <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-                                <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-sm p-5 space-y-4">
-                                    <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                                <div className="bg-[#081226] border border-blue-500/40 rounded-2xl w-full max-w-sm p-5 space-y-4">
+                                    <div className="flex justify-between items-center border-b border-blue-900/50 pb-2">
                                         <h3 className="text-xl font-black font-oswald text-white">{previewPack.name}</h3>
                                         <button onClick={() => setPreviewPack(null)} className="text-gray-400 font-bold">✕</button>
                                     </div>
                                     <p className="text-xs text-gray-300">{previewPack.desc}</p>
-                                    <div className="bg-black/60 border border-gray-800 rounded-xl p-3 space-y-1.5">
-                                        <p className="text-[10px] font-bold uppercase text-gray-500">Guaranteed Pull Tier</p>
+                                    <div className="bg-black/60 border border-blue-900/40 rounded-xl p-3 space-y-1.5">
+                                        <p className="text-[10px] font-bold uppercase text-gray-400">Guaranteed Pull Tier</p>
                                         <p className="text-sm font-black text-yellow-400">{previewPack.guaranteed} ({RARITY_TIERS[previewPack.guaranteed]?.program})</p>
-                                        <p className="text-[10px] font-bold uppercase text-gray-500 pt-2">Pack Odds Breakdown</p>
+                                        <p className="text-[10px] font-bold uppercase text-gray-400 pt-2">Pack Odds Breakdown</p>
                                         <p className="text-xs text-cyan-300 font-semibold">{previewPack.odds}</p>
                                     </div>
-                                    <button onClick={() => startPackOpening(previewPack)} disabled={coins < previewPack.cost} className="w-full bg-blue-600 disabled:bg-gray-700 py-3 rounded-xl font-black font-oswald tracking-wider uppercase">
-                                        {previewPack.cost === 0 ? 'OPEN PACK' : `OPEN FOR ${previewPack.cost.toLocaleString()} SC`}
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* PACK OPENING REVEAL OVERLAY */}
-                        {openingPack && (
-                            <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 overflow-y-auto">
-                                <h2 className="text-2xl font-black text-yellow-400 mb-2 animate-pulse font-oswald tracking-widest">PACK OPENING!</h2>
-                                <p className="text-xs text-gray-400 mb-5">Tap each card to reveal</p>
-                                <div className="flex flex-wrap gap-3 justify-center max-w-2xl">
-                                    {packResults.map((player, idx) => (
-                                        <DetailedPlayerCard
-                                            key={idx}
-                                            player={player}
-                                            flipMode={true}
-                                            isFlipped={revealedCards[idx]}
-                                            onClick={() => {
-                                                const r = [...revealedCards];
-                                                r[idx] = true;
-                                                setRevealedCards(r);
-                                                playSound('sfx-click');
-                                            }}
-                                        />
-                                    ))}
-                                </div>
-                                <div className="flex gap-3 mt-8">
-                                    <button onClick={() => setRevealedCards(new Array(5).fill(true))} className="bg-gray-800 border border-gray-600 px-5 py-3 rounded-full font-bold text-xs uppercase">
-                                        Reveal All
-                                    </button>
-                                    <button onClick={finishPackOpening} className="bg-blue-600 px-8 py-3 rounded-full font-bold text-xs uppercase shadow-[0_0_20px_rgba(37,99,235,0.6)]">
-                                        Add to Collection
+                                    <button onClick={() => startPackOpening(previewPack)} disabled={coins < previewPack.cost} className="w-full bg-blue-600 disabled:bg-gray-800 py-3 rounded-xl font-black font-oswald tracking-wider uppercase">
+                                        {previewPack.cost === 0 ? 'RIP PACK NOW' : `RIP FOR ${previewPack.cost.toLocaleString()} SC`}
                                     </button>
                                 </div>
                             </div>
@@ -1439,54 +1781,58 @@
                         {/* MADDEN-STYLE MY TEAM, MY ITEMS & CATALOG LAYOUT */}
                         {activeTab === 'lineup' && (
                             <div className="p-3 sm:p-4 animate-fade-in space-y-3">
-                                {/* Top Madden-Style Navigation Bar */}
-                                <div className="bg-[#0f1117] border border-gray-800 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                                <div className="bg-[#081226]/95 border border-blue-900/50 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
                                     <div className="flex items-center gap-1.5 sm:gap-2">
-                                        <button onClick={() => setTeamSubTab('lineup')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'lineup' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                        <button onClick={() => setTeamSubTab('lineup')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'lineup' ? 'bg-yellow-400 text-black' : 'bg-slate-900 text-gray-400 hover:text-white'}`}>
                                             MY LINEUP
                                         </button>
-                                        <button onClick={() => setTeamSubTab('items')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'items' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                        <button onClick={() => setTeamSubTab('items')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'items' ? 'bg-yellow-400 text-black' : 'bg-slate-900 text-gray-400 hover:text-white'}`}>
                                             MY ITEMS ({inventory.length})
                                         </button>
-                                        <button onClick={() => setTeamSubTab('catalog')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'catalog' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                        <button onClick={() => setTeamSubTab('catalog')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'catalog' ? 'bg-yellow-400 text-black' : 'bg-slate-900 text-gray-400 hover:text-white'}`}>
                                             CATALOG
                                         </button>
                                     </div>
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2">
                                         {teamSubTab === 'lineup' && (
                                             <button onClick={autoBestLineup} className="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-3 py-1.5 rounded uppercase font-oswald tracking-wider">
                                                 ⚡ Best Lineup
                                             </button>
                                         )}
-                                        <div className="bg-black border border-gray-700 px-3 py-1 rounded text-right">
-                                            <span className="text-[9px] text-gray-400 font-bold uppercase mr-1">TEAM OVR</span>
+                                        <div className="bg-black border border-blue-900/60 px-3 py-1 rounded text-right">
+                                            <span className="text-[9px] text-gray-400 font-bold uppercase mr-1">OVR</span>
                                             <span className="text-lg font-black font-oswald text-yellow-400">{calculateTeamOvr()}</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* SUB-TAB 1: STARTING LINEUP WITH ACTUAL PLAYER CARDS */}
+                                {/* SUB-TAB 1: STARTING LINEUP WITH ACTUAL 2-SIDED PLAYER CARDS */}
                                 {teamSubTab === 'lineup' && (
                                     <div className="space-y-5">
                                         <div>
-                                            <div className="flex justify-between items-center border-b border-gray-800 pb-1 mb-3">
+                                            <div className="flex justify-between items-center border-b border-blue-900/50 pb-1 mb-3">
                                                 <h3 className="text-sm font-black font-oswald text-blue-400 uppercase tracking-widest">Offense Starters</h3>
-                                                <span className="text-[10px] text-gray-500">Tap any card slot to swap player</span>
+                                                <span className="text-[10px] text-blue-200/70">Tap card to flip stats • Tap SWAP to change player</span>
                                             </div>
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                                 {['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE', 'OL1', 'OL2'].map(pos => (
-                                                    <div key={pos} onClick={() => setSelectingPos(pos)} className="bg-[#0d1016] border border-gray-800 hover:border-blue-500 rounded-xl p-2 flex flex-col items-center cursor-pointer transition-all">
+                                                    <div key={pos} className="bg-[#081226]/90 border border-blue-900/40 rounded-xl p-2 flex flex-col items-center">
                                                         <div className="w-full flex justify-between items-center mb-1.5 px-1">
-                                                            <span className="text-[11px] font-black font-oswald text-gray-300">{pos}</span>
-                                                            {lineup[pos] && <span className="text-[9px] font-black text-green-400 uppercase">ACTIVE</span>}
+                                                            <span className="text-[11px] font-black font-oswald text-gray-200">{pos}</span>
+                                                            <button onClick={() => setSelectingPos(pos)} className="text-[9px] font-black text-blue-400 hover:text-blue-300 uppercase underline">
+                                                                {lineup[pos] ? 'SWAP' : 'SELECT'}
+                                                            </button>
                                                         </div>
                                                         {lineup[pos] ? (
-                                                            <div className="w-full">
-                                                                <DetailedPlayerCard player={lineup[pos]} size="sm" badgeText="STARTER" />
-                                                            </div>
+                                                            <UltimatePlayerCard
+                                                                player={lineup[pos]}
+                                                                size="sm"
+                                                                badgeText="STARTER"
+                                                                onFlipSound={() => playSound('sfx-flip')}
+                                                            />
                                                         ) : (
-                                                            <div className="w-full h-44 rounded-xl border-2 border-dashed border-gray-700 bg-black/40 flex flex-col items-center justify-center text-center p-2 hover:border-blue-400">
-                                                                <span className="text-2xl text-gray-600 mb-1">+</span>
+                                                            <div onClick={() => setSelectingPos(pos)} className="w-full h-52 rounded-xl border-2 border-dashed border-blue-900/70 bg-black/40 flex flex-col items-center justify-center text-center p-2 cursor-pointer hover:border-blue-400">
+                                                                <span className="text-2xl text-blue-500/70 mb-1">+</span>
                                                                 <span className="text-xs font-bold text-blue-400 font-oswald uppercase">Assign {pos}</span>
                                                                 <span className="text-[9px] text-gray-500 mt-0.5">Tap to select card</span>
                                                             </div>
@@ -1497,24 +1843,29 @@
                                         </div>
 
                                         <div>
-                                            <div className="flex justify-between items-center border-b border-gray-800 pb-1 mb-3">
+                                            <div className="flex justify-between items-center border-b border-blue-900/50 pb-1 mb-3">
                                                 <h3 className="text-sm font-black font-oswald text-red-400 uppercase tracking-widest">Defense Starters</h3>
-                                                <span className="text-[10px] text-gray-500">Tap any card slot to swap player</span>
+                                                <span className="text-[10px] text-blue-200/70">Tap card to flip stats • Tap SWAP to change player</span>
                                             </div>
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                                 {['EDGE1', 'EDGE2', 'DT', 'LB1', 'LB2', 'CB1', 'CB2', 'S'].map(pos => (
-                                                    <div key={pos} onClick={() => setSelectingPos(pos)} className="bg-[#0d1016] border border-gray-800 hover:border-red-500 rounded-xl p-2 flex flex-col items-center cursor-pointer transition-all">
+                                                    <div key={pos} className="bg-[#081226]/90 border border-blue-900/40 rounded-xl p-2 flex flex-col items-center">
                                                         <div className="w-full flex justify-between items-center mb-1.5 px-1">
-                                                            <span className="text-[11px] font-black font-oswald text-gray-300">{pos}</span>
-                                                            {lineup[pos] && <span className="text-[9px] font-black text-green-400 uppercase">ACTIVE</span>}
+                                                            <span className="text-[11px] font-black font-oswald text-gray-200">{pos}</span>
+                                                            <button onClick={() => setSelectingPos(pos)} className="text-[9px] font-black text-red-400 hover:text-red-300 uppercase underline">
+                                                                {lineup[pos] ? 'SWAP' : 'SELECT'}
+                                                            </button>
                                                         </div>
                                                         {lineup[pos] ? (
-                                                            <div className="w-full">
-                                                                <DetailedPlayerCard player={lineup[pos]} size="sm" badgeText="STARTER" />
-                                                            </div>
+                                                            <UltimatePlayerCard
+                                                                player={lineup[pos]}
+                                                                size="sm"
+                                                                badgeText="STARTER"
+                                                                onFlipSound={() => playSound('sfx-flip')}
+                                                            />
                                                         ) : (
-                                                            <div className="w-full h-44 rounded-xl border-2 border-dashed border-gray-700 bg-black/40 flex flex-col items-center justify-center text-center p-2 hover:border-red-400">
-                                                                <span className="text-2xl text-gray-600 mb-1">+</span>
+                                                            <div onClick={() => setSelectingPos(pos)} className="w-full h-52 rounded-xl border-2 border-dashed border-blue-900/70 bg-black/40 flex flex-col items-center justify-center text-center p-2 cursor-pointer hover:border-red-400">
+                                                                <span className="text-2xl text-red-500/70 mb-1">+</span>
                                                                 <span className="text-xs font-bold text-red-400 font-oswald uppercase">Assign {pos}</span>
                                                                 <span className="text-[9px] text-gray-500 mt-0.5">Tap to select card</span>
                                                             </div>
@@ -1526,30 +1877,29 @@
                                     </div>
                                 )}
 
-                                {/* SUB-TABS 2 & 3: MADDEN 24 CATALOG / MY ITEMS GRID WITH LEFT FILTER SIDEBAR */}
+                                {/* SUB-TABS 2 & 3: MADDEN CATALOG / MY ITEMS GRID (Tap any card to flip & view Key Attributes!) */}
                                 {(teamSubTab === 'items' || teamSubTab === 'catalog') && (
                                     <div className="flex flex-col md:flex-row gap-3">
-                                        {/* Left Sidebar Filter Panel (Matches Madden Catalog Screenshot) */}
-                                        <div className="w-full md:w-52 bg-[#0d1016] border border-gray-800 rounded-xl p-3 space-y-3 shrink-0">
-                                            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Filter By</p>
+                                        <div className="w-full md:w-52 bg-[#081226]/95 border border-blue-900/50 rounded-xl p-3 space-y-3 shrink-0">
+                                            <p className="text-[11px] font-bold text-blue-300 uppercase tracking-wider">Filter By</p>
                                             
                                             <div>
-                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Search Name</label>
+                                                <label className="text-[9px] font-bold text-gray-400 uppercase">Search Name</label>
                                                 <input
                                                     type="text"
-                                                    placeholder="e.g. Brady, Mahomes..."
+                                                    placeholder="e.g. Brady, Downs..."
                                                     value={catalogSearch}
                                                     onChange={e => setCatalogSearch(e.target.value)}
-                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none focus:border-yellow-400"
+                                                    className="w-full bg-black border border-blue-900/60 rounded p-2 text-xs text-white mt-1 outline-none focus:border-yellow-400"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Position</label>
+                                                <label className="text-[9px] font-bold text-gray-400 uppercase">Position</label>
                                                 <select
                                                     value={catalogPosFilter}
                                                     onChange={e => setCatalogPosFilter(e.target.value)}
-                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none"
+                                                    className="w-full bg-black border border-blue-900/60 rounded p-2 text-xs text-white mt-1 outline-none"
                                                 >
                                                     <option value="ALL">All Positions</option>
                                                     {['QB', 'RB', 'WR', 'TE', 'OL', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K'].map(p => (
@@ -1559,11 +1909,11 @@
                                             </div>
 
                                             <div>
-                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Program</label>
+                                                <label className="text-[9px] font-bold text-gray-400 uppercase">Program</label>
                                                 <select
                                                     value={catalogProgramFilter}
                                                     onChange={e => setCatalogProgramFilter(e.target.value)}
-                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none"
+                                                    className="w-full bg-black border border-blue-900/60 rounded p-2 text-xs text-white mt-1 outline-none"
                                                 >
                                                     <option value="ALL">All Programs</option>
                                                     <option value="MOST FEARED">Most Feared (Voided)</option>
@@ -1576,32 +1926,25 @@
                                                     <option value="CORE ELITE">Core Elite (Platinum)</option>
                                                 </select>
                                             </div>
-
-                                            <div className="pt-2 border-t border-gray-800 space-y-1 text-[10px]">
-                                                <div className="flex items-center gap-1.5 text-orange-400 font-bold"><span>🌋</span> Most Feared (150-205)</div>
-                                                <div className="flex items-center gap-1.5 text-cyan-300 font-bold"><span>❄️</span> Zero Chill (93-97)</div>
-                                                <div className="flex items-center gap-1.5 text-amber-300 font-bold"><span>🎫</span> Golden Ticket (87-92)</div>
-                                            </div>
                                         </div>
 
-                                        {/* Right Catalog / Collection Grid */}
                                         <div className="flex-1 space-y-3">
-                                            <div className="flex justify-between items-center bg-[#0d1016] border border-gray-800 px-3 py-2 rounded-xl">
-                                                <span className="text-xs font-black font-oswald text-white">{displayedCatalogItems.length} Items Found</span>
+                                            <div className="flex justify-between items-center bg-[#081226]/95 border border-blue-900/50 px-3 py-2 rounded-xl">
+                                                <span className="text-xs font-black font-oswald text-white">{displayedCatalogItems.length} Items Found • <span className="text-blue-300 font-normal">Tap card to flip</span></span>
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-[10px] text-gray-400 font-bold">OVR</span>
-                                                    <button onClick={() => setCatalogSortOrder(o => o === 'desc' ? 'asc' : 'desc')} className="bg-black border border-gray-700 px-2.5 py-1 rounded text-[11px] font-bold text-white">
+                                                    <button onClick={() => setCatalogSortOrder(o => o === 'desc' ? 'asc' : 'desc')} className="bg-black border border-blue-900/60 px-2.5 py-1 rounded text-[11px] font-bold text-white">
                                                         {catalogSortOrder === 'desc' ? 'Descending ↓' : 'Ascending ↑'}
                                                     </button>
                                                 </div>
                                             </div>
 
                                             {displayedCatalogItems.length === 0 ? (
-                                                <div className="bg-[#0d1016] border border-gray-800 rounded-xl p-10 text-center">
+                                                <div className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-10 text-center">
                                                     <p className="text-sm font-bold text-gray-400">No cards match your filter.</p>
                                                     {teamSubTab === 'items' && (
                                                         <button onClick={() => navigate('packs')} className="mt-3 bg-blue-600 px-4 py-2 rounded-lg text-xs font-bold uppercase">
-                                                            Open Packs in Store
+                                                            Rip Packs in Store
                                                         </button>
                                                     )}
                                                 </div>
@@ -1613,9 +1956,13 @@
                                                         const isOwned = teamSubTab === 'items' || inventory.some(inv => inv.player_name === itemName && inv.player_ovr === itemOvr);
 
                                                         return (
-                                                            <div key={item.id || idx} onClick={() => setInspectedCard(item)} className="bg-[#0d1016] border border-gray-800 hover:border-yellow-400 rounded-xl p-2 flex flex-col justify-between cursor-pointer transition-all">
-                                                                <DetailedPlayerCard player={item} size="sm" />
-                                                                <div className={`mt-2 py-1 rounded text-center text-[10px] font-black font-oswald tracking-widest uppercase ${isOwned ? 'bg-green-950/70 text-green-400 border border-green-600/40' : 'bg-gray-900 text-gray-500 border border-gray-800'}`}>
+                                                            <div key={item.id || idx} className="bg-[#081226]/90 border border-blue-900/40 rounded-xl p-2 flex flex-col justify-between">
+                                                                <UltimatePlayerCard
+                                                                    player={item}
+                                                                    size="sm"
+                                                                    onFlipSound={() => playSound('sfx-flip')}
+                                                                />
+                                                                <div className={`mt-2 py-1 rounded text-center text-[10px] font-black font-oswald tracking-widest uppercase ${isOwned ? 'bg-green-950/70 text-green-400 border border-green-600/40' : 'bg-slate-900 text-gray-500 border border-gray-800'}`}>
                                                                     {isOwned ? 'OWNED' : 'UNOWNED'}
                                                                 </div>
                                                             </div>
@@ -1627,13 +1974,13 @@
                                     </div>
                                 )}
 
-                                {/* LINEUP POSITION SELECTOR MODAL (Shows actual cards) */}
+                                {/* LINEUP POSITION SELECTOR MODAL */}
                                 {selectingPos && (
                                     <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 backdrop-blur-md">
-                                        <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
+                                        <div className="flex justify-between items-center mb-4 border-b border-blue-900/50 pb-3">
                                             <div>
                                                 <h3 className="text-xl font-black font-oswald text-yellow-400">SELECT {selectingPos} STARTER</h3>
-                                                <p className="text-[11px] text-gray-400">Tap a card from your collection to assign it</p>
+                                                <p className="text-[11px] text-gray-400">Tap card to flip attributes, or tap EQUIP on back / button below</p>
                                             </div>
                                             <div className="flex gap-2">
                                                 {lineup[selectingPos] && (
@@ -1653,8 +2000,23 @@
                                                 })
                                                 .sort((a, b) => b.player_ovr - a.player_ovr)
                                                 .map((p, i) => (
-                                                    <div key={p.id || i} onClick={() => { setLineup({...lineup, [selectingPos]: p}); setSelectingPos(null); playSound('sfx-click'); }}>
-                                                        <DetailedPlayerCard player={p} size="sm" badgeText="EQUIP" />
+                                                    <div key={p.id || i} className="bg-[#081226] border border-blue-900/50 rounded-xl p-2 flex flex-col gap-2">
+                                                        <UltimatePlayerCard
+                                                            player={p}
+                                                            size="sm"
+                                                            onFlipSound={() => playSound('sfx-flip')}
+                                                            onSelectAction={(chosen) => {
+                                                                setLineup({...lineup, [selectingPos]: chosen});
+                                                                setSelectingPos(null);
+                                                                playSound('sfx-click');
+                                                            }}
+                                                        />
+                                                        <button
+                                                            onClick={() => { setLineup({...lineup, [selectingPos]: p}); setSelectingPos(null); playSound('sfx-click'); }}
+                                                            className="w-full bg-blue-600 hover:bg-blue-500 text-white py-1.5 rounded text-xs font-black font-oswald uppercase tracking-wider"
+                                                        >
+                                                            EQUIP TO {selectingPos}
+                                                        </button>
                                                     </div>
                                                 ))}
                                             {inventory.filter(p => {
@@ -1665,25 +2027,13 @@
                                                 <div className="col-span-full text-center mt-12 space-y-3">
                                                     <p className="text-gray-400 font-bold">No {selectingPos.replace(/[0-9]/g, '')} cards in your collection yet.</p>
                                                     <button onClick={() => { setSelectingPos(null); navigate('packs'); }} className="bg-blue-600 px-5 py-2.5 rounded-xl text-xs font-bold uppercase">
-                                                        Go to Pack Store
+                                                        Go to UT Pack Store
                                                     </button>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                 )}
-                            </div>
-                        )}
-
-                        {/* FULL-SCREEN CARD INSPECTOR MODAL */}
-                        {inspectedCard && (
-                            <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4" onClick={() => setInspectedCard(null)}>
-                                <div onClick={e => e.stopPropagation()} className="flex flex-col items-center space-y-4">
-                                    <DetailedPlayerCard player={inspectedCard} size="lg" />
-                                    <button onClick={() => setInspectedCard(null)} className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-2.5 rounded-full text-xs font-bold uppercase">
-                                        Close Card View
-                                    </button>
-                                </div>
                             </div>
                         )}
 
@@ -1753,7 +2103,7 @@
 
                         {activeTab === 'settings' && (
                             <div className="p-4 space-y-6 animate-fade-in">
-                                <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-gray-800 pb-2">SETTINGS</h2>
+                                <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-blue-900/50 pb-2">SETTINGS</h2>
                                 
                                 {userRole && (
                                     <div className="bg-yellow-900/30 border border-yellow-600 p-4 rounded-xl mb-4 backdrop-blur-sm">
@@ -1762,13 +2112,19 @@
                                     </div>
                                 )}
 
-                                <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
-                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Clan Customization</h3>
-                                    
+                                <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-4 backdrop-blur-sm">
+                                    <h3 className="font-bold text-sm text-blue-300 uppercase tracking-widest">Audio & Loading Preview</h3>
+                                    <button onClick={() => setShowMaddenLoader(true)} className="w-full bg-blue-600/20 border border-blue-500/40 text-blue-300 py-2.5 rounded-lg text-xs font-bold uppercase">
+                                        Replay National Championship Loading Screen
+                                    </button>
+                                </div>
+
+                                <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-4 backdrop-blur-sm">
+                                    <h3 className="font-bold text-sm text-blue-300 uppercase tracking-widest">Clan Customization</h3>
                                     <div className="space-y-2">
-                                        <label className="text-xs text-gray-500 font-bold">Clan Name</label>
+                                        <label className="text-xs text-gray-400 font-bold">Clan Name</label>
                                         <div className="flex gap-2">
-                                            <input type="text" placeholder={clanName || "Enter Clan Name"} value={editClanInput} onChange={e => setEditClanInput(e.target.value)} className="flex-1 bg-black border border-gray-700 p-2 rounded text-sm text-white" maxLength={15} />
+                                            <input type="text" placeholder={clanName || "Enter Clan Name"} value={editClanInput} onChange={e => setEditClanInput(e.target.value)} className="flex-1 bg-black border border-blue-900/60 p-2 rounded text-sm text-white" maxLength={15} />
                                             <button onClick={async () => {
                                                 if (!editClanInput.trim()) return;
                                                 await saveProfile({ clan_name: editClanInput.trim(), last_clan_change: new Date().toISOString() }); 
@@ -1779,24 +2135,22 @@
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between bg-black/50 p-3 rounded-lg border border-gray-700">
+                                    <div className="flex items-center justify-between bg-black/50 p-3 rounded-lg border border-blue-900/40">
                                         <span className="text-xs text-gray-400 font-bold">Team Color</span>
-                                        <div className="flex items-center gap-2">
-                                            <input type="color" value={clanColor} onChange={async (e) => {
-                                                setClanColor(e.target.value);
-                                                await saveProfile({ clan_color: e.target.value });
-                                            }} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-                                        </div>
+                                        <input type="color" value={clanColor} onChange={async (e) => {
+                                            setClanColor(e.target.value);
+                                            await saveProfile({ clan_color: e.target.value });
+                                        }} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
                                     </div>
 
-                                    <div className="flex flex-col items-center justify-center border border-dashed border-gray-600 p-3 rounded-lg cursor-pointer hover:border-blue-500 relative">
+                                    <div className="flex flex-col items-center justify-center border border-dashed border-blue-800 p-3 rounded-lg cursor-pointer hover:border-blue-400 relative">
                                         <span className="text-xs text-gray-400 font-bold">🖼️ Tap to Upload Clan Logo</span>
                                         <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
                                     </div>
                                 </div>
 
-                                <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
-                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Supabase Account</h3>
+                                <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-4 backdrop-blur-sm">
+                                    <h3 className="font-bold text-sm text-blue-300 uppercase tracking-widest">Supabase Account</h3>
                                     <p className="text-xs text-gray-400">Signed in as: <span className="text-white font-bold">{session.user.email}</span></p>
                                     <button onClick={logout} className="w-full bg-red-600/20 text-red-500 py-3 rounded-xl font-bold border border-red-900/50">Log Out</button>
                                 </div>
@@ -1804,19 +2158,29 @@
                         )}
                     </div>
 
+                    {/* UT PACK RIP-OPENING OVERLAY */}
+                    {activePackData && (
+                        <PackOpeningModal
+                            pack={activePackData}
+                            cards={packResults}
+                            playSfx={playSound}
+                            onComplete={finishPackOpening}
+                        />
+                    )}
+
                     {/* CPU DIFFICULTY SELECTION MODAL */}
                     {showCpuModal && (
                         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-                            <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
-                                <div className="flex justify-between items-center border-b border-gray-800 pb-3">
+                            <div className="bg-[#081226] border border-blue-500/40 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+                                <div className="flex justify-between items-center border-b border-blue-900/50 pb-3">
                                     <div>
                                         <h2 className="text-2xl font-black font-oswald tracking-wider text-white">🤖 GAMES VS CPU</h2>
                                         <p className="text-xs text-yellow-400 font-bold">Every Win Pays +500 to +1,000 SC</p>
                                     </div>
-                                    <button onClick={() => setShowCpuModal(false)} className="bg-gray-800 hover:bg-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 font-bold">✕</button>
+                                    <button onClick={() => setShowCpuModal(false)} className="bg-slate-800 hover:bg-slate-700 w-8 h-8 rounded-full flex items-center justify-center text-gray-300 font-bold">✕</button>
                                 </div>
 
-                                <p className="text-xs text-gray-400">Select your CPU opponent difficulty:</p>
+                                <p className="text-xs text-gray-300">Select your CPU opponent difficulty:</p>
 
                                 <div className="space-y-2.5">
                                     {CPU_DIFFICULTIES.map(diff => (
@@ -1842,9 +2206,9 @@
                             <div className="w-20 h-20 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-6 shadow-[0_0_25px_rgba(59,130,246,0.5)]"></div>
                             <h2 className="text-3xl font-black font-oswald tracking-widest text-white mb-2">ONLINE MATCHMAKING</h2>
                             <p className="text-sm text-blue-400 font-bold mb-1">{queueStatus}</p>
-                            <p className="text-xs text-gray-500 font-mono mb-6">Queue Time: {Math.floor(queueSeconds / 60)}:{(queueSeconds % 60).toString().padStart(2, '0')} • Your OVR: {calculateTeamOvr()}</p>
-                            <div className="bg-gray-900/90 border border-gray-800 rounded-xl p-4 max-w-xs w-full mb-6">
-                                <p className="text-xs text-gray-400">Searching Supabase for another queued player. Match starts automatically as soon as an opponent joins.</p>
+                            <p className="text-xs text-gray-400 font-mono mb-6">Queue Time: {Math.floor(queueSeconds / 60)}:{(queueSeconds % 60).toString().padStart(2, '0')} • Your OVR: {calculateTeamOvr()}</p>
+                            <div className="bg-[#081226] border border-blue-900/50 rounded-xl p-4 max-w-xs w-full mb-6">
+                                <p className="text-xs text-gray-300">Searching Supabase for another queued player. Match starts automatically as soon as an opponent joins.</p>
                             </div>
                             <button onClick={cleanupQueue} className="bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 px-8 py-3 rounded-full font-bold text-sm uppercase tracking-wider">
                                 Cancel Queue
@@ -1852,8 +2216,8 @@
                         </div>
                     )}
 
-                    {!openingPack && activeTab !== 'match' && (
-                        <div className="bg-black/90 border-t border-gray-800 p-2 flex justify-around absolute bottom-0 w-full z-20 pb-safe backdrop-blur-md">
+                    {!activePackData && activeTab !== 'match' && (
+                        <div className="bg-[#050c1d]/95 border-t border-blue-900/40 p-2 flex justify-around absolute bottom-0 w-full z-20 pb-safe backdrop-blur-md">
                             <NavBtn icon="🏠" label="Home" active={activeTab === 'menu'} onClick={() => navigate('menu')} />
                             <NavBtn icon="🏆" label="Ranked" active={activeTab === 'ranked'} onClick={() => navigate('ranked')} />
                             <NavBtn icon="🛡️" label="My Team" active={activeTab === 'lineup'} onClick={() => navigate('lineup')} />
@@ -1866,30 +2230,30 @@
 
                     {showAdminPanel && (
                         <div className="absolute inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-                            <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+                            <div className="bg-[#081226] border border-blue-500/40 rounded-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
                                 <div className={`p-4 flex justify-between items-center ${userRole === 'owner' ? 'bg-gradient-to-r from-yellow-600 to-yellow-800' : 'bg-gradient-to-r from-blue-700 to-blue-900'}`}>
                                     <h2 className="font-bold text-lg font-oswald tracking-wider">{userRole === 'owner' ? '👑 OWNER GOD-MODE' : '🛠️ STAFF PORTAL'}</h2>
                                     <button onClick={() => { playSound('sfx-click'); setShowAdminPanel(false); }} className="bg-black/30 hover:bg-black/50 w-8 h-8 rounded-full flex items-center justify-center">✕</button>
                                 </div>
                                 
-                                <div className="flex bg-gray-950 p-2 gap-1 border-b border-gray-800">
-                                    <button onClick={() => setAdminTab('economy')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'economy' ? 'bg-gray-800 text-white' : 'text-gray-500'}`}>Economy</button>
-                                    <button onClick={() => setAdminTab('spawn')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'spawn' ? 'bg-gray-800 text-white' : 'text-gray-500'}`}>Spawn</button>
-                                    <button onClick={() => setAdminTab('cheats')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'cheats' ? 'bg-gray-800 text-white' : 'text-gray-500'}`}>Cheats</button>
-                                    <button onClick={() => setAdminTab('mod')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'mod' ? 'bg-gray-800 text-white' : 'text-gray-500'}`}>Mod</button>
+                                <div className="flex bg-slate-950 p-2 gap-1 border-b border-blue-900/40">
+                                    <button onClick={() => setAdminTab('economy')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'economy' ? 'bg-blue-900/50 text-white' : 'text-gray-500'}`}>Economy</button>
+                                    <button onClick={() => setAdminTab('spawn')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'spawn' ? 'bg-blue-900/50 text-white' : 'text-gray-500'}`}>Spawn</button>
+                                    <button onClick={() => setAdminTab('cheats')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'cheats' ? 'bg-blue-900/50 text-white' : 'text-gray-500'}`}>Cheats</button>
+                                    <button onClick={() => setAdminTab('mod')} className={`flex-1 py-1 text-xs font-bold rounded ${adminTab === 'mod' ? 'bg-blue-900/50 text-white' : 'text-gray-500'}`}>Mod</button>
                                 </div>
 
                                 <div className="p-4 overflow-y-auto space-y-3">
                                     {adminTab === 'economy' && (
                                         <>
-                                            <button onClick={async () => { const nc = coins + 10000; setCoins(nc); await saveProfile({coins: nc}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-green-400">+ 10,000 Coins</button>
-                                            <button onClick={async () => { const nr = rp + 500; setRp(nr); await saveProfile({rp: nr}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-blue-400">+ 500 RP</button>
+                                            <button onClick={async () => { const nc = coins + 10000; setCoins(nc); await saveProfile({coins: nc}); playSound('sfx-click'); }} className="w-full bg-slate-900 p-3 rounded-lg border border-blue-900/50 text-sm font-bold text-green-400">+ 10,000 Coins</button>
+                                            <button onClick={async () => { const nr = rp + 500; setRp(nr); await saveProfile({rp: nr}); playSound('sfx-click'); }} className="w-full bg-slate-900 p-3 rounded-lg border border-blue-900/50 text-sm font-bold text-blue-400">+ 500 RP</button>
                                         </>
                                     )}
                                     
                                     {adminTab === 'spawn' && (
                                         <>
-                                            <input type="text" placeholder="Player Name (e.g. Tom Brady, Mahomes)" value={spawnInput} onChange={e => setSpawnInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
+                                            <input type="text" placeholder="Player Name (e.g. Tom Brady, Caleb Downs)" value={spawnInput} onChange={e => setSpawnInput(e.target.value)} className="w-full bg-black border border-blue-900/60 p-2 rounded text-sm text-white mb-2" />
                                             <button onClick={async () => {
                                                 const found = PLAYER_DB.find(p => p.name.toLowerCase().includes(spawnInput.toLowerCase()) && spawnInput.trim().length > 1);
                                                 if (found) { 
@@ -1898,7 +2262,7 @@
                                                     setInventory(prev => [...prev, ...(data || [row])]);
                                                     alert(`Spawned ${found.name} (${found.ovr} OVR)!`); 
                                                 } else alert("Card not found.");
-                                            }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold mb-2">Spawn Specific Card</button>
+                                            }} className="w-full bg-slate-900 p-3 rounded-lg border border-blue-900/50 text-sm font-bold mb-2">Spawn Specific Card</button>
                                             <button onClick={async () => { 
                                                 const voided = PLAYER_DB.filter(p => p.rarity === "Voided"); 
                                                 const rows = voided.map(v => ({ user_id: session.user.id, player_name: v.name, player_ovr: v.ovr, player_pos: v.pos, player_rarity: v.rarity }));
@@ -1917,27 +2281,18 @@
                                     )}
 
                                     {adminTab === 'cheats' && (
-                                        <div className="bg-gray-800 p-3 rounded-lg border border-gray-700 space-y-2">
+                                        <div className="bg-slate-900 p-3 rounded-lg border border-blue-900/50 space-y-2">
                                             <p className="text-xs font-bold text-gray-400">IN-MATCH CHEATS</p>
                                             <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={ownerCheats.autoWin} onChange={e => setOwnerCheats({...ownerCheats, autoWin: e.target.checked})} /> Auto-Win Match</label>
                                             <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={ownerCheats.autoSack} onChange={e => setOwnerCheats({...ownerCheats, autoSack: e.target.checked})} /> Auto-Sack Opponent</label>
                                             <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={ownerCheats.autoInt} onChange={e => setOwnerCheats({...ownerCheats, autoInt: e.target.checked})} /> Auto-Interception</label>
                                             <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={ownerCheats.autoTD} onChange={e => setOwnerCheats({...ownerCheats, autoTD: e.target.checked})} /> Auto-Touchdown</label>
-                                            
-                                            <div className="mt-4 border-t border-gray-700 pt-2">
-                                                <p className="text-xs font-bold text-gray-400 mb-2">LIVE MATCH CONTROL</p>
-                                                <div className="flex gap-2 mb-2">
-                                                    <button onClick={() => setMatchState({...matchState, homeScore: 99})} className="flex-1 bg-green-700 py-2 rounded text-xs font-bold">Set Score 99</button>
-                                                    <button onClick={() => setMatchState({...matchState, awayScore: 0})} className="flex-1 bg-red-700 py-2 rounded text-xs font-bold">Opponent 0</button>
-                                                </div>
-                                                <button onClick={() => setMatchState({...matchState, clock: "00:00"})} className="w-full bg-blue-700 py-2 rounded text-xs font-bold">Set Clock 00:00</button>
-                                            </div>
                                         </div>
                                     )}
 
                                     {adminTab === 'mod' && (
                                         <>
-                                            <input type="text" placeholder="Email or Name to Blacklist" value={blacklistInput} onChange={e => setBlacklistInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
+                                            <input type="text" placeholder="Email or Name to Blacklist" value={blacklistInput} onChange={e => setBlacklistInput(e.target.value)} className="w-full bg-black border border-blue-900/60 p-2 rounded text-sm text-white mb-2" />
                                             <button onClick={() => { alert(`User ${blacklistInput} blacklisted from matches.`); setBlacklistInput(""); }} className="w-full bg-red-900/30 text-red-400 p-3 rounded-lg border border-red-900/50 text-sm font-bold">Blacklist Player</button>
                                         </>
                                     )}
