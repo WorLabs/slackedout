@@ -201,14 +201,13 @@
             const [authEmail, setAuthEmail] = useState("");
             const [authPassword, setAuthPassword] = useState("");
             const [isSignUp, setIsSignUp] = useState(false);
-            const [needsUsername, setNeedsUsername] = useState(false);
-            const [needsClan, setNeedsClan] = useState(false);
+            const [authLoading, setAuthLoading] = useState(false);
 
-            const [username, setUsername] = useState("");
+            const [displayName, setDisplayName] = useState("");
             const [clanName, setClanName] = useState("");
             const [clanLogo, setClanLogo] = useState("");
             const [clanColor, setClanColor] = useState("#15803d");
-            const [coins, setCoins] = useState(0);
+            const [coins, setCoins] = useState(5000);
             const [inventory, setInventory] = useState([]);
             const [userRole, setUserRole] = useState(null);
             const [rp, setRp] = useState(0);
@@ -217,11 +216,11 @@
             const [streak, setStreak] = useState(0);
             const [gamesPlayed, setGamesPlayed] = useState(0);
             const [totalTds, setTotalTds] = useState(0);
-            const [lastNameChange, setLastNameChange] = useState(null);
             const [lastClanChange, setLastClanChange] = useState(null);
             
-            const [editNameInput, setEditNameInput] = useState("");
             const [editClanInput, setEditClanInput] = useState("");
+            const [editLogoInput, setEditLogoInput] = useState("");
+            const [editColorInput, setEditColorInput] = useState("#15803d");
 
             const [lineup, setLineup] = useState({
                 QB: null, RB: null, WR1: null, WR2: null, WR3: null, TE: null, OL1: null, OL2: null,
@@ -253,65 +252,106 @@
                     try {
                         const { data: { session } } = await window.supabaseClient.auth.getSession();
                         setSession(session);
-                        if (session) await fetchProfile(session.user.id);
+                        if (session) await fetchProfile(session);
                         else setLoading(false);
                     } catch (e) {
-                        console.log(e);
+                        console.error("Session check error:", e);
                         setLoading(false);
                     }
                 };
                 checkSession();
-                const { data: authListener } = window.supabaseClient.auth.onAuthStateChange((_event, session) => {
-                    setSession(session);
-                    if (session) fetchProfile(session.user.id);
+
+                const { data: authListener } = window.supabaseClient.auth.onAuthStateChange(async (_event, currentSession) => {
+                    setSession(currentSession);
+                    if (currentSession) {
+                        await fetchProfile(currentSession);
+                    } else {
+                        setLoading(false);
+                    }
                 });
                 return () => authListener.subscription.unsubscribe();
             }, []);
 
-            const fetchProfile = async (userId) => {
+            const fetchProfile = async (currentSession) => {
+                const userId = currentSession.user.id;
+                const userEmail = currentSession.user.email || "";
+                const defaultName = userEmail ? userEmail.split('@')[0] : "Player";
+
                 try {
                     const { data, error } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).maybeSingle();
-                    
-                    if (error) console.error("DB Error:", error);
-                    
-                    if (data) {
-                        const userEmail = session?.user?.email || "";
-                        let assignedRole = data.role;
-                        if (userEmail === 'astrowfrfr@gmail.com') {
-                            assignedRole = 'owner';
-                            if (data.role !== 'owner') {
-                                await window.supabaseClient.from('profiles').update({ role: 'owner' }).eq('id', userId);
-                            }
-                        }
+                    if (error) console.error("DB Fetch Error:", error);
 
-                        if (!data.username) setNeedsUsername(true);
-                        else {
-                            setUsername(data.username);
-                            setCoins(data.coins || 0);
-                            setRp(data.rp || 0);
-                            setWins(data.wins || 0);
-                            setLosses(data.losses || 0);
-                            setUserRole(assignedRole);
-                            setStreak(data.streak || 0);
-                            setGamesPlayed(data.games_played || 0);
-                            setTotalTds(data.total_tds || 0);
-                            setLastNameChange(data.last_name_change);
-                            setLastClanChange(data.last_clan_change);
-                            
-                            if (!data.clan_name) setNeedsClan(true);
-                            else { setClanName(data.clan_name); setClanLogo(data.clan_logo); setClanColor(data.clan_color || "#15803d"); }
-                        }
-                        const { data: invData } = await window.supabaseClient.from('inventory').select('*').eq('user_id', userId);
-                        if(invData) setInventory(invData);
-                    } else {
-                        await window.supabaseClient.from('profiles').insert([{ id: userId, username: null, coins: 5000, role: 'user', rp: 0, wins: 0, losses: 0, streak: 0, games_played: 0, total_tds: 0 }]);
-                        setNeedsUsername(true);
+                    let assignedRole = data?.role || 'user';
+                    if (userEmail === 'astrowfrfr@gmail.com') {
+                        assignedRole = 'owner';
                     }
+
+                    if (data) {
+                        const resolvedName = data.username || defaultName;
+                        setDisplayName(resolvedName);
+                        setCoins(data.coins ?? 5000);
+                        setRp(data.rp ?? 0);
+                        setWins(data.wins ?? 0);
+                        setLosses(data.losses ?? 0);
+                        setUserRole(assignedRole);
+                        setStreak(data.streak ?? 0);
+                        setGamesPlayed(data.games_played ?? 0);
+                        setTotalTds(data.total_tds ?? 0);
+                        setLastClanChange(data.last_clan_change);
+                        setClanName(data.clan_name || "");
+                        setClanLogo(data.clan_logo || "");
+                        setClanColor(data.clan_color || "#15803d");
+                        setEditColorInput(data.clan_color || "#15803d");
+
+                        // Sync email prefix as username or owner role if missing/outdated
+                        if (!data.username || (userEmail === 'astrowfrfr@gmail.com' && data.role !== 'owner')) {
+                            await window.supabaseClient.from('profiles').update({ 
+                                username: resolvedName, 
+                                role: assignedRole 
+                            }).eq('id', userId);
+                        }
+                    } else {
+                        // Create brand new profile linked to Supabase Auth user ID
+                        const newProfile = {
+                            id: userId,
+                            username: defaultName,
+                            coins: 5000,
+                            role: assignedRole,
+                            rp: 0,
+                            wins: 0,
+                            losses: 0,
+                            streak: 0,
+                            games_played: 0,
+                            total_tds: 0,
+                            clan_name: "Free Agents",
+                            clan_color: "#15803d"
+                        };
+                        const { error: insertError } = await window.supabaseClient.from('profiles').insert([newProfile]);
+                        if (insertError) console.error("Profile Insert Error:", insertError);
+                        
+                        setDisplayName(defaultName);
+                        setCoins(5000);
+                        setUserRole(assignedRole);
+                        setClanName("Free Agents");
+                        setClanColor("#15803d");
+                    }
+
+                    // Load Inventory
+                    const { data: invData, error: invError } = await window.supabaseClient.from('inventory').select('*').eq('user_id', userId);
+                    if (invError) console.error("Inventory Fetch Error:", invError);
+                    if (invData) setInventory(invData);
+
                 } catch (err) {
-                    console.error("Fetch Profile Error:", err);
+                    console.error("Fetch Profile Exception:", err);
                 } finally {
                     setLoading(false);
                 }
+            };
+
+            const saveProfile = async (updates) => {
+                if (!session?.user?.id) return;
+                const { error } = await window.supabaseClient.from('profiles').update(updates).eq('id', session.user.id);
+                if (error) console.error("Save Profile Error:", error);
             };
 
             const fetchLeaderboard = async () => {
@@ -323,56 +363,55 @@
 
             const handleAuth = async (e) => {
                 e.preventDefault();
-                if (isSignUp) {
-                    const { error } = await window.supabaseClient.auth.signUp({ email: authEmail, password: authPassword });
-                    if (error) alert(error.message);
-                } else {
-                    const { error } = await window.supabaseClient.auth.signInWithPassword({ email: authEmail, password: authPassword });
-                    if (error) alert(error.message);
+                setAuthLoading(true);
+                try {
+                    if (isSignUp) {
+                        const { data, error } = await window.supabaseClient.auth.signUp({ email: authEmail, password: authPassword });
+                        if (error) alert(error.message);
+                        else if (data?.user && !data?.session) {
+                            alert("Account created! Please check your email to confirm your account before logging in.");
+                        }
+                    } else {
+                        const { error } = await window.supabaseClient.auth.signInWithPassword({ email: authEmail, password: authPassword });
+                        if (error) alert(error.message);
+                    }
+                } finally {
+                    setAuthLoading(false);
                 }
-            };
-
-            const handleSetUsername = async (e) => {
-                e.preventDefault();
-                if (username.length < 3) return alert("Min 3 characters");
-                const { data: existing } = await window.supabaseClient.from('profiles').select('username').eq('username', username).single();
-                if (existing) return alert("Username taken!");
-                await window.supabaseClient.from('profiles').update({ username: username }).eq('id', session.user.id);
-                setNeedsUsername(false);
-            };
-
-            const handleSetClan = async (e) => {
-                e.preventDefault();
-                if (clanName.length < 3) return alert("Min 3 characters");
-                await window.supabaseClient.from('profiles').update({ clan_name: clanName, clan_logo: clanLogo, clan_color: clanColor }).eq('id', session.user.id);
-                setNeedsClan(false);
             };
 
             const handleImageUpload = (e) => {
                 const file = e.target.files[0];
                 if (file) {
                     const reader = new FileReader();
-                    reader.onloadend = () => setClanLogo(reader.result);
+                    reader.onloadend = async () => {
+                        const base64 = reader.result;
+                        setClanLogo(base64);
+                        await saveProfile({ clan_logo: base64 });
+                        alert("Clan logo saved!");
+                    };
                     reader.readAsDataURL(file);
                 }
             };
 
             const logout = async () => {
                 await window.supabaseClient.auth.signOut();
-                setSession(null); setUsername(""); setActiveTab('menu');
+                setSession(null); 
+                setDisplayName(""); 
+                setInventory([]);
+                setActiveTab('menu');
             };
-
-            const saveProfile = async (updates) => { if (session) await window.supabaseClient.from('profiles').update(updates).eq('id', session.user.id); };
 
             const playSound = (id) => { if(audioEnabled) { const a = document.getElementById(id); if(a) { a.currentTime = 0; a.play().catch(()=>{}); } } };
             const currentRank = useMemo(() => RANK_TIERS.find(r => rp >= r.minRP && rp <= r.maxRP) || RANK_TIERS[0], [rp]);
             const navigate = (tab) => { playSound('sfx-click'); setActiveTab(tab); };
 
-            const startPackOpening = (pack) => {
+            const startPackOpening = async (pack) => {
                 if (pack.cost > coins) return alert("Not enough coins!");
                 playSound('sfx-pack'); 
                 const newCoins = coins - pack.cost;
-                setCoins(newCoins); saveProfile({ coins: newCoins });
+                setCoins(newCoins); 
+                await saveProfile({ coins: newCoins });
                 
                 let newCards = [];
                 for (let i = 0; i < 5; i++) {
@@ -381,27 +420,49 @@
                     else pool = PLAYER_DB.filter(p => p.ovr < 85);
                     newCards.push(pool[Math.floor(Math.random() * pool.length)]);
                 }
-                setPackResults(newCards); setRevealedCards(new Array(5).fill(false)); setOpeningPack(true);
+                setPackResults(newCards); 
+                setRevealedCards(new Array(5).fill(false)); 
+                setOpeningPack(true);
             };
 
             const finishPackOpening = async () => {
-                playSound('sfx-click'); const newInv = [...inventory, ...packResults]; setInventory(newInv); setOpeningPack(false);
-                const inserts = packResults.map(p => ({ user_id: session.user.id, player_name: p.name, player_ovr: p.ovr, player_pos: p.pos, player_rarity: p.rarity }));
-                await window.supabaseClient.from('inventory').insert(inserts);
+                playSound('sfx-click'); 
+                setOpeningPack(false);
+                
+                const inserts = packResults.map(p => ({ 
+                    user_id: session.user.id, 
+                    player_name: p.name, 
+                    player_ovr: p.ovr, 
+                    player_pos: p.pos, 
+                    player_rarity: p.rarity 
+                }));
+
+                const { data, error } = await window.supabaseClient.from('inventory').insert(inserts).select();
+                if (error) {
+                    console.error("Inventory Insert Error:", error);
+                    alert("Error saving cards to Supabase: " + error.message);
+                } else if (data) {
+                    setInventory(prev => [...prev, ...data]);
+                } else {
+                    setInventory(prev => [...prev, ...inserts]);
+                }
             };
 
             const calculateTeamOvr = () => {
                 const starters = Object.values(lineup).filter(p => p !== null);
                 if (starters.length === 0) return 0;
-                return Math.round(starters.reduce((sum, p) => sum + p.ovr, 0) / starters.length);
+                return Math.round(starters.reduce((sum, p) => sum + (p.player_ovr || p.ovr || 0), 0) / starters.length);
             };
 
-            const callPlay = (playType) => {
+            const callPlay = async (playType) => {
                 playSound('sfx-click'); let yards = 0; let commentary = "";
                 const rng = Math.random(); const teamOvr = calculateTeamOvr() || 75; const oppOvr = 80; const ovrDiff = (teamOvr - oppOvr) / 10; const isOffense = matchState.possession === 'home';
 
                 if (isOffense) {
-                    if (playType.includes('Pass')) {
+                    if (ownerCheats.autoTD) {
+                        yards = 100 - matchState.yardLine;
+                        commentary = "UNSTOPPABLE! Straight to the house!";
+                    } else if (playType.includes('Pass')) {
                         if (rng < 0.15 - ovrDiff * 0.05) { yards = -5; commentary = "SACKED! The QB goes down."; }
                         else if (rng < 0.35) { yards = 0; commentary = "Incomplete pass."; }
                         else if (rng < 0.60) { yards = Math.floor(Math.random() * 8) + 3; commentary = "Completed pass for a moderate gain."; }
@@ -414,8 +475,12 @@
                         else { yards = 25; commentary = "BREAKAWAY! Huge run!"; }
                     }
                 } else {
-                    if (playType.includes('Blitz')) {
-                        if (rng < 0.3) { yards = -5; commentary = "SACK! The blitz gets home!"; }
+                    if (ownerCheats.autoInt) {
+                        commentary = "INTERCEPTED! Turnover!";
+                        setMatchState({ ...matchState, possession: 'home', down: 1, distance: 10, commentary });
+                        return;
+                    } else if (ownerCheats.autoSack || playType.includes('Blitz')) {
+                        if (ownerCheats.autoSack || rng < 0.3) { yards = -5; commentary = "SACK! The blitz gets home!"; }
                         else if (rng < 0.6) { yards = 0; commentary = "Incomplete pass under pressure."; }
                         else { yards = 15; commentary = "Blitz failed, opponent completes a pass."; }
                     } else if (playType.includes('Man')) {
@@ -435,9 +500,14 @@
                 let newDrivePlays = matchState.drivePlays + 1; let newDriveYards = matchState.driveYards + (isOffense ? yards : 0);
 
                 if (newYardLine >= 100) {
-                    if (isOffense) { newHomeScore += 7; setTotalTds(t => t + 1); saveProfile({ total_tds: totalTds + 1 }); } 
+                    if (isOffense) { 
+                        newHomeScore += 7; 
+                        const updatedTds = totalTds + 1;
+                        setTotalTds(updatedTds); 
+                        await saveProfile({ total_tds: updatedTds }); 
+                    } 
                     else { newAwayScore += 7; }
-                    commentary = "TOUCHDOWN! " + (isOffense ? username.toUpperCase() : "RIVALS") + " scores!";
+                    commentary = "TOUCHDOWN! " + (isOffense ? displayName.toUpperCase() : "RIVALS") + " scores!";
                     newYardLine = 25; newDown = 1; newDistance = 10; newFirstDownLine = 35;
                     newPossession = isOffense ? 'away' : 'home'; newDrivePlays = 0; newDriveYards = 0;
                 } else if (newDistance <= 0) {
@@ -450,17 +520,37 @@
 
                 let [mins, secs] = matchState.clock.split(':').map(Number);
                 secs -= 25; if (secs < 0) { mins -= 1; secs += 60; }
-                const newClock = `${mins}:${secs.toString().padStart(2, '0')}`;
+                const newClock = `${Math.max(0, mins)}:${secs.toString().padStart(2, '0')}`;
 
                 setMatchState({ ...matchState, homeScore: newHomeScore, awayScore: newAwayScore, yardLine: Math.max(1, Math.min(99, newYardLine)), down: newDown, distance: newDistance, firstDownLine: newFirstDownLine, clock: newClock, commentary: commentary, possession: newPossession, drivePlays: newDrivePlays, driveYards: newDriveYards });
             };
 
             const endMatch = async (win) => {
-                const newWins = win ? wins + 1 : wins; const newLosses = win ? losses : losses + 1;
-                const newRp = Math.max(0, rp + (win ? 25 : -15)); const newStreak = win ? streak + 1 : 0; const newGames = gamesPlayed + 1;
-                setWins(newWins); setLosses(newLosses); setRp(newRp); setStreak(newStreak); setGamesPlayed(newGames);
-                await saveProfile({ wins: newWins, losses: newLosses, rp: newRp, streak: newStreak, games_played: newGames });
-                setMatchState({...matchState, active: false}); navigate('ranked');
+                const isWin = ownerCheats.autoWin ? true : win;
+                const newWins = isWin ? wins + 1 : wins; 
+                const newLosses = isWin ? losses : losses + 1;
+                const newRp = Math.max(0, rp + (isWin ? 25 : -15)); 
+                const newStreak = isWin ? streak + 1 : 0; 
+                const newGames = gamesPlayed + 1;
+                const rewardCoins = isWin ? coins + 1000 : coins + 250;
+
+                setWins(newWins); 
+                setLosses(newLosses); 
+                setRp(newRp); 
+                setStreak(newStreak); 
+                setGamesPlayed(newGames);
+                setCoins(rewardCoins);
+
+                await saveProfile({ 
+                    wins: newWins, 
+                    losses: newLosses, 
+                    rp: newRp, 
+                    streak: newStreak, 
+                    games_played: newGames,
+                    coins: rewardCoins
+                });
+                setMatchState({...matchState, active: false}); 
+                navigate('ranked');
             };
 
             if (loading) return <ParticleIntro onComplete={() => {}} />;
@@ -471,53 +561,18 @@
                         <div className="absolute inset-0 animated-bg"></div>
                         <h1 className="text-5xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600 font-oswald mb-8 z-10">SLACKEDOUT</h1>
                         <div className="bg-gray-900/80 backdrop-blur-md border border-gray-800 p-6 rounded-xl w-full max-w-sm z-10">
-                            <h2 className="text-xl font-bold mb-4">{isSignUp ? 'Create Account' : 'Login'}</h2>
+                            <h2 className="text-xl font-bold mb-4">{isSignUp ? 'Create Account' : 'Email Login'}</h2>
                             <form onSubmit={handleAuth} className="space-y-4">
-                                <input type="email" placeholder="Email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
-                                <input type="password" placeholder="Password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
-                                <button type="submit" className="w-full bg-blue-600 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(37,99,235,0.5)]">{isSignUp ? 'Sign Up' : 'Log In'}</button>
+                                <input type="email" placeholder="Email Address" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
+                                <input type="password" placeholder="Password (min 6 chars)" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-white outline-none focus:border-blue-500" required />
+                                <button type="submit" disabled={authLoading} className="w-full bg-blue-600 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(37,99,235,0.5)] disabled:opacity-50">
+                                    {authLoading ? 'Authenticating...' : (isSignUp ? 'Sign Up with Email' : 'Log In with Email')}
+                                </button>
                             </form>
-                            <p className="text-sm text-center mt-4 text-gray-400 cursor-pointer" onClick={() => setIsSignUp(!isSignUp)}>{isSignUp ? 'Already have an account? Log in' : "Don't have an account? Sign up"}</p>
+                            <p className="text-sm text-center mt-4 text-gray-400 cursor-pointer hover:text-white" onClick={() => setIsSignUp(!isSignUp)}>
+                                {isSignUp ? 'Already have an account? Log in' : "Don't have an account? Sign up"}
+                            </p>
                         </div>
-                    </div>
-                );
-            }
-
-            if (needsUsername) {
-                return (
-                    <div className="h-full w-full bg-gray-950 flex flex-col items-center justify-center p-6 text-white relative">
-                        <div className="absolute inset-0 animated-bg"></div>
-                        <h1 className="text-3xl font-black font-oswald mb-6 z-10">Choose Your Username</h1>
-                        <form onSubmit={handleSetUsername} className="w-full max-w-xs space-y-4 z-10 bg-gray-900/80 p-6 rounded-xl border border-gray-800">
-                            <input type="text" placeholder="Enter Username" value={username} onChange={(e) => setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, ''))} className="w-full bg-black/50 border border-gray-700 rounded-xl p-4 text-center font-bold outline-none focus:border-blue-500" maxLength={15} />
-                            <button type="submit" className="w-full bg-blue-600 py-4 rounded-xl font-bold uppercase">Start Game</button>
-                        </form>
-                    </div>
-                );
-            }
-
-            if (needsClan) {
-                return (
-                    <div className="h-full w-full bg-gray-950 flex flex-col items-center justify-center p-6 text-white relative">
-                        <div className="absolute inset-0 animated-bg"></div>
-                        <h1 className="text-3xl font-black font-oswald mb-6 z-10">Create Your Clan</h1>
-                        <form onSubmit={handleSetClan} className="w-full max-w-xs space-y-4 z-10 bg-gray-900/80 p-6 rounded-xl border border-gray-800">
-                            <input type="text" placeholder="Clan Name" value={clanName} onChange={(e) => setClanName(e.target.value)} className="w-full bg-black/50 border border-gray-700 rounded-xl p-4 text-center font-bold outline-none focus:border-blue-500" maxLength={15} required />
-                            
-                            <div className="flex items-center justify-between bg-black/50 p-3 rounded-xl border border-gray-700">
-                                <span className="text-sm font-bold">Team Color</span>
-                                <input type="color" value={clanColor} onChange={(e) => setClanColor(e.target.value)} className="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
-                            </div>
-                            
-                            <div className="flex flex-col items-center justify-center border-2 border-dashed border-gray-600 p-4 rounded-xl cursor-pointer hover:border-blue-500 relative">
-                                <span className="text-2xl mb-2">🖼️</span>
-                                <span className="text-xs text-gray-400 font-bold">Tap to Import Logo</span>
-                                <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
-                                {clanLogo && <img src={clanLogo} className="w-16 h-16 object-contain mt-2 rounded" />}
-                            </div>
-
-                            <button type="submit" className="w-full bg-green-600 py-4 rounded-xl font-bold uppercase">Create Clan</button>
-                        </form>
                     </div>
                 );
             }
@@ -529,7 +584,7 @@
                             <div className="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 font-oswald">SLACKED<span className="text-blue-500">OUT</span></div>
                             <div className="h-4 w-px bg-gray-700 mx-2"></div>
                             <div className="flex items-center gap-1 cursor-pointer" onClick={() => navigate('profile')}>
-                                <span className={`text-sm font-bold ${userRole === 'owner' ? 'gold-gradient' : 'text-gray-300'}`}>{username}</span>
+                                <span className={`text-sm font-bold ${userRole === 'owner' ? 'gold-gradient' : 'text-gray-300'}`}>{displayName}</span>
                                 {userRole === 'owner' && <img src="/owner.PNG" alt="Owner" className="w-5 h-5 rounded-full border border-yellow-500 ml-1" />}
                             </div>
                         </div>
@@ -541,7 +596,7 @@
                         {activeTab === 'menu' && (
                             <div className="p-4 flex flex-col space-y-4 pt-6 animate-fade-in">
                                 {clanLogo && <img src={clanLogo} className="w-24 h-24 mx-auto rounded-full border-4 shadow-2xl object-contain" style={{ borderColor: clanColor }} />}
-                                <h2 className="text-center text-2xl font-black font-oswald tracking-widest" style={{ color: clanColor }}>{clanName}</h2>
+                                <h2 className="text-center text-2xl font-black font-oswald tracking-widest" style={{ color: clanColor }}>{clanName || "FREE AGENTS"}</h2>
                                 <button onClick={() => navigate('ranked')} className="w-full bg-blue-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(37,99,235,0.4)] mt-4">Play Ranked</button>
                                 <div className="grid grid-cols-2 gap-3 mt-4">
                                     <button onClick={() => navigate('lineup')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🛡️</span><span className="font-bold text-sm">My Team</span><span className="text-[10px] text-yellow-400 font-bold">OVR: {calculateTeamOvr()}</span></button>
@@ -556,8 +611,9 @@
                             <div className="p-4 space-y-4 animate-fade-in">
                                 <div className="bg-gray-900 border border-gray-800 p-6 rounded-xl flex flex-col items-center relative overflow-hidden">
                                     {clanLogo && <img src={clanLogo} className="w-24 h-24 rounded-full object-contain mb-4 border-4" style={{ borderColor: clanColor }} />}
-                                    <h2 className={`text-3xl font-black font-oswald ${userRole === 'owner' ? 'gold-gradient' : 'text-white'}`}>{username}</h2>
-                                    <p className="text-gray-400 font-bold mt-1">{clanName || 'No Clan'}</p>
+                                    <h2 className={`text-3xl font-black font-oswald ${userRole === 'owner' ? 'gold-gradient' : 'text-white'}`}>{displayName}</h2>
+                                    <p className="text-xs text-gray-500 mt-0.5">{session.user.email}</p>
+                                    <p className="text-gray-400 font-bold mt-2">{clanName || 'No Clan'}</p>
                                     {userRole === 'owner' && <img src="/owner.PNG" className="absolute top-4 right-4 w-12 h-12 rounded-full border-2 border-yellow-500" />}
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
@@ -584,7 +640,7 @@
                                             <div className="flex items-center gap-3">
                                                 <span className={`font-black w-6 text-center ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-300' : i === 2 ? 'text-amber-600' : 'text-gray-600'}`}>{i + 1}</span>
                                                 <div>
-                                                    <p className={`font-bold ${i < 3 ? 'gold-gradient' : 'text-white'}`}>{p.username}</p>
+                                                    <p className={`font-bold ${i < 3 ? 'gold-gradient' : 'text-white'}`}>{p.username || 'Player'}</p>
                                                     <p className="text-[10px] text-gray-500">{p.clan_name || 'No Clan'}</p>
                                                 </div>
                                             </div>
@@ -658,7 +714,7 @@
                         {activeTab === 'lineup' && (
                             <div className="p-4 animate-fade-in">
                                 <div className="flex justify-between items-center mb-6 bg-gradient-to-r from-blue-900/40 to-purple-900/40 p-4 rounded-xl border border-blue-800 backdrop-blur-sm">
-                                    <div><h2 className="text-xl font-bold font-oswald uppercase">{clanName || username}</h2><p className="text-xs text-gray-400 font-bold">Starting Lineup</p></div>
+                                    <div><h2 className="text-xl font-bold font-oswald uppercase">{clanName || displayName}</h2><p className="text-xs text-gray-400 font-bold">Starting Lineup</p></div>
                                     <div className="text-3xl font-black text-yellow-400 drop-shadow-md">{calculateTeamOvr()} <span className="text-sm text-white">OVR</span></div>
                                 </div>
                                 <div className="mb-4">
@@ -713,9 +769,9 @@
                                 <div className="p-4 space-y-4 max-w-lg mx-auto w-full">
                                     <div className="bg-[#1c2128] rounded-lg p-3 border border-gray-700 shadow-md">
                                         <div className="flex justify-between items-center mb-2">
-                                            <div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full ${matchState.possession === 'home' ? 'bg-green-500' : 'bg-green-800'} flex items-center justify-center text-xs font-bold`}>H</div><span className="font-bold text-sm">{matchState.isHome ? (clanName || username) : "RIVALS"}</span></div>
+                                            <div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full ${matchState.possession === 'home' ? 'bg-green-500' : 'bg-green-800'} flex items-center justify-center text-xs font-bold`}>H</div><span className="font-bold text-sm">{matchState.isHome ? (clanName || displayName) : "RIVALS"}</span></div>
                                             <div className="bg-black px-4 py-1 rounded text-center"><div className="text-xl font-black font-oswald">{matchState.homeScore} - {matchState.awayScore}</div><div className="text-[10px] text-yellow-500 font-bold">{matchState.clock} {matchState.quarter}</div></div>
-                                            <div className="flex items-center gap-2"><span className="font-bold text-sm">{matchState.isHome ? "RIVALS" : (clanName || username)}</span><div className={`w-8 h-8 rounded-full ${matchState.possession === 'away' ? 'bg-blue-500' : 'bg-blue-800'} flex items-center justify-center text-xs font-bold`}>R</div></div>
+                                            <div className="flex items-center gap-2"><span className="font-bold text-sm">{matchState.isHome ? "RIVALS" : (clanName || displayName)}</span><div className={`w-8 h-8 rounded-full ${matchState.possession === 'away' ? 'bg-blue-500' : 'bg-blue-800'} flex items-center justify-center text-xs font-bold`}>R</div></div>
                                         </div>
                                     </div>
                                     <div className="bg-[#1c2128] border border-gray-800 p-3 rounded-lg flex justify-between items-center">
@@ -769,33 +825,41 @@
                                 )}
 
                                 <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
-                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Profile Edits</h3>
+                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Clan Customization</h3>
+                                    
                                     <div className="space-y-2">
-                                        <label className="text-xs text-gray-500 font-bold">Username (3-day cooldown)</label>
+                                        <label className="text-xs text-gray-500 font-bold">Clan Name</label>
                                         <div className="flex gap-2">
-                                            <input type="text" value={editNameInput || username} onChange={e => setEditNameInput(e.target.value)} className="flex-1 bg-black border border-gray-700 p-2 rounded text-sm text-white" />
-                                            <button onClick={() => {
-                                                if(!lastNameChange || new Date() - new Date(lastNameChange) > 3*24*60*60*1000) {
-                                                    saveProfile({ username: editNameInput, last_name_change: new Date().toISOString() }); setUsername(editNameInput); setLastNameChange(new Date().toISOString()); alert("Name updated!");
-                                                } else alert("Cooldown active! Wait 3 days.");
+                                            <input type="text" placeholder={clanName || "Enter Clan Name"} value={editClanInput} onChange={e => setEditClanInput(e.target.value)} className="flex-1 bg-black border border-gray-700 p-2 rounded text-sm text-white" maxLength={15} />
+                                            <button onClick={async () => {
+                                                if (!editClanInput.trim()) return;
+                                                await saveProfile({ clan_name: editClanInput.trim(), last_clan_change: new Date().toISOString() }); 
+                                                setClanName(editClanInput.trim()); 
+                                                setEditClanInput("");
+                                                alert("Clan updated!");
                                             }} className="bg-blue-600 px-4 rounded font-bold text-xs">Save</button>
                                         </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-xs text-gray-500 font-bold">Clan Name (10-day cooldown)</label>
-                                        <div className="flex gap-2">
-                                            <input type="text" value={editClanInput || clanName} onChange={e => setEditClanInput(e.target.value)} className="flex-1 bg-black border border-gray-700 p-2 rounded text-sm text-white" />
-                                            <button onClick={() => {
-                                                if(!lastClanChange || new Date() - new Date(lastClanChange) > 10*24*60*60*1000) {
-                                                    saveProfile({ clan_name: editClanInput, last_clan_change: new Date().toISOString() }); setClanName(editClanInput); setLastClanChange(new Date().toISOString()); alert("Clan updated!");
-                                                } else alert("Cooldown active! Wait 10 days.");
-                                            }} className="bg-blue-600 px-4 rounded font-bold text-xs">Save</button>
+
+                                    <div className="flex items-center justify-between bg-black/50 p-3 rounded-lg border border-gray-700">
+                                        <span className="text-xs text-gray-400 font-bold">Team Color</span>
+                                        <div className="flex items-center gap-2">
+                                            <input type="color" value={clanColor} onChange={async (e) => {
+                                                setClanColor(e.target.value);
+                                                await saveProfile({ clan_color: e.target.value });
+                                            }} className="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
                                         </div>
+                                    </div>
+
+                                    <div className="flex flex-col items-center justify-center border border-dashed border-gray-600 p-3 rounded-lg cursor-pointer hover:border-blue-500 relative">
+                                        <span className="text-xs text-gray-400 font-bold">🖼️ Tap to Upload Clan Logo</span>
+                                        <input type="file" accept="image/*" onChange={handleImageUpload} className="absolute inset-0 opacity-0 cursor-pointer" />
                                     </div>
                                 </div>
 
                                 <div className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl space-y-4 backdrop-blur-sm">
-                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Account</h3>
+                                    <h3 className="font-bold text-sm text-gray-400 uppercase tracking-widest">Supabase Account</h3>
+                                    <p className="text-xs text-gray-400">Signed in as: <span className="text-white font-bold">{session.user.email}</span></p>
                                     <button onClick={logout} className="w-full bg-red-600/20 text-red-500 py-3 rounded-xl font-bold border border-red-900/50">Log Out</button>
                                 </div>
                             </div>
@@ -832,19 +896,30 @@
                                 <div className="p-4 overflow-y-auto space-y-3">
                                     {adminTab === 'economy' && (
                                         <>
-                                            <button onClick={() => { setCoins(c => c + 10000); saveProfile({coins: coins + 10000}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-green-400">+ 10,000 Coins</button>
-                                            <button onClick={() => { setRp(r => r + 500); saveProfile({rp: rp + 500}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-blue-400">+ 500 RP</button>
+                                            <button onClick={async () => { const nc = coins + 10000; setCoins(nc); await saveProfile({coins: nc}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-green-400">+ 10,000 Coins</button>
+                                            <button onClick={async () => { const nr = rp + 500; setRp(nr); await saveProfile({rp: nr}); playSound('sfx-click'); }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold text-blue-400">+ 500 RP</button>
                                         </>
                                     )}
                                     
                                     {adminTab === 'spawn' && (
                                         <>
                                             <input type="text" placeholder="Player Name (e.g. Mahomes)" value={spawnInput} onChange={e => setSpawnInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
-                                            <button onClick={() => {
+                                            <button onClick={async () => {
                                                 const found = PLAYER_DB.find(p => p.name.toLowerCase() === spawnInput.toLowerCase());
-                                                if (found) { setInventory([...inventory, found]); window.supabaseClient.from('inventory').insert([{ user_id: session.user.id, player_name: found.name, player_ovr: found.ovr, player_pos: found.pos, player_rarity: found.rarity }]); alert(`Spawned ${found.name}!`); } else alert("Card not found.");
+                                                if (found) { 
+                                                    const row = { user_id: session.user.id, player_name: found.name, player_ovr: found.ovr, player_pos: found.pos, player_rarity: found.rarity };
+                                                    const { data } = await window.supabaseClient.from('inventory').insert([row]).select();
+                                                    setInventory(prev => [...prev, ...(data || [row])]);
+                                                    alert(`Spawned ${found.name}!`); 
+                                                } else alert("Card not found.");
                                             }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold mb-2">Spawn Specific Card</button>
-                                            <button onClick={() => { const voided = PLAYER_DB.filter(p => p.rarity === "Voided"); setInventory([...inventory, ...voided]); alert("All 5 Voided Cards added!"); }} className="w-full bg-purple-900/50 text-purple-200 p-3 rounded-lg border border-purple-700 text-sm font-bold">Spawn Voided Cards</button>
+                                            <button onClick={async () => { 
+                                                const voided = PLAYER_DB.filter(p => p.rarity === "Voided"); 
+                                                const rows = voided.map(v => ({ user_id: session.user.id, player_name: v.name, player_ovr: v.ovr, player_pos: v.pos, player_rarity: v.rarity }));
+                                                const { data } = await window.supabaseClient.from('inventory').insert(rows).select();
+                                                setInventory(prev => [...prev, ...(data || rows)]); 
+                                                alert("All 5 Voided Cards added & saved!"); 
+                                            }} className="w-full bg-purple-900/50 text-purple-200 p-3 rounded-lg border border-purple-700 text-sm font-bold">Spawn Voided Cards</button>
                                         </>
                                     )}
 
@@ -869,7 +944,7 @@
 
                                     {adminTab === 'mod' && (
                                         <>
-                                            <input type="text" placeholder="Username to Blacklist" value={blacklistInput} onChange={e => setBlacklistInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
+                                            <input type="text" placeholder="Email or Name to Blacklist" value={blacklistInput} onChange={e => setBlacklistInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
                                             <button onClick={() => { alert(`User ${blacklistInput} blacklisted from matches.`); setBlacklistInput(""); }} className="w-full bg-red-900/30 text-red-400 p-3 rounded-lg border border-red-900/50 text-sm font-bold">Blacklist Player</button>
                                         </>
                                     )}
