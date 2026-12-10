@@ -12,19 +12,59 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Inter:wght@400;600&display=swap');
-        html, body { margin: 0; padding: 0; height: 100%; width: 100%; background-color: #020202; color: #fff; font-family: 'Inter', sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700;900&family=Inter:wght@400;600;700;800&display=swap');
+        html, body { margin: 0; padding: 0; height: 100%; width: 100%; background-color: #050507; color: #fff; font-family: 'Inter', sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; user-select: none; }
         .font-oswald { font-family: 'Oswald', sans-serif; }
         ::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-track { background: #111; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
         #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-        .animated-bg { background: radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.2) 0%, transparent 60%); }
+        .animated-bg { background: radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.22) 0%, transparent 65%); }
         .perspective-1000 { perspective: 1000px; } .transform-style-3d { transform-style: preserve-3d; } .backface-hidden { backface-visibility: hidden; } .rotate-y-180 { transform: rotateY(180deg); }
-        .card-hover:hover { transform: scale(1.05) translateY(-5px); transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(255,255,255,0.1); }
-        .glow-voided { box-shadow: 0 0 50px rgba(168,85,247,0.9), inset 0 0 30px rgba(168,85,247,0.5); border-color: #a855f7; }
-        .glow-secret { box-shadow: 0 0 40px rgba(234,179,8,0.8), inset 0 0 20px rgba(234,179,8,0.4); border-color: #eab308; }
-        .glow-grandmaster { box-shadow: 0 0 30px rgba(79,70,229,0.7), inset 0 0 15px rgba(79,70,229,0.3); border-color: #4f46e5; }
-        .glow-superstar { box-shadow: 0 0 25px rgba(220,38,38,0.6), inset 0 0 15px rgba(220,38,38,0.3); border-color: #dc2626; }
-        .glow-legendary { box-shadow: 0 0 20px rgba(245,158,11,0.5); border-color: #f59e0b; }
+        .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+        .card-hover:hover { transform: scale(1.03) translateY(-3px); }
+
+        /* CUSTOM PROGRAM FRAMES */
+        /* MOST FEARED (Voided) */
+        .frame-most-feared {
+            background: radial-gradient(circle at 50% 35%, #450a0a 0%, #1a0505 55%, #09090b 100%);
+            border: 2.5px solid #ea580c;
+            box-shadow: 0 0 28px rgba(234, 88, 12, 0.75), inset 0 0 22px rgba(220, 38, 38, 0.65);
+        }
+        .badge-most-feared {
+            background: linear-gradient(90deg, #1f2937 0%, #450a0a 20%, #7f1d1d 50%, #450a0a 80%, #1f2937 100%);
+            border-top: 1.5px solid #f97316;
+            border-bottom: 1.5px solid #ea580c;
+            text-shadow: 0 0 8px rgba(251, 146, 60, 0.9);
+        }
+
+        /* ZERO CHILL (Grandmaster) */
+        .frame-zero-chill {
+            background: radial-gradient(circle at 50% 35%, #083344 0%, #0f172a 60%, #020617 100%);
+            border: 2.5px solid #67e8f9;
+            box-shadow: 0 0 25px rgba(34, 211, 238, 0.65), inset 0 0 20px rgba(56, 189, 248, 0.45);
+        }
+        .badge-zero-chill {
+            background: linear-gradient(90deg, #164e63 0%, #0e7490 50%, #164e63 100%);
+            border-top: 1.5px solid #cffafe;
+            border-bottom: 1.5px solid #22d3ee;
+            text-shadow: 0 0 8px rgba(165, 243, 252, 0.9);
+        }
+
+        /* GOLDEN TICKET (Superstar) */
+        .frame-golden-ticket {
+            background: radial-gradient(circle at 50% 35%, #422006 0%, #18181b 60%, #09090b 100%);
+            border: 2.5px solid #facc15;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.6), inset 0 0 18px rgba(234, 179, 8, 0.35), 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+        .badge-golden-ticket {
+            background: linear-gradient(90deg, #27272a 0%, #713f12 35%, #854d0e 50%, #713f12 65%, #27272a 100%);
+            border-top: 1.5px solid #fef08a;
+            border-bottom: 1.5px solid #eab308;
+            text-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+        }
+
+        .glow-secret { box-shadow: 0 0 30px rgba(234,179,8,0.8), inset 0 0 15px rgba(234,179,8,0.4); border-color: #eab308; }
+        .glow-legendary { box-shadow: 0 0 18px rgba(245,158,11,0.5); border-color: #f59e0b; }
+
         .draggable-btn { position: absolute; z-index: 100; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #991b1b); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(239, 68, 68, 0.6); cursor: grab; touch-action: none; border: 2px solid rgba(255,255,255,0.2); }
         .draggable-btn:active { cursor: grabbing; transform: scale(0.95); }
         .gold-gradient { background: linear-gradient(to right, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -52,23 +92,27 @@
     <script type="text/babel">
         const { useState, useEffect, useRef, useMemo } = React;
 
+        // PROGRAM & RARITY MAPPING
+        // Voided -> MOST FEARED
+        // Grandmaster (I-IV) -> ZERO CHILL
+        // Superstar (I-III) -> GOLDEN TICKET
         const RARITY_TIERS = {
-            "Voided": { color: "from-black to-purple-950 border-purple-500 text-purple-200", glow: "glow-voided", minOvr: 150, maxOvr: 205 },
-            "Secret": { color: "from-black to-gray-900 border-yellow-500 text-yellow-200", glow: "glow-secret", minOvr: 98, maxOvr: 98 },
-            "Grandmaster IV": { color: "from-indigo-950 to-blue-900 border-blue-400 text-blue-100", glow: "glow-grandmaster", minOvr: 97, maxOvr: 97 },
-            "Grandmaster III": { color: "from-indigo-900 to-indigo-700 border-indigo-400", glow: "glow-grandmaster", minOvr: 96, maxOvr: 96 },
-            "Grandmaster II": { color: "from-indigo-900 to-indigo-600 border-indigo-400", glow: "glow-grandmaster", minOvr: 95, maxOvr: 95 },
-            "Grandmaster I": { color: "from-indigo-900 to-indigo-500 border-indigo-300", glow: "glow-grandmaster", minOvr: 94, maxOvr: 94 },
-            "Grandmaster": { color: "from-indigo-900 to-indigo-400 border-indigo-300", glow: "glow-grandmaster", minOvr: 93, maxOvr: 93 },
-            "Superstar III": { color: "from-red-950 to-red-700 border-red-500", glow: "glow-superstar", minOvr: 91, maxOvr: 92 },
-            "Superstar II": { color: "from-red-900 to-red-600 border-red-400", glow: "glow-superstar", minOvr: 89, maxOvr: 90 },
-            "Superstar": { color: "from-red-900 to-rose-600 border-rose-400", glow: "glow-superstar", minOvr: 87, maxOvr: 88 },
-            "Legendary": { color: "from-yellow-700 to-amber-500 border-yellow-300", glow: "glow-legendary", minOvr: 84, maxOvr: 86 },
-            "Jade": { color: "from-emerald-900 to-green-600 border-green-400", glow: "", minOvr: 81, maxOvr: 83 },
-            "Epic": { color: "from-purple-900 to-fuchsia-700 border-fuchsia-400", glow: "", minOvr: 77, maxOvr: 80 },
-            "Platinum": { color: "from-blue-900 to-cyan-700 border-cyan-400", glow: "", minOvr: 72, maxOvr: 76 },
-            "Silver": { color: "from-gray-600 to-gray-400 border-gray-300 text-white", glow: "", minOvr: 66, maxOvr: 71 },
-            "Bronze": { color: "from-orange-900 to-amber-700 border-amber-600 text-amber-100", glow: "", minOvr: 60, maxOvr: 65 }
+            "Voided": { program: "MOST FEARED", frameClass: "frame-most-feared", badgeClass: "badge-most-feared", ovrColor: "text-orange-400", color: "from-red-950 to-black border-orange-500 text-orange-200", minOvr: 150, maxOvr: 250 },
+            "Secret": { program: "CANTON LTD", frameClass: "glow-secret border-yellow-400 bg-gradient-to-b from-yellow-950 via-zinc-900 to-black", badgeClass: "bg-yellow-600/30 border-y border-yellow-400 text-yellow-200", ovrColor: "text-yellow-300", color: "from-black to-gray-900 border-yellow-500 text-yellow-200", minOvr: 98, maxOvr: 99 },
+            "Grandmaster IV": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 97, maxOvr: 97 },
+            "Grandmaster III": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 96, maxOvr: 96 },
+            "Grandmaster II": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 95, maxOvr: 95 },
+            "Grandmaster I": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 94, maxOvr: 94 },
+            "Grandmaster": { program: "ZERO CHILL", frameClass: "frame-zero-chill", badgeClass: "badge-zero-chill", ovrColor: "text-cyan-200", color: "from-cyan-950 to-slate-900 border-cyan-300 text-cyan-100", minOvr: 93, maxOvr: 93 },
+            "Superstar III": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 91, maxOvr: 92 },
+            "Superstar II": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 89, maxOvr: 90 },
+            "Superstar": { program: "GOLDEN TICKET", frameClass: "frame-golden-ticket", badgeClass: "badge-golden-ticket", ovrColor: "text-amber-300", color: "from-amber-950 to-zinc-900 border-yellow-400 text-yellow-100", minOvr: 87, maxOvr: 88 },
+            "Legendary": { program: "ALL-MADDEN", frameClass: "glow-legendary border-amber-400 bg-gradient-to-b from-amber-800 to-zinc-950", badgeClass: "bg-amber-600/40 border-y border-amber-300 text-amber-100", ovrColor: "text-amber-300", color: "from-yellow-700 to-amber-500 border-yellow-300", minOvr: 84, maxOvr: 86 },
+            "Jade": { program: "EMERALD", frameClass: "border-emerald-400 bg-gradient-to-b from-emerald-900 to-zinc-950", badgeClass: "bg-emerald-700/40 border-y border-emerald-400 text-emerald-100", ovrColor: "text-emerald-300", color: "from-emerald-900 to-green-600 border-green-400", minOvr: 81, maxOvr: 83 },
+            "Epic": { program: "PHENOM", frameClass: "border-fuchsia-400 bg-gradient-to-b from-purple-900 to-zinc-950", badgeClass: "bg-purple-700/40 border-y border-fuchsia-400 text-fuchsia-100", ovrColor: "text-fuchsia-300", color: "from-purple-900 to-fuchsia-700 border-fuchsia-400", minOvr: 77, maxOvr: 80 },
+            "Platinum": { program: "CORE ELITE", frameClass: "border-cyan-400 bg-gradient-to-b from-blue-900 to-zinc-950", badgeClass: "bg-blue-700/40 border-y border-cyan-400 text-cyan-100", ovrColor: "text-cyan-300", color: "from-blue-900 to-cyan-700 border-cyan-400", minOvr: 72, maxOvr: 76 },
+            "Silver": { program: "CORE SILVER", frameClass: "border-gray-400 bg-gradient-to-b from-gray-700 to-zinc-950", badgeClass: "bg-gray-600/40 border-y border-gray-300 text-gray-100", ovrColor: "text-gray-200", color: "from-gray-600 to-gray-400 border-gray-300 text-white", minOvr: 66, maxOvr: 71 },
+            "Bronze": { program: "CORE BRONZE", frameClass: "border-amber-700 bg-gradient-to-b from-orange-950 to-zinc-950", badgeClass: "bg-orange-800/40 border-y border-amber-600 text-amber-200", ovrColor: "text-amber-400", color: "from-orange-900 to-amber-700 border-amber-600 text-amber-100", minOvr: 60, maxOvr: 65 }
         };
 
         const RANK_TIERS = [
@@ -79,64 +123,224 @@
             { name: "HALL OF FAME", minRP: 4000, maxRP: 4499, color: "text-yellow-600" }, { name: "SLACKEDOUT LEGEND", minRP: 4500, maxRP: 9999, color: "text-purple-400 font-black italic" }
         ];
 
+        const CPU_DIFFICULTIES = [
+            { id: 'rookie', name: 'Rookie', ovr: 68, desc: 'Casual warmup AI. Easy completions & soft defense.', color: 'border-green-500 text-green-400', badge: 'bg-green-900/40' },
+            { id: 'allpro', name: 'All-Pro', ovr: 82, desc: 'Balanced varsity competition. Punishes bad reads.', color: 'border-blue-500 text-blue-400', badge: 'bg-blue-900/40' },
+            { id: 'heisman', name: 'Heisman', ovr: 94, desc: 'Aggressive blitzes & elite coverage.', color: 'border-red-500 text-red-400', badge: 'bg-red-900/40' },
+            { id: 'legend', name: 'SlackedOut Legend', ovr: 115, desc: 'Voided-tier CPU boss squad. Maximum challenge.', color: 'border-purple-500 text-purple-300', badge: 'bg-purple-900/40' }
+        ];
+
+        // Generate 6-stat grid tailored to card program & position (matches Zero Chill, Golden Ticket, Most Feared images)
+        const getCardStats = (ovr, pos, rarity) => {
+            const cap = (n) => Math.max(55, Math.min(250, Math.round(n)));
+            if (rarity === "Voided") {
+                return [
+                    { label: "SPD", val: cap(ovr - 2) },
+                    { label: "ACC", val: cap(ovr) },
+                    { label: "TAK", val: cap(pos === "QB" || pos === "WR" || pos === "RB" ? ovr - 18 : ovr + 2) },
+                    { label: "POW", val: cap(ovr - 1) },
+                    { label: "BKS", val: cap(pos === "QB" || pos === "WR" || pos === "RB" ? ovr - 22 : ovr) },
+                    { label: "PUR", val: cap(ovr - 3) }
+                ];
+            }
+            if (rarity.startsWith("Superstar")) {
+                // GOLDEN TICKET stats: SPD, THP, RUN, DAC, MAC, SAC
+                return [
+                    { label: "SPD", val: cap(ovr + 1) },
+                    { label: "THP", val: cap(pos === "QB" ? ovr + 3 : ovr - 12) },
+                    { label: "RUN", val: cap(ovr) },
+                    { label: "DAC", val: cap(pos === "QB" ? ovr + 1 : ovr - 15) },
+                    { label: "MAC", val: cap(pos === "QB" ? ovr + 2 : ovr - 14) },
+                    { label: "SAC", val: cap(pos === "QB" ? ovr + 3 : ovr - 13) }
+                ];
+            }
+            // ZERO CHILL (Grandmaster) & standard stats: SPD, ACC, AGI, COD, CTH, JMP
+            return [
+                { label: "SPD", val: cap(ovr + 1) },
+                { label: "ACC", val: cap(ovr + 2) },
+                { label: "AGI", val: cap(ovr) },
+                { label: "COD", val: cap(ovr - 1) },
+                { label: "CTH", val: cap(["WR", "TE", "RB", "CB", "S"].includes(pos) ? ovr + 2 : ovr - 10) },
+                { label: "JMP", val: cap(ovr + 1) }
+            ];
+        };
+
         const generateDatabase = () => {
             const db = []; let idCounter = 1;
             const addPlayers = (pos, count, startOvr, names, archetypes) => {
                 for (let i = 0; i < count; i++) {
                     const ovr = Math.min(98, startOvr + Math.floor(i * (98 - startOvr) / count));
-                    let rarity = "Bronze"; for (const [key, data] of Object.entries(RARITY_TIERS)) { if (ovr >= data.minOvr && ovr <= data.maxOvr && key !== "Voided") { rarity = key; break; } }
-                    db.push({ id: `p${idCounter++}`, name: names[i % names.length], pos, ovr, rarity, archetype: archetypes[Math.floor(Math.random() * archetypes.length)], team: ovr < 70 ? "HS" : ovr < 85 ? "CFB" : "NFL" });
+                    let rarity = "Bronze";
+                    for (const [key, data] of Object.entries(RARITY_TIERS)) {
+                        if (ovr >= data.minOvr && ovr <= data.maxOvr && key !== "Voided") { rarity = key; break; }
+                    }
+                    const fullName = names[i % names.length];
+                    db.push({
+                        id: `p${idCounter++}`,
+                        name: fullName,
+                        pos,
+                        ovr,
+                        rarity,
+                        archetype: archetypes[i % archetypes.length],
+                        team: ovr < 70 ? "HS" : ovr < 85 ? "CFB" : "NFL",
+                        stats: getCardStats(ovr, pos, rarity)
+                    });
                 }
             };
-            db.push({ id: "v1", name: "Tom Brady", pos: "QB", ovr: 150, rarity: "Voided", archetype: "Field General", team: "NFL" }); db.push({ id: "v2", name: "Jerry Rice", pos: "WR", ovr: 160, rarity: "Voided", archetype: "Deep Threat", team: "NFL" }); db.push({ id: "v3", name: "Barry Sanders", pos: "RB", ovr: 170, rarity: "Voided", archetype: "Elusive Back", team: "NFL" }); db.push({ id: "v4", name: "Lawrence Taylor", pos: "EDGE", ovr: 180, rarity: "Voided", archetype: "Speed Rusher", team: "NFL" }); db.push({ id: "v5", name: "Deion Sanders", pos: "CB", ovr: 205, rarity: "Voided", archetype: "Man Cover", team: "NFL" });
-            addPlayers("QB", 45, 60, ["Montgomery", "Knight", "Boley", "Longstreet", "Lewis", "Zollers", "Underwood", "Moore", "Arnold", "Lagway", "Manning", "Iamaleava", "Allar", "Beck", "Milroe", "Ewers", "Ward", "Sanders", "Young", "Fields", "Lawrence", "Nix", "Tagovailoa", "Maye", "Williams", "Murray", "Mayfield", "Prescott", "Daniels", "Stafford", "Purdy", "Love", "Stroud", "Hurts", "Herbert", "Burrow", "Allen", "Jackson", "Brees", "Peyton", "Montana", "Mahomes"], ["Field General", "Improviser", "Strong Arm", "Scrambler"]);
-            addPlayers("RB", 47, 60, ["Louis", "Kromah", "Davis", "Henderson", "Davidson", "Blaylock", "Berry", "Frazier", "Haynes", "Owens", "Baxter", "Edwards", "Etienne", "Ott", "Singleton", "Allen", "Brooks", "Judkins", "Henderson", "Sampson", "Hampton", "Gordon", "Johnson", "Jeanty", "Hubbard", "White", "Swift", "Harris", "Pollard", "Cook", "Montgomery", "Walker", "Jones", "Achane", "Kamara", "Hall", "Williams", "Jacobs", "Gibbs", "Robinson", "Taylor", "McCaffrey", "Barkley", "Henry", "Peterson", "Tomlinson", "Payton"], ["Elusive", "Power", "Receiving Back", "Balanced"]);
-            addPlayers("WR", 56, 60, ["Taylor", "Mills", "Brown", "Porter", "Cunningham", "Ffrench", "Lockett", "Meadows", "Moore", "Coleman", "Harbor", "Branch", "Cook", "Inniss", "Tate", "Wilson", "Stewart", "Bond", "Harris", "Egbuka", "Burden", "Williams", "McMillan", "Smith", "Hunter", "Odunze", "Worthy", "Williams", "Pickens", "Addison", "Waddle", "McConkey", "Flowers", "Olave", "Smith", "Njigba", "Thomas", "Higgins", "Aiyuk", "London", "McLaurin", "Metcalf", "Moore", "Harrison", "Nabers", "Wilson", "Collins", "Nacua", "Adams", "Brown", "St. Brown", "Lamb", "Hill", "Chase", "Jefferson", "Jones", "Johnson", "Moss", "Owens"], ["Deep Threat", "Slot", "Physical", "Playmaker"]);
-            addPlayers("TE", 31, 61, ["Brame", "Roberts", "Cure", "Williams", "Armstrong", "Robinson", "Hasz", "Delp", "Taylor", "Helm", "Fannin", "Loveland", "Warren", "Otton", "Kmet", "Kincaid", "Freiermuth", "Ferguson", "Engram", "Njoku", "Likely", "Pitts", "Kraft", "Goedert", "Hockenson", "Bowers", "Andrews", "McBride", "LaPorta", "Kittle", "Kelce", "Gates", "Sharpe", "Gonzalez", "Gronkowski"], ["Vertical Threat", "Blocking", "Possession"]);
-            addPlayers("OT", 40, 60, Array(40).fill("OLine"), ["Pass Protector", "Run Blocker"]); addPlayers("OG", 40, 61, Array(40).fill("ILine"), ["Pass Protector", "Run Blocker"]); addPlayers("EDGE", 60, 60, Array(60).fill("Rusher"), ["Speed Rusher", "Power Rusher"]); addPlayers("DT", 40, 61, Array(40).fill("Tackle"), ["Run Stopper", "Pass Rusher"]); addPlayers("LB", 55, 60, Array(55).fill("Backer"), ["Field General", "Pass Cover", "Run Stopper"]); addPlayers("CB", 45, 60, Array(45).fill("Corner"), ["Man Cover", "Zone Cover", "Slot"]); addPlayers("S", 40, 61, Array(40).fill("Safety"), ["Zone", "Run Support", "Hybrid"]); addPlayers("K", 20, 62, Array(20).fill("Kicker"), ["Power", "Accurate"]);
-            const secrets = ["Mahomes", "Moss", "Donald", "Lewis", "Sewell", "Williams", "Thomas", "Ogden", "Jones", "Munoz", "Kelce", "Yanda", "Matthews", "Allen", "Hannah", "Miller", "Peppers", "Watt", "Smith", "White", "Jones", "Strahan", "Suh", "Wilfork", "Sapp", "Randle", "Greene", "Willis", "Kuechly", "Urlacher", "Brooks", "Butkus", "Sherman", "Revis", "Woodson", "Chancellor", "Thomas", "Dawkins", "Lott", "Polamalu", "Taylor", "Reed", "McAfee", "Hester", "Vinatieri"];
-            secrets.forEach((name, i) => { if(db.length < 540) db.push({ id: `s${i}`, name, pos: "WR", ovr: 98, rarity: "Secret", archetype: "Legend", team: "NFL" }); });
+
+            // 5 MOST FEARED (VOIDED) LEGENDS
+            const voidedLegends = [
+                { id: "v1", name: "Tom Brady", pos: "QB", ovr: 150, rarity: "Voided", archetype: "Field General", team: "NFL" },
+                { id: "v2", name: "Jerry Rice", pos: "WR", ovr: 160, rarity: "Voided", archetype: "Deep Threat", team: "NFL" },
+                { id: "v3", name: "Barry Sanders", pos: "RB", ovr: 170, rarity: "Voided", archetype: "Elusive Back", team: "NFL" },
+                { id: "v4", name: "Lawrence Taylor", pos: "EDGE", ovr: 180, rarity: "Voided", archetype: "Speed Rusher", team: "NFL" },
+                { id: "v5", name: "Deion Sanders", pos: "CB", ovr: 205, rarity: "Voided", archetype: "Man Cover", team: "NFL" }
+            ];
+            voidedLegends.forEach(v => db.push({ ...v, stats: getCardStats(v.ovr, v.pos, "Voided") }));
+
+            addPlayers("QB", 42, 60, [
+                "Ryan Montgomery", "Deuce Knight", "Cutter Boley", "Husan Longstreet", "Julian Lewis", "Matt Zollers", "Bryce Underwood", "Dante Moore", "Jackson Arnold", "DJ Lagway",
+                "Arch Manning", "Nico Iamaleava", "Drew Allar", "Carson Beck", "Jalen Milroe", "Quinn Ewers", "Cam Ward", "Shedeur Sanders", "Bryce Young", "Justin Fields",
+                "Trevor Lawrence", "Bo Nix", "Tua Tagovailoa", "Drake Maye", "Caleb Williams", "Kyler Murray", "Baker Mayfield", "Dak Prescott", "Jayden Daniels", "Matthew Stafford",
+                "Brock Purdy", "Jordan Love", "CJ Stroud", "Jalen Hurts", "Justin Herbert", "Joe Burrow", "Josh Allen", "Lamar Jackson", "Drew Brees", "Peyton Manning",
+                "Joe Montana", "Patrick Mahomes"
+            ], ["Field General", "Improviser", "Strong Arm", "Scrambler"]);
+
+            addPlayers("RB", 45, 60, [
+                "Jamarion Louis", "Ousmane Kromah", "Nate Frazier", "TreVeyon Henderson", "Gideon Davidson", "Bo Jackson", "Jaden Berry", "Kewan Lacy", "Justice Haynes", "Jordan Owens",
+                "Cedric Baxter", "Donovan Edwards", "Trevor Etienne", "Jaydn Ott", "Nicholas Singleton", "Kaytron Allen", "Jonathon Brooks", "Quinshon Judkins", "Omarion Hampton", "Dylan Sampson",
+                "Ollie Gordon", "Kaleb Johnson", "Ashton Jeanty", "Chuba Hubbard", "Rachaad White", "D'Andre Swift", "Najee Harris", "Tony Pollard", "James Cook", "David Montgomery",
+                "Kenneth Walker", "Aaron Jones", "De'Von Achane", "Alvin Kamara", "Breece Hall", "Kyren Williams", "Josh Jacobs", "Jahmyr Gibbs", "Bijan Robinson", "Jonathan Taylor",
+                "Christian McCaffrey", "Saquon Barkley", "Derrick Henry", "Adrian Peterson", "LaDainian Tomlinson"
+            ], ["Elusive Back", "Power Back", "Receiving Back", "Balanced"]);
+
+            addPlayers("WR", 52, 60, [
+                "Vernell Brown", "Jaime Ffrench", "Kaliq Lockett", "Jerome Myles", "Dakorien Moore", "Ryan Williams", "Jeremiah Smith", "Cam Coleman", "Nyck Harbor", "Zachariah Branch",
+                "Eugene Wilson", "Brandon Inniss", "Carnell Tate", "Evan Stewart", "Isaiah Bond", "Tre Harris", "Emeka Egbuka", "Luther Burden", "Tetairoa McMillan", "Travis Hunter",
+                "Rome Odunze", "Xavier Worthy", "George Pickens", "Jordan Addison", "Jaylen Waddle", "Ladd McConkey", "Zay Flowers", "Chris Olave", "DeVonta Smith", "Jaxon Smith-Njigba",
+                "Brian Thomas Jr", "Tee Higgins", "Brandon Aiyuk", "Drake London", "Terry McLaurin", "DK Metcalf", "DJ Moore", "Marvin Harrison Jr", "Malik Nabers", "Garrett Wilson",
+                "Nico Collins", "Puka Nacua", "Davante Adams", "AJ Brown", "Amon-Ra St. Brown", "CeeDee Lamb", "Tyreek Hill", "Ja'Marr Chase", "Justin Jefferson", "Calvin Johnson",
+                "Randy Moss", "Terrell Owens"
+            ], ["Deep Threat", "Slot", "Physical", "Playmaker"]);
+
+            addPlayers("TE", 32, 61, [
+                "Linkon Cure", "Elyiss Williams", "Kendrick Law", "Jack Endries", "Mason Taylor", "Harold Fannin Jr", "Colston Loveland", "Tyler Warren", "Cade Otton", "Cole Kmet",
+                "Dalton Kincaid", "Pat Freiermuth", "Jake Ferguson", "Evan Engram", "David Njoku", "Isaiah Likely", "Kyle Pitts", "Tucker Kraft", "Dallas Goedert", "TJ Hockenson",
+                "Brock Bowers", "Mark Andrews", "Trey McBride", "Sam LaPorta", "George Kittle", "Travis Kelce", "Antonio Gates", "Shannon Sharpe", "Tony Gonzalez", "Rob Gronkowski",
+                "Vernon Davis", "Jimmy Graham"
+            ], ["Vertical Threat", "Blocking", "Possession"]);
+
+            addPlayers("OT", 25, 60, [
+                "Kelvin Banks", "Will Campbell", "Aireontae Ersery", "Josh Simmons", "Emery Jones", "Armand Membou", "Ikem Ekwonu", "Charles Cross", "Paris Johnson", "Broderick Jones",
+                "Bernhard Raimann", "Taylor Decker", "Garett Bolles", "Kolton Miller", "Ronnie Stanley", "Andrew Thomas", "Christian Darrisaw", "Rashawn Slater", "Jordan Mailata", "Laremy Tunsil",
+                "Lane Johnson", "Tristan Wirfs", "Penei Sewell", "Trent Williams", "Anthony Munoz"
+            ], ["Pass Protector", "Run Blocker"]);
+
+            addPlayers("OG", 25, 61, [
+                "Tyler Booker", "Donovan Jackson", "Tate Ratledge", "Dylan Fairchild", "Jaeden Roberts", "O'Cyrus Torrence", "Steve Avila", "Peter Skoronski", "Matthew Bergeron", "Robert Hunt",
+                "Kevin Dotson", "Jonah Jackson", "Elgton Jenkins", "Joel Bitonio", "Brandon Scherff", "Landon Dickerson", "Quinn Meinerz", "Trey Smith", "Joe Thuney", "Chris Lindstrom",
+                "Zack Martin", "Quenton Nelson", "Tyler Smith", "Marshal Yanda", "Larry Allen"
+            ], ["Pass Protector", "Run Blocker"]);
+
+            addPlayers("EDGE", 35, 60, [
+                "Dylan Stewart", "Colin Simmons", "Williams Nwaneri", "Elijah Rushing", "LJ McCray", "Abdul Carter", "James Pearce Jr", "Mykel Williams", "Nic Scourton", "Jack Sawyer",
+                "JT Tuimoloau", "Jared Verse", "Laiatu Latu", "Chop Robinson", "Dallas Turner", "Will Anderson Jr", "Jaelan Phillips", "Kayvon Thibodeaux", "Travon Walker", "Rashan Gary",
+                "Montez Sweat", "Josh Hines-Allen", "Brian Burns", "Haason Reddick", "Danielle Hunter", "Trey Hendrickson", "Aidan Hutchinson", "Maxx Crosby", "Micah Parsons", "Nick Bosa",
+                "Myles Garrett", "TJ Watt", "Khalil Mack", "Von Miller", "Reggie White"
+            ], ["Speed Rusher", "Power Rusher"]);
+
+            addPlayers("DT", 28, 61, [
+                "Peter Woods", "Walter Nolen", "Mason Graham", "Kenneth Grant", "Deone Walker", "Tyleik Williams", "Derrick Harmon", "Byron Murphy", "Jer'Zhan Newton", "Calijah Kancey",
+                "Jalen Carter", "Jordan Davis", "Devonte Wyatt", "Milton Williams", "Alim McNeill", "Ed Oliver", "Christian Wilkins", "Derrick Brown", "Vita Vea", "Kenny Clark",
+                "DeForest Buckner", "Leonard Williams", "Jeffery Simmons", "Quinnen Williams", "Dexter Lawrence", "Chris Jones", "Aaron Donald", "Warren Sapp"
+            ], ["Run Stopper", "Pass Rusher"]);
+
+            addPlayers("LB", 32, 60, [
+                "Anthony Hill Jr", "Harold Perkins", "CJ Allen", "Sonny Styles", "Jihaad Campbell", "Barrett Carter", "Danny Stutsman", "Edgerrin Cooper", "Payton Wilson", "Junior Colson",
+                "Jeremiah Trotter Jr", "Jack Campbell", "Trenton Simpson", "Drew Sanders", "Nakobe Dean", "Devin Lloyd", "Quay Walker", "Leo Chenal", "Nick Bolton", "Jeremiah Owusu-Koramoah",
+                "Azeez Al-Shaair", "Ernest Jones", "Zaire Franklin", "Bobby Okereke", "Patrick Queen", "Tremaine Edmunds", "Lavonte David", "Demario Davis", "Bobby Wagner", "Dre Greenlaw",
+                "Roquan Smith", "Fred Warner"
+            ], ["Field General", "Pass Coverage", "Run Stopper"]);
+
+            addPlayers("CB", 35, 60, [
+                "Ellis Robinson IV", "DJ Pickett", "Zabien Brown", "Charles Lester III", "Kobe Black", "Will Johnson", "Benjamin Morrison", "Jahdae Barron", "Tacario Davis", "Mansoor Delane",
+                "Quinyon Mitchell", "Terrion Arnold", "Nate Wiggins", "Cooper DeJean", "Kool-Aid McKinstry", "Kamari Lassiter", "Devon Witherspoon", "Christian Gonzalez", "Joey Porter Jr", "Emmanuel Forbes",
+                "Tariq Woolen", "Sauce Gardner", "Derek Stingley Jr", "Trent McDuffie", "DaRon Bland", "Charvarius Ward", "L'Jarius Sneed", "AJ Terrell", "Trevon Diggs", "Marlon Humphrey",
+                "Denzel Ward", "Marshon Lattimore", "Jaylon Johnson", "Jalen Ramsey", "Patrick Surtain II"
+            ], ["Man Cover", "Zone Cover", "Slot"]);
+
+            addPlayers("S", 28, 61, [
+                "KJ Bolden", "Caleb Downs", "Malaki Starks", "Xavier Nwankpa", "Dillon Thieneman", "Kamari Ramsey", "Billy Bowman", "Tyler Nubin", "Cole Bishop", "Javon Bullard",
+                "Jaden Hicks", "Kamren Kinchens", "Brian Branch", "Antonio Johnson", "Sydney Brown", "Jalen Pitre", "Kerby Joseph", "Camryn Bynum", "Talanoa Hufanga", "Jevon Holland",
+                "Xavier McKinney", "Antoine Winfield Jr", "Jessie Bates III", "Budda Baker", "Derwin James", "Minkah Fitzpatrick", "Kyle Hamilton", "Ed Reed"
+            ], ["Zone", "Run Support", "Hybrid"]);
+
+            addPlayers("K", 14, 62, [
+                "Peyton Woodring", "Bert Auburn", "Will Reichard", "Joshua Karty", "Cam Little", "Jake Moody", "Brandon Aubrey", "Tyler Bass", "Jake Elliott", "Evan McPherson",
+                "Younghoe Koo", "Harrison Butker", "Justin Tucker", "Adam Vinatieri"
+            ], ["Power", "Accurate"]);
+
+            // Secret 98 OVR Legends
+            const secrets = [
+                { name: "Patrick Mahomes", pos: "QB" }, { name: "Randy Moss", pos: "WR" }, { name: "Aaron Donald", pos: "DT" },
+                { name: "Ray Lewis", pos: "LB" }, { name: "Calvin Johnson", pos: "WR" }, { name: "Ed Reed", pos: "S" },
+                { name: "Darrelle Revis", pos: "CB" }, { name: "Rob Gronkowski", pos: "TE" }, { name: "Walter Payton", pos: "RB" },
+                { name: "Reggie White", pos: "EDGE" }, { name: "Bo Jackson", pos: "RB" }, { name: "Sean Taylor", pos: "S" }
+            ];
+            secrets.forEach((s, i) => {
+                db.push({
+                    id: `s${i}`,
+                    name: s.name,
+                    pos: s.pos,
+                    ovr: 98,
+                    rarity: "Secret",
+                    archetype: "Canton Legend",
+                    team: "NFL",
+                    stats: getCardStats(98, s.pos, "Secret")
+                });
+            });
+
             return db;
         };
         const PLAYER_DB = generateDatabase();
 
         const PACKS_DB = [
-            { id: 1, cat: "Currency", name: "Walk-On Starter", cost: 500, desc: "3x Bronze, 1x Silver", guaranteed: "Silver", reqType: null, req: 0 },
-            { id: 2, cat: "Currency", name: "Varsity Locker", cost: 1200, desc: "3x Silver, 1x Platinum", guaranteed: "Platinum", reqType: null, req: 0 },
-            { id: 3, cat: "Currency", name: "Scout Team Bundle", cost: 2500, desc: "3x Platinum, 2x Epic", guaranteed: "Epic", reqType: null, req: 0 },
-            { id: 4, cat: "Currency", name: "Redshirt Reserve", cost: 4000, desc: "3x Epic, 2x Platinum", guaranteed: "Epic", reqType: null, req: 0 },
-            { id: 5, cat: "Currency", name: "5-Star Recruit", cost: 6500, desc: "1x Guaranteed Jade, 3x Epic", guaranteed: "Jade", reqType: null, req: 0 },
-            { id: 6, cat: "Currency", name: "Saturday Kickoff", cost: 8500, desc: "3x Jade, 1x Legendary", guaranteed: "Legendary", reqType: null, req: 0 },
-            { id: 7, cat: "Currency", name: "Sunday Gridiron", cost: 12000, desc: "2x Legendary, 3x Jade", guaranteed: "Legendary", reqType: null, req: 0 },
-            { id: 8, cat: "Currency", name: "All-Conference", cost: 18000, desc: "1x Guaranteed Superstar", guaranteed: "Superstar", reqType: null, req: 0 },
-            { id: 9, cat: "Currency", name: "Trench Warfare", cost: 15000, desc: "5x Jade+ OL/DL/LB", guaranteed: "Jade", reqType: null, req: 0 },
-            { id: 10, cat: "Currency", name: "No-Fly Zone", cost: 16500, desc: "5x Jade+ CB/S", guaranteed: "Jade", reqType: null, req: 0 },
-            { id: 11, cat: "Currency", name: "Air Raid Offense", cost: 17500, desc: "5x Jade+ QB/WR/TE", guaranteed: "Jade", reqType: null, req: 0 },
-            { id: 12, cat: "Currency", name: "Ground & Pound", cost: 15500, desc: "5x Jade+ RB/OL", guaranteed: "Jade", reqType: null, req: 0 },
-            { id: 13, cat: "Currency", name: "Bowl Season Elite", cost: 25000, desc: "2x Superstar II, 3x Legendary", guaranteed: "Superstar II", reqType: null, req: 0 },
-            { id: 14, cat: "Currency", name: "Draft Night War Room", cost: 35000, desc: "1x Guaranteed Superstar III", guaranteed: "Superstar III", reqType: null, req: 0 },
-            { id: 15, cat: "Currency", name: "All-American Showcase", cost: 45000, desc: "2x Superstar III, 2x Superstar II", guaranteed: "Superstar III", reqType: null, req: 0 },
-            { id: 16, cat: "Currency", name: "Gridiron Legends Vault", cost: 60000, desc: "1x Guaranteed Grandmaster", guaranteed: "Grandmaster", reqType: null, req: 0 },
-            { id: 17, cat: "Currency", name: "Heisman & MVP Pantheon", cost: 85000, desc: "1x Guaranteed GM II+", guaranteed: "Grandmaster II", reqType: null, req: 0 },
-            { id: 18, cat: "Currency", name: "Canton Gold Jacket", cost: 120000, desc: "1x GM IV or Secret", guaranteed: "Secret", reqType: null, req: 0 },
-            { id: 19, cat: "Milestone", name: "First Snap Pack", cost: 0, desc: "Complete 1 H2H", guaranteed: "Platinum", reqType: 'games_played', req: 1 },
-            { id: 20, cat: "Milestone", name: "On The Board Pack", cost: 0, desc: "Win 1 H2H", guaranteed: "Epic", reqType: 'wins', req: 1 },
-            { id: 31, cat: "Milestone", name: "Season Grinder Pack", cost: 0, desc: "Play 25 H2H Matches", guaranteed: "Superstar II", reqType: 'games_played', req: 25 },
-            { id: 21, cat: "Streak", name: "Hot Streak (3-Win)", cost: 0, desc: "3-Game Win Streak", guaranteed: "Legendary", reqType: 'streak', req: 3 },
-            { id: 22, cat: "Streak", name: "Unstoppable (5-Win)", cost: 0, desc: "5-Game Win Streak", guaranteed: "Superstar II", reqType: 'streak', req: 5 },
-            { id: 23, cat: "Streak", name: "Undefeated Run (10-Win)", cost: 0, desc: "10-Game Win Streak", guaranteed: "Grandmaster", reqType: 'streak', req: 10 },
-            { id: 24, cat: "Performance", name: "Air It Out Pack", cost: 0, desc: "Avg 300+ Pass Yds", guaranteed: "Superstar", reqType: 'wins', req: 5 },
-            { id: 25, cat: "Performance", name: "Chain Mover Pack", cost: 0, desc: "Avg 150+ Rush Yds", guaranteed: "Superstar", reqType: 'wins', req: 5 },
-            { id: 26, cat: "Performance", name: "Shutdown Defense Pack", cost: 0, desc: "Allow <10 PPG", guaranteed: "Superstar II", reqType: 'wins', req: 5 },
-            { id: 27, cat: "Performance", name: "Ball Hawk Pack", cost: 0, desc: "3+ INTs in 1 Game", guaranteed: "Superstar", reqType: 'wins', req: 5 },
-            { id: 28, cat: "Performance", name: "Sack Lunch Pack", cost: 0, desc: "5+ Sacks in 1 Game", guaranteed: "Superstar", reqType: 'wins', req: 5 },
-            { id: 29, cat: "Performance", name: "Mercy Rule Blowout", cost: 0, desc: "Win by 28+ Points", guaranteed: "Superstar II", reqType: 'wins', req: 5 },
-            { id: 30, cat: "Performance", name: "Clutch Gene Pack", cost: 0, desc: "Win in OT/Last 10s", guaranteed: "Superstar III", reqType: 'wins', req: 5 },
-            { id: 32, cat: "Championship", name: "National Champion Ring", cost: 0, desc: "Win 8-Round H2H Playoff", guaranteed: "Grandmaster III", reqType: 'wins', req: 12 }
+            { id: 1, cat: "Currency", name: "Walk-On Starter", cost: 500, cardsCount: 5, tag: "STARTER", art: "🎒", desc: "4x Core Bronze/Silver + 1x Guaranteed Silver (66+ OVR).", guaranteed: "Silver", odds: "Silver: 100% • Platinum: 18% • Epic: 4%", reqType: null, req: 0 },
+            { id: 2, cat: "Currency", name: "Varsity Locker", cost: 1200, cardsCount: 5, tag: "CORE", art: "🏈", desc: "4x Silver+ Players + 1x Guaranteed Core Elite Platinum (72+ OVR).", guaranteed: "Platinum", odds: "Platinum: 100% • Epic: 24% • Jade: 6%", reqType: null, req: 0 },
+            { id: 3, cat: "Currency", name: "Scout Team Bundle", cost: 2500, cardsCount: 5, tag: "PRO", art: "📋", desc: "3x Core Elite Platinum + 2x Phenom Epic (77+ OVR).", guaranteed: "Epic", odds: "Epic: 100% • Jade: 28% • Legendary: 8%", reqType: null, req: 0 },
+            { id: 4, cat: "Currency", name: "Redshirt Reserve", cost: 4000, cardsCount: 5, tag: "RESERVE", art: "🛡️", desc: "High-floor Phenom Epic pack with boosted Emerald Jade pull odds.", guaranteed: "Epic", odds: "Epic: 100% • Jade: 42% • Legendary: 14%", reqType: null, req: 0 },
+            { id: 5, cat: "Currency", name: "5-Star Recruit", cost: 6500, cardsCount: 5, tag: "5-STAR", art: "⭐", desc: "1x Guaranteed Emerald Jade (81+ OVR) + 4x Phenom Epic+ recruits.", guaranteed: "Jade", odds: "Jade: 100% • Legendary: 30% • Golden Ticket: 9%", reqType: null, req: 0 },
+            { id: 6, cat: "Currency", name: "Saturday Kickoff", cost: 8500, cardsCount: 5, tag: "GAMEDAY", art: "🏟️", desc: "3x Emerald Jade + 1x Guaranteed All-Madden Legendary (84+ OVR).", guaranteed: "Legendary", odds: "Legendary: 100% • Golden Ticket: 22% • Zero Chill: 4%", reqType: null, req: 0 },
+            { id: 7, cat: "Currency", name: "Sunday Gridiron", cost: 12000, cardsCount: 5, tag: "SUNDAY", art: "🏆", desc: "2x All-Madden Legendary + 3x Emerald Jade+ NFL starters.", guaranteed: "Legendary", odds: "Legendary: 100% • Golden Ticket: 35% • Zero Chill: 7%", reqType: null, req: 0 },
+            { id: 8, cat: "Currency", name: "Golden Ticket Mega", cost: 18000, cardsCount: 5, tag: "GOLDEN TICKET", art: "🎫", desc: "1x Guaranteed GOLDEN TICKET Superstar (87+ OVR) + 4x Jade+.", guaranteed: "Superstar", odds: "Golden Ticket: 100% • Zero Chill: 12% • Canton LTD: 2%", reqType: null, req: 0 },
+            { id: 9, cat: "Currency", name: "Trench Warfare", cost: 15000, cardsCount: 5, tag: "TRENCHES", art: "🦍", desc: "5x Jade+ Heavy Hitters (OT, OG, EDGE, DT, LB) with Golden Ticket chance.", guaranteed: "Jade", posFilter: ["OT", "OG", "EDGE", "DT", "LB"], odds: "Jade+: 100% • Legendary: 48% • Golden Ticket: 25%", reqType: null, req: 0 },
+            { id: 10, cat: "Currency", name: "No-Fly Zone", cost: 16500, cardsCount: 5, tag: "LOCKDOWN", art: "🦅", desc: "5x Jade+ Lockdown DBs (CB & S) built for man & zone coverage.", guaranteed: "Jade", posFilter: ["CB", "S"], odds: "Jade+: 100% • Legendary: 52% • Golden Ticket: 28%", reqType: null, req: 0 },
+            { id: 11, cat: "Currency", name: "Air Raid Offense", cost: 17500, cardsCount: 5, tag: "AIR RAID", art: "🚀", desc: "5x Jade+ Playmakers (QB, WR, TE) for explosive vertical passing.", guaranteed: "Jade", posFilter: ["QB", "WR", "TE"], odds: "Jade+: 100% • Legendary: 55% • Golden Ticket: 30%", reqType: null, req: 0 },
+            { id: 12, cat: "Currency", name: "Ground & Pound", cost: 15500, cardsCount: 5, tag: "SMASHMOUTH", art: "🚂", desc: "5x Jade+ Bellcow RBs & Mauler Offensive Linemen.", guaranteed: "Jade", posFilter: ["RB", "OT", "OG"], odds: "Jade+: 100% • Legendary: 50% • Golden Ticket: 26%", reqType: null, req: 0 },
+            { id: 13, cat: "Currency", name: "Golden Ticket Elite", cost: 25000, cardsCount: 5, tag: "GT II+", art: "⚡", desc: "2x Guaranteed GOLDEN TICKET II (89+ OVR) + 3x All-Madden Legendary.", guaranteed: "Superstar II", odds: "Golden Ticket II+: 100% • Zero Chill: 20% • Canton LTD: 4%", reqType: null, req: 0 },
+            { id: 14, cat: "Currency", name: "Draft Night War Room", cost: 35000, cardsCount: 5, tag: "WAR ROOM", art: "🎙️", desc: "1x Guaranteed GOLDEN TICKET III (91+ OVR) franchise cornerstone.", guaranteed: "Superstar III", odds: "Golden Ticket III+: 100% • Zero Chill: 32% • Canton LTD: 6%", reqType: null, req: 0 },
+            { id: 15, cat: "Currency", name: "All-American Showcase", cost: 45000, cardsCount: 5, tag: "SHOWCASE", art: "🔥", desc: "2x GOLDEN TICKET III (91+ OVR) + 3x Golden Ticket+ stars.", guaranteed: "Superstar III", odds: "Golden Ticket III+: 100% • Zero Chill: 45% • Canton LTD: 9%", reqType: null, req: 0 },
+            { id: 16, cat: "Currency", name: "Zero Chill Blizzard", cost: 60000, cardsCount: 5, tag: "ZERO CHILL", art: "❄️", desc: "1x Guaranteed ZERO CHILL Grandmaster (93+ OVR) + 4x Golden Ticket+.", guaranteed: "Grandmaster", odds: "Zero Chill: 100% • Zero Chill III+: 28% • Canton LTD: 12%", reqType: null, req: 0 },
+            { id: 17, cat: "Currency", name: "Zero Chill Sub-Zero", cost: 85000, cardsCount: 5, tag: "SUB-ZERO", art: "🧊", desc: "1x Guaranteed ZERO CHILL II+ (95+ OVR) + 4x Golden Ticket II+.", guaranteed: "Grandmaster II", odds: "Zero Chill II+: 100% • Zero Chill IV: 22% • Canton LTD: 18%", reqType: null, req: 0 },
+            { id: 18, cat: "Currency", name: "Most Feared / Canton", cost: 120000, cardsCount: 5, tag: "ULTIMATE", art: "🌋", desc: "1x Guaranteed 98 OVR Canton LTD with a rare shot at MOST FEARED (150-205 OVR)!", guaranteed: "Secret", odds: "Canton LTD (98): 92% • MOST FEARED (150-205): 8%", reqType: null, req: 0 },
+            { id: 19, cat: "Milestone", name: "First Snap Pack", cost: 0, cardsCount: 5, tag: "MILESTONE", art: "🏅", desc: "Reward for completing 1 full match. Guaranteed Platinum+.", guaranteed: "Platinum", reqType: 'games_played', req: 1, odds: "Platinum+: 100%" },
+            { id: 20, cat: "Milestone", name: "On The Board Pack", cost: 0, cardsCount: 5, tag: "MILESTONE", art: "🥇", desc: "Reward for winning your first match. Guaranteed Phenom Epic+.", guaranteed: "Epic", reqType: 'wins', req: 1, odds: "Epic+: 100%" },
+            { id: 31, cat: "Milestone", name: "Season Grinder Pack", cost: 0, cardsCount: 5, tag: "GRINDER", art: "🎖️", desc: "Play 25 total matches. Guaranteed GOLDEN TICKET II (89+ OVR).", guaranteed: "Superstar II", reqType: 'games_played', req: 25, odds: "Golden Ticket II+: 100%" },
+            { id: 21, cat: "Streak", name: "Hot Streak (3-Win)", cost: 0, cardsCount: 5, tag: "STREAK", art: "🔥", desc: "Reach a 3-game win streak. Guaranteed All-Madden Legendary+.", guaranteed: "Legendary", reqType: 'streak', req: 3, odds: "Legendary+: 100%" },
+            { id: 22, cat: "Streak", name: "Unstoppable (5-Win)", cost: 0, cardsCount: 5, tag: "STREAK", art: "⚡", desc: "Reach a 5-game win streak. Guaranteed GOLDEN TICKET II+.", guaranteed: "Superstar II", reqType: 'streak', req: 5, odds: "Golden Ticket II+: 100%" },
+            { id: 23, cat: "Streak", name: "Undefeated Run (10-Win)", cost: 0, cardsCount: 5, tag: "STREAK", art: "👑", desc: "Reach a 10-game win streak. Guaranteed ZERO CHILL Grandmaster!", guaranteed: "Grandmaster", reqType: 'streak', req: 10, odds: "Zero Chill: 100%" },
+            { id: 24, cat: "Performance", name: "Air It Out Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "🎯", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET playmaker.", guaranteed: "Superstar", reqType: 'wins', req: 5, odds: "Golden Ticket+: 100%" },
+            { id: 25, cat: "Performance", name: "Chain Mover Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "⛓️", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET ground specialist.", guaranteed: "Superstar", reqType: 'wins', req: 5, odds: "Golden Ticket+: 100%" },
+            { id: 26, cat: "Performance", name: "Shutdown Defense Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "🧱", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET II defender.", guaranteed: "Superstar II", reqType: 'wins', req: 5, odds: "Golden Ticket II+: 100%" },
+            { id: 27, cat: "Performance", name: "Ball Hawk Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "🦅", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET secondary star.", guaranteed: "Superstar", reqType: 'wins', req: 5, odds: "Golden Ticket+: 100%" },
+            { id: 28, cat: "Performance", name: "Sack Lunch Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "💥", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET pass rusher.", guaranteed: "Superstar", reqType: 'wins', req: 5, odds: "Golden Ticket+: 100%" },
+            { id: 29, cat: "Performance", name: "Mercy Rule Blowout", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "💣", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET II scorer.", guaranteed: "Superstar II", reqType: 'wins', req: 5, odds: "Golden Ticket II+: 100%" },
+            { id: 30, cat: "Performance", name: "Clutch Gene Pack", cost: 0, cardsCount: 5, tag: "PERFORMANCE", art: "⏱️", desc: "Earn 5 wins to unlock a Guaranteed GOLDEN TICKET III closer.", guaranteed: "Superstar III", reqType: 'wins', req: 5, odds: "Golden Ticket III+: 100%" },
+            { id: 32, cat: "Championship", name: "National Champion Ring", cost: 0, cardsCount: 5, tag: "CHAMPION", art: "💍", desc: "Earn 12 total wins to claim a Guaranteed ZERO CHILL III (96 OVR)!", guaranteed: "Grandmaster III", reqType: 'wins', req: 12, odds: "Zero Chill III+: 100%" }
         ];
 
         const ParticleIntro = ({ onComplete }) => {
-            useEffect(() => { const t = setTimeout(onComplete, 2000); return () => clearTimeout(t); }, [onComplete]);
+            useEffect(() => { const t = setTimeout(onComplete, 1800); return () => clearTimeout(t); }, [onComplete]);
             return (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black" onTouchStart={() => document.getElementById('bg-music').play().catch(()=>{})}>
                     <h1 className="text-5xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600 font-oswald animate-pulse z-10">SLACKEDOUT</h1>
@@ -144,25 +348,143 @@
             );
         };
 
-        const PlayerCard = ({ player, onClick, isFlipped }) => {
-            const rarityData = RARITY_TIERS[player.rarity] || RARITY_TIERS["Bronze"];
-            const getVoidedImage = (name) => {
-                const imgs = { "Tom Brady": "/brady.JPG", "Jerry Rice": "/rice.JPG", "Barry Sanders": "/sanders.JPG", "Deion Sanders": "/deion.JPG", "Lawrence Taylor": "/taylor.JPG" };
-                return imgs[name] ? <div className="absolute inset-0 z-0"><img src={imgs[name]} className="w-full h-full object-cover mix-blend-luminosity opacity-40" /><div className="absolute inset-0 bg-gradient-to-t from-purple-950 to-black/50"></div></div> : null;
+        // Helper to resolve player portrait with fallback for .JPG / .png
+        const PlayerPortrait = ({ name, rarity, pos, sizeClass = "w-full h-full" }) => {
+            const [imgIdx, setImgIdx] = useState(0);
+            const voidedMap = {
+                "Tom Brady": ["/brady.JPG", "/brady.jpg", "/brady.png", "/brady.PNG"],
+                "Jerry Rice": ["/rice.JPG", "/rice.jpg", "/rice.png", "/rice.PNG"],
+                "Barry Sanders": ["/sanders.JPG", "/sanders.jpg", "/sanders.png", "/sanders.PNG"],
+                "Deion Sanders": ["/deion.JPG", "/deion.jpg", "/deion.png", "/deion.PNG"],
+                "Lawrence Taylor": ["/taylor.JPG", "/taylor.jpg", "/taylor.png", "/taylor.PNG"]
             };
+
+            const sources = voidedMap[name] || [];
+            if (rarity === "Voided" && sources.length > 0 && imgIdx < sources.length) {
+                return (
+                    <img
+                        src={sources[imgIdx]}
+                        alt={name}
+                        onError={() => setImgIdx(prev => prev + 1)}
+                        className={`${sizeClass} object-cover object-top`}
+                    />
+                );
+            }
+
+            // Styled silhouette / jersey badge fallback for non-photo cards
+            const posIcons = { QB: "🎯", RB: "⚡", WR: "🙌", TE: "🛡️", OT: "🧱", OG: "🧱", EDGE: "💥", DT: "🦍", LB: "⚔️", CB: "🔒", S: "🦅", K: "👟" };
             return (
-                <div className="perspective-1000 w-32 h-48 sm:w-36 sm:h-52 cursor-pointer shrink-0 card-hover" onClick={onClick}>
+                <div className="w-full h-full flex flex-col items-center justify-center opacity-75">
+                    <span className="text-3xl sm:text-4xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">{posIcons[pos] || "🏈"}</span>
+                </div>
+            );
+        };
+
+        // DETAILED CARD COMPONENT (Supports Pack Flip + Direct MyTeam / Catalog Display)
+        const DetailedPlayerCard = ({ player, onClick, isFlipped = true, flipMode = false, size = "md", badgeText = null, selected = false }) => {
+            // Normalize inventory row or DB object
+            const name = player.player_name || player.name || "Unknown Player";
+            const ovr = player.player_ovr || player.ovr || 75;
+            const pos = player.player_pos || player.pos || "ATH";
+            const rarity = player.player_rarity || player.rarity || "Bronze";
+            const tier = RARITY_TIERS[rarity] || RARITY_TIERS["Bronze"];
+            const stats = player.stats || getCardStats(ovr, pos, rarity);
+
+            const nameParts = name.split(" ");
+            const firstName = nameParts[0];
+            const lastName = nameParts.slice(1).join(" ") || "";
+
+            const sizeClasses = size === "sm"
+                ? "w-full h-44"
+                : size === "lg"
+                ? "w-56 h-80"
+                : "w-36 h-56 sm:w-40 sm:h-60";
+
+            const cardFace = (
+                <div className={`w-full h-full rounded-xl p-1.5 flex flex-col justify-between relative overflow-hidden ${tier.frameClass} ${selected ? 'ring-2 ring-yellow-400' : ''}`}>
+                    {/* Decorative Program Background Accents */}
+                    {rarity === "Voided" && (
+                        <div className="absolute inset-0 pointer-events-none opacity-35 bg-[radial-gradient(circle_at_50%_20%,rgba(249,115,22,0.5),transparent_70%)]"></div>
+                    )}
+                    {rarity.startsWith("Grandmaster") && (
+                        <>
+                            <span className="absolute top-8 right-2 text-cyan-200/35 text-lg pointer-events-none">❄️</span>
+                            <span className="absolute bottom-14 left-2 text-cyan-200/30 text-sm pointer-events-none">❄️</span>
+                        </>
+                    )}
+                    {rarity.startsWith("Superstar") && (
+                        <div className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(135deg,rgba(250,204,21,0.25)_0%,transparent_50%,rgba(56,189,248,0.25)_100%)]"></div>
+                    )}
+
+                    {/* Top Row: OVR Shield + Position & Program Gems */}
+                    <div className="flex justify-between items-start z-10">
+                        <div className="bg-black/80 border border-white/25 rounded-lg px-1.5 py-0.5 flex flex-col items-center shadow-lg">
+                            <span className={`text-lg sm:text-xl font-black font-oswald leading-none ${tier.ovrColor}`}>{ovr}</span>
+                            <span className="text-[8px] font-bold tracking-widest text-gray-300 uppercase">OVR</span>
+                        </div>
+                        <div className="flex flex-col items-end gap-0.5">
+                            <span className="bg-black/80 border border-white/20 px-1.5 py-0.5 rounded text-[9px] font-black font-oswald tracking-wider text-white">
+                                {pos}
+                            </span>
+                            {badgeText && (
+                                <span className="bg-green-600 text-white text-[7px] font-black px-1.5 py-0.2 rounded uppercase tracking-wider">
+                                    {badgeText}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Center Player Image / Artwork */}
+                    <div className="relative flex-1 my-1 rounded-lg overflow-hidden flex items-center justify-center z-0">
+                        <PlayerPortrait name={name} rarity={rarity} pos={pos} />
+                        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black via-black/70 to-transparent"></div>
+                    </div>
+
+                    {/* Player First & Last Name */}
+                    <div className="z-10 text-center -mt-3 mb-0.5 px-1">
+                        <p className="text-[9px] uppercase tracking-widest text-gray-300 font-semibold leading-none truncate">{firstName}</p>
+                        <p className="text-xs sm:text-sm font-black uppercase font-oswald tracking-wide text-white leading-tight truncate drop-shadow">
+                            {lastName || firstName}
+                        </p>
+                    </div>
+
+                    {/* Program Ribbon Banner (MOST FEARED / ZERO CHILL / GOLDEN TICKET) */}
+                    <div className={`z-10 py-0.5 px-1 rounded text-center ${tier.badgeClass}`}>
+                        <span className="text-[8px] sm:text-[9px] font-black font-oswald tracking-widest uppercase text-white block leading-none">
+                            {tier.program}
+                        </span>
+                    </div>
+
+                    {/* 6-Stat Bottom Grid (SPD / ACC / etc.) */}
+                    <div className="z-10 grid grid-cols-6 gap-0.5 mt-1 bg-black/85 border border-white/15 rounded p-0.5">
+                        {stats.map((st, idx) => (
+                            <div key={idx} className="flex flex-col items-center">
+                                <span className="text-[6px] sm:text-[7px] font-bold text-gray-400 leading-none">{st.label}</span>
+                                <span className="text-[8px] sm:text-[9px] font-black font-oswald text-white leading-tight">{st.val}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+
+            if (!flipMode) {
+                return (
+                    <div className={`${sizeClasses} cursor-pointer card-hover shrink-0`} onClick={onClick}>
+                        {cardFace}
+                    </div>
+                );
+            }
+
+            return (
+                <div className={`perspective-1000 ${sizeClasses} cursor-pointer shrink-0 card-hover`} onClick={onClick}>
                     <div className={`relative w-full h-full duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
-                        <div className="absolute w-full h-full backface-hidden bg-gray-900 border-2 border-gray-700 rounded-xl flex flex-col items-center justify-center"><span className="text-3xl mb-2">🏈</span><h1 className="text-2xl font-black text-gray-600 font-oswald">SO</h1></div>
-                        <div className={`absolute w-full h-full backface-hidden rotate-y-180 bg-gradient-to-b ${rarityData.color} border-2 rounded-xl p-2 flex flex-col justify-between overflow-hidden shadow-2xl ${rarityData.glow}`}>
-                            <div className="flex justify-between items-start z-10">
-                                <div className="flex flex-col items-center bg-black/50 px-2 py-1 rounded backdrop-blur-sm border border-white/10"><span className="text-xl sm:text-2xl font-black italic leading-none font-oswald">{player.ovr}</span><span className="text-[9px] sm:text-[10px] font-bold tracking-widest">{player.pos}</span></div>
-                                <div className="text-[8px] sm:text-[9px] uppercase font-bold text-right opacity-90 drop-shadow-md">{player.rarity}<br/>{player.team}</div>
-                            </div>
-                            <div className="absolute inset-0 flex items-center justify-center opacity-40 z-0 mt-4">
-                                {player.rarity === "Voided" ? getVoidedImage(player.name) : <span className="text-4xl">👤</span>}
-                            </div>
-                            <div className="z-10 bg-black/80 backdrop-blur-md p-1 sm:p-1.5 rounded border border-white/20 text-center"><h3 className="text-[10px] sm:text-xs font-bold uppercase truncate font-oswald tracking-wide">{player.name}</h3><p className="text-[8px] sm:text-[9px] text-gray-400 truncate">{player.archetype}</p></div>
+                        <div className="absolute w-full h-full backface-hidden bg-gradient-to-b from-gray-900 to-black border-2 border-gray-700 rounded-xl flex flex-col items-center justify-center shadow-xl">
+                            <span className="text-3xl mb-2">🏈</span>
+                            <h1 className="text-2xl font-black text-gray-500 font-oswald tracking-widest">SO</h1>
+                            <span className="text-[9px] text-gray-500 uppercase mt-1 font-bold">Tap to Reveal</span>
+                        </div>
+                        <div className="absolute w-full h-full backface-hidden rotate-y-180">
+                            {cardFace}
                         </div>
                     </div>
                 </div>
@@ -216,22 +538,42 @@
             const [streak, setStreak] = useState(0);
             const [gamesPlayed, setGamesPlayed] = useState(0);
             const [totalTds, setTotalTds] = useState(0);
-            const [lastClanChange, setLastClanChange] = useState(null);
             
             const [editClanInput, setEditClanInput] = useState("");
-            const [editLogoInput, setEditLogoInput] = useState("");
-            const [editColorInput, setEditColorInput] = useState("#15803d");
 
+            // Lineup & Madden-style My Team / Catalog State
             const [lineup, setLineup] = useState({
                 QB: null, RB: null, WR1: null, WR2: null, WR3: null, TE: null, OL1: null, OL2: null,
                 EDGE1: null, EDGE2: null, DT: null, LB1: null, LB2: null, CB1: null, CB2: null, S: null
             });
             const [selectingPos, setSelectingPos] = useState(null);
+            const [teamSubTab, setTeamSubTab] = useState('lineup'); // 'lineup' | 'items' | 'catalog'
+            const [catalogSearch, setCatalogSearch] = useState('');
+            const [catalogPosFilter, setCatalogPosFilter] = useState('ALL');
+            const [catalogProgramFilter, setCatalogProgramFilter] = useState('ALL');
+            const [catalogSortOrder, setCatalogSortOrder] = useState('desc');
+            const [inspectedCard, setInspectedCard] = useState(null);
+
+            // Pack Preview Modal
+            const [previewPack, setPreviewPack] = useState(null);
+
+            // CPU Difficulty Modal & Online Queue State
+            const [showCpuModal, setShowCpuModal] = useState(false);
+            const [isQueueing, setIsQueueing] = useState(false);
+            const [queueStatus, setQueueStatus] = useState("Searching for online opponent...");
+            const [queueSeconds, setQueueSeconds] = useState(0);
+            const queueIntervalRef = useRef(null);
+            const queueTimerRef = useRef(null);
+            const activeQueueIdRef = useRef(null);
 
             const [matchState, setMatchState] = useState({
-                active: false, homeScore: 0, awayScore: 0, clock: "12:00", quarter: "1ST QTR",
-                possession: 'home', down: 1, distance: 10, yardLine: 25, firstDownLine: 35, drivePlays: 0, driveYards: 0, commentary: "Welcome to GameCast.", isHome: true
+                active: false, mode: 'cpu', difficulty: null, oppName: "CPU", oppOvr: 80,
+                homeScore: 0, awayScore: 0, clock: "12:00", quarter: "1ST QTR",
+                possession: 'home', down: 1, distance: 10, yardLine: 25, firstDownLine: 35,
+                drivePlays: 0, driveYards: 0, commentary: "Welcome to GameCast.", isHome: true
             });
+
+            const [matchSummary, setMatchSummary] = useState(null);
 
             const [showAdminPanel, setShowAdminPanel] = useState(false);
             const [adminTab, setAdminTab] = useState('economy'); 
@@ -269,7 +611,10 @@
                         setLoading(false);
                     }
                 });
-                return () => authListener.subscription.unsubscribe();
+                return () => {
+                    authListener.subscription.unsubscribe();
+                    cleanupQueue();
+                };
             }, []);
 
             const fetchProfile = async (currentSession) => {
@@ -297,13 +642,10 @@
                         setStreak(data.streak ?? 0);
                         setGamesPlayed(data.games_played ?? 0);
                         setTotalTds(data.total_tds ?? 0);
-                        setLastClanChange(data.last_clan_change);
                         setClanName(data.clan_name || "");
                         setClanLogo(data.clan_logo || "");
                         setClanColor(data.clan_color || "#15803d");
-                        setEditColorInput(data.clan_color || "#15803d");
 
-                        // Sync email prefix as username or owner role if missing/outdated
                         if (!data.username || (userEmail === 'astrowfrfr@gmail.com' && data.role !== 'owner')) {
                             await window.supabaseClient.from('profiles').update({ 
                                 username: resolvedName, 
@@ -311,7 +653,6 @@
                             }).eq('id', userId);
                         }
                     } else {
-                        // Create brand new profile linked to Supabase Auth user ID
                         const newProfile = {
                             id: userId,
                             username: defaultName,
@@ -336,7 +677,6 @@
                         setClanColor("#15803d");
                     }
 
-                    // Load Inventory
                     const { data: invData, error: invError } = await window.supabaseClient.from('inventory').select('*').eq('user_id', userId);
                     if (invError) console.error("Inventory Fetch Error:", invError);
                     if (invData) setInventory(invData);
@@ -369,7 +709,7 @@
                         const { data, error } = await window.supabaseClient.auth.signUp({ email: authEmail, password: authPassword });
                         if (error) alert(error.message);
                         else if (data?.user && !data?.session) {
-                            alert("Account created! Please check your email to confirm your account before logging in.");
+                            alert("Account created! Please confirm your email before logging in.");
                         }
                     } else {
                         const { error } = await window.supabaseClient.auth.signInWithPassword({ email: authEmail, password: authPassword });
@@ -395,6 +735,7 @@
             };
 
             const logout = async () => {
+                await cleanupQueue();
                 await window.supabaseClient.auth.signOut();
                 setSession(null); 
                 setDisplayName(""); 
@@ -409,15 +750,30 @@
             const startPackOpening = async (pack) => {
                 if (pack.cost > coins) return alert("Not enough coins!");
                 playSound('sfx-pack'); 
+                setPreviewPack(null);
                 const newCoins = coins - pack.cost;
                 setCoins(newCoins); 
                 await saveProfile({ coins: newCoins });
                 
+                let basePool = PLAYER_DB;
+                if (pack.posFilter) {
+                    basePool = PLAYER_DB.filter(p => pack.posFilter.includes(p.pos));
+                }
+
                 let newCards = [];
                 for (let i = 0; i < 5; i++) {
-                    let pool = PLAYER_DB;
-                    if (i === 4) pool = PLAYER_DB.filter(p => p.ovr >= RARITY_TIERS[pack.guaranteed].minOvr);
-                    else pool = PLAYER_DB.filter(p => p.ovr < 85);
+                    let pool = basePool;
+                    if (i === 4) {
+                        // Guaranteed slot (with 8% Most Feared chance on Ultimate pack #18)
+                        if (pack.id === 18 && Math.random() < 0.08) {
+                            pool = PLAYER_DB.filter(p => p.rarity === "Voided");
+                        } else {
+                            pool = basePool.filter(p => p.ovr >= RARITY_TIERS[pack.guaranteed].minOvr && p.rarity !== "Voided");
+                        }
+                    } else {
+                        pool = basePool.filter(p => p.ovr < 88 && p.rarity !== "Voided");
+                    }
+                    if (!pool || pool.length === 0) pool = PLAYER_DB.filter(p => p.rarity !== "Voided");
                     newCards.push(pool[Math.floor(Math.random() * pool.length)]);
                 }
                 setPackResults(newCards); 
@@ -450,27 +806,258 @@
 
             const calculateTeamOvr = () => {
                 const starters = Object.values(lineup).filter(p => p !== null);
-                if (starters.length === 0) return 0;
+                if (starters.length === 0) return 75;
                 return Math.round(starters.reduce((sum, p) => sum + (p.player_ovr || p.ovr || 0), 0) / starters.length);
+            };
+
+            const autoBestLineup = () => {
+                playSound('sfx-click');
+                const sorted = [...inventory].sort((a, b) => (b.player_ovr || b.ovr) - (a.player_ovr || a.ovr));
+                const usedIds = new Set();
+                const nextLineup = { ...lineup };
+
+                Object.keys(nextLineup).forEach(slot => {
+                    const basePos = slot.replace(/[0-9]/g, '');
+                    const match = sorted.find(item => {
+                        const itemPos = item.player_pos || item.pos;
+                        const uniqueKey = item.id || `${item.player_name}-${item.player_ovr}-${sorted.indexOf(item)}`;
+                        if (usedIds.has(uniqueKey)) return false;
+                        if (basePos === 'OL') return itemPos === 'OT' || itemPos === 'OG' || itemPos === 'OL';
+                        return itemPos === basePos;
+                    });
+                    if (match) {
+                        const uniqueKey = match.id || `${match.player_name}-${match.player_ovr}-${sorted.indexOf(match)}`;
+                        usedIds.add(uniqueKey);
+                        nextLineup[slot] = match;
+                    }
+                });
+                setLineup(nextLineup);
+            };
+
+            // Filtered list for My Items & Catalog tabs
+            const displayedCatalogItems = useMemo(() => {
+                const sourceList = teamSubTab === 'items' ? inventory : PLAYER_DB;
+                return sourceList
+                    .filter(item => {
+                        const name = (item.player_name || item.name || "").toLowerCase();
+                        const pos = item.player_pos || item.pos || "";
+                        const rarity = item.player_rarity || item.rarity || "";
+                        const program = (RARITY_TIERS[rarity]?.program || "").toUpperCase();
+
+                        if (catalogSearch && !name.includes(catalogSearch.toLowerCase())) return false;
+                        if (catalogPosFilter !== 'ALL') {
+                            if (catalogPosFilter === 'OL' && !['OT', 'OG', 'OL'].includes(pos)) return false;
+                            else if (catalogPosFilter !== 'OL' && pos !== catalogPosFilter) return false;
+                        }
+                        if (catalogProgramFilter !== 'ALL' && program !== catalogProgramFilter) return false;
+                        return true;
+                    })
+                    .sort((a, b) => {
+                        const ovrA = a.player_ovr || a.ovr || 0;
+                        const ovrB = b.player_ovr || b.ovr || 0;
+                        return catalogSortOrder === 'desc' ? ovrB - ovrA : ovrA - ovrB;
+                    });
+            }, [teamSubTab, inventory, catalogSearch, catalogPosFilter, catalogProgramFilter, catalogSortOrder]);
+
+            // --- START VS CPU MATCH ---
+            const startCpuMatch = (diff) => {
+                playSound('sfx-click');
+                setShowCpuModal(false);
+                setMatchSummary(null);
+                const isHome = Math.random() > 0.5;
+                setMatchState({
+                    active: true,
+                    mode: 'cpu',
+                    difficulty: diff,
+                    oppName: `CPU (${diff.name.toUpperCase()})`,
+                    oppOvr: diff.ovr,
+                    homeScore: 0,
+                    awayScore: 0,
+                    clock: "12:00",
+                    quarter: "1ST QTR",
+                    possession: 'home',
+                    down: 1,
+                    distance: 10,
+                    yardLine: 25,
+                    firstDownLine: 35,
+                    drivePlays: 0,
+                    driveYards: 0,
+                    commentary: `VS CPU (${diff.name} - ${diff.ovr} OVR). Kickoff!`,
+                    isHome
+                });
+                navigate('match');
+            };
+
+            // --- ONLINE RANKED QUEUE SYSTEM ---
+            const cleanupQueue = async () => {
+                if (queueIntervalRef.current) clearInterval(queueIntervalRef.current);
+                if (queueTimerRef.current) clearInterval(queueTimerRef.current);
+                queueIntervalRef.current = null;
+                queueTimerRef.current = null;
+                if (session?.user?.id) {
+                    await window.supabaseClient.from('match_queue').delete().eq('user_id', session.user.id);
+                }
+                activeQueueIdRef.current = null;
+                setIsQueueing(false);
+                setQueueSeconds(0);
+            };
+
+            const startRankedQueue = async () => {
+                if (!session?.user?.id) return;
+                playSound('sfx-click');
+                setIsQueueing(true);
+                setQueueSeconds(0);
+                setQueueStatus("Connecting to Supabase Matchmaking...");
+
+                await window.supabaseClient.from('match_queue').delete().eq('user_id', session.user.id);
+
+                const { data: waitingPlayers, error: searchErr } = await window.supabaseClient
+                    .from('match_queue')
+                    .select('*')
+                    .eq('status', 'searching')
+                    .neq('user_id', session.user.id)
+                    .order('created_at', { ascending: true })
+                    .limit(1);
+
+                if (searchErr) {
+                    console.error("Queue search error:", searchErr);
+                    alert("Matchmaking table not found! Make sure you created match_queue in Supabase.");
+                    setIsQueueing(false);
+                    return;
+                }
+
+                if (waitingPlayers && waitingPlayers.length > 0) {
+                    const opp = waitingPlayers[0];
+                    const { error: claimErr } = await window.supabaseClient
+                        .from('match_queue')
+                        .update({
+                            status: 'matched',
+                            matched_with: session.user.id,
+                            opponent_name: clanName || displayName
+                        })
+                        .eq('id', opp.id)
+                        .eq('status', 'searching');
+
+                    if (!claimErr) {
+                        setIsQueueing(false);
+                        launchOnlineMatch(opp.clan_name || opp.username, opp.team_ovr || 80, false);
+                        return;
+                    }
+                }
+
+                const { data: inserted, error: insErr } = await window.supabaseClient
+                    .from('match_queue')
+                    .insert([{
+                        user_id: session.user.id,
+                        username: displayName,
+                        clan_name: clanName || displayName,
+                        team_ovr: calculateTeamOvr(),
+                        status: 'searching'
+                    }])
+                    .select()
+                    .single();
+
+                if (insErr) {
+                    console.error("Queue insert error:", insErr);
+                    alert("Could not join online queue: " + insErr.message);
+                    setIsQueueing(false);
+                    return;
+                }
+
+                activeQueueIdRef.current = inserted.id;
+                setQueueStatus("Waiting for another online player to queue...");
+
+                queueTimerRef.current = setInterval(() => {
+                    setQueueSeconds(s => s + 1);
+                }, 1000);
+
+                queueIntervalRef.current = setInterval(async () => {
+                    const { data: myTicket } = await window.supabaseClient
+                        .from('match_queue')
+                        .select('*')
+                        .eq('id', inserted.id)
+                        .maybeSingle();
+
+                    if (myTicket && myTicket.status === 'matched') {
+                        await cleanupQueue();
+                        launchOnlineMatch(myTicket.opponent_name || "Online Opponent", 82, true);
+                        return;
+                    }
+
+                    const { data: others } = await window.supabaseClient
+                        .from('match_queue')
+                        .select('*')
+                        .eq('status', 'searching')
+                        .neq('user_id', session.user.id)
+                        .order('created_at', { ascending: true })
+                        .limit(1);
+
+                    if (others && others.length > 0) {
+                        const opp = others[0];
+                        const { error: updateErr } = await window.supabaseClient
+                            .from('match_queue')
+                            .update({
+                                status: 'matched',
+                                matched_with: session.user.id,
+                                opponent_name: clanName || displayName
+                            })
+                            .eq('id', opp.id)
+                            .eq('status', 'searching');
+
+                        if (!updateErr) {
+                            await cleanupQueue();
+                            launchOnlineMatch(opp.clan_name || opp.username, opp.team_ovr || 82, false);
+                        }
+                    }
+                }, 2000);
+            };
+
+            const launchOnlineMatch = (oppLabel, oppOvr, isHome) => {
+                setMatchSummary(null);
+                setMatchState({
+                    active: true,
+                    mode: 'ranked',
+                    difficulty: null,
+                    oppName: oppLabel,
+                    oppOvr: oppOvr,
+                    homeScore: 0,
+                    awayScore: 0,
+                    clock: "12:00",
+                    quarter: "1ST QTR",
+                    possession: 'home',
+                    down: 1,
+                    distance: 10,
+                    yardLine: 25,
+                    firstDownLine: 35,
+                    drivePlays: 0,
+                    driveYards: 0,
+                    commentary: `ONLINE RANKED MATCH vs ${oppLabel} (${oppOvr} OVR)!`,
+                    isHome
+                });
+                navigate('match');
             };
 
             const callPlay = async (playType) => {
                 playSound('sfx-click'); let yards = 0; let commentary = "";
-                const rng = Math.random(); const teamOvr = calculateTeamOvr() || 75; const oppOvr = 80; const ovrDiff = (teamOvr - oppOvr) / 10; const isOffense = matchState.possession === 'home';
+                const rng = Math.random(); 
+                const teamOvr = calculateTeamOvr(); 
+                const oppOvr = matchState.oppOvr || 80; 
+                const ovrDiff = (teamOvr - oppOvr) / 15; 
+                const isOffense = matchState.possession === 'home';
 
                 if (isOffense) {
                     if (ownerCheats.autoTD) {
                         yards = 100 - matchState.yardLine;
                         commentary = "UNSTOPPABLE! Straight to the house!";
                     } else if (playType.includes('Pass')) {
-                        if (rng < 0.15 - ovrDiff * 0.05) { yards = -5; commentary = "SACKED! The QB goes down."; }
-                        else if (rng < 0.35) { yards = 0; commentary = "Incomplete pass."; }
-                        else if (rng < 0.60) { yards = Math.floor(Math.random() * 8) + 3; commentary = "Completed pass for a moderate gain."; }
-                        else if (rng < 0.85) { yards = Math.floor(Math.random() * 15) + 10; commentary = "Big pickup! Receiver finds open space."; }
+                        if (rng < Math.max(0.05, 0.16 - ovrDiff * 0.05)) { yards = -5; commentary = "SACKED! The QB goes down."; }
+                        else if (rng < Math.max(0.18, 0.36 - ovrDiff * 0.04)) { yards = 0; commentary = "Incomplete pass."; }
+                        else if (rng < 0.62) { yards = Math.floor(Math.random() * 8) + 3; commentary = "Completed pass for a moderate gain."; }
+                        else if (rng < 0.87) { yards = Math.floor(Math.random() * 15) + 10; commentary = "Big pickup! Receiver finds open space."; }
                         else { yards = 40; commentary = "MASSIVE GAIN! Down the field!"; }
                     } else {
-                        if (rng < 0.20 + ovrDiff * 0.05) { yards = 0; commentary = "Stuffed at the line."; }
-                        else if (rng < 0.65) { yards = Math.floor(Math.random() * 5) + 1; commentary = "Tough running up the middle."; }
+                        if (rng < Math.max(0.08, 0.22 - ovrDiff * 0.05)) { yards = 0; commentary = "Stuffed at the line."; }
+                        else if (rng < 0.66) { yards = Math.floor(Math.random() * 5) + 1; commentary = "Tough running up the middle."; }
                         else if (rng < 0.90) { yards = Math.floor(Math.random() * 10) + 5; commentary = "Burst through the hole!"; }
                         else { yards = 25; commentary = "BREAKAWAY! Huge run!"; }
                     }
@@ -480,15 +1067,15 @@
                         setMatchState({ ...matchState, possession: 'home', down: 1, distance: 10, commentary });
                         return;
                     } else if (ownerCheats.autoSack || playType.includes('Blitz')) {
-                        if (ownerCheats.autoSack || rng < 0.3) { yards = -5; commentary = "SACK! The blitz gets home!"; }
-                        else if (rng < 0.6) { yards = 0; commentary = "Incomplete pass under pressure."; }
+                        if (ownerCheats.autoSack || rng < Math.min(0.55, 0.30 + ovrDiff * 0.05)) { yards = -5; commentary = "SACK! The blitz gets home!"; }
+                        else if (rng < 0.62) { yards = 0; commentary = "Incomplete pass under pressure."; }
                         else { yards = 15; commentary = "Blitz failed, opponent completes a pass."; }
                     } else if (playType.includes('Man')) {
-                        if (rng < 0.2) { yards = 0; commentary = "Tight coverage! Incomplete."; }
-                        else if (rng < 0.8) { yards = 5; commentary = "Short completion, tackled immediately."; }
+                        if (rng < Math.min(0.45, 0.22 + ovrDiff * 0.05)) { yards = 0; commentary = "Tight coverage! Incomplete."; }
+                        else if (rng < 0.80) { yards = 5; commentary = "Short completion, tackled immediately."; }
                         else { yards = 25; commentary = "Beat the coverage deep!"; }
                     } else {
-                         if (rng < 0.15) { yards = 2; commentary = "Run stopped by the zone."; }
+                         if (rng < Math.min(0.40, 0.18 + ovrDiff * 0.05)) { yards = 2; commentary = "Run stopped by the zone."; }
                          else { yards = 8; commentary = "Opponent finds a gap in the zone."; }
                     }
                 }
@@ -507,7 +1094,7 @@
                         await saveProfile({ total_tds: updatedTds }); 
                     } 
                     else { newAwayScore += 7; }
-                    commentary = "TOUCHDOWN! " + (isOffense ? displayName.toUpperCase() : "RIVALS") + " scores!";
+                    commentary = "TOUCHDOWN! " + (isOffense ? displayName.toUpperCase() : matchState.oppName.toUpperCase()) + " scores!";
                     newYardLine = 25; newDown = 1; newDistance = 10; newFirstDownLine = 35;
                     newPossession = isOffense ? 'away' : 'home'; newDrivePlays = 0; newDriveYards = 0;
                 } else if (newDistance <= 0) {
@@ -527,19 +1114,25 @@
 
             const endMatch = async (win) => {
                 const isWin = ownerCheats.autoWin ? true : win;
+                const isRanked = matchState.mode === 'ranked';
+
+                const earnedCoins = isWin ? (Math.floor(Math.random() * 501) + 500) : 150;
+                const newCoins = coins + earnedCoins;
+
                 const newWins = isWin ? wins + 1 : wins; 
                 const newLosses = isWin ? losses : losses + 1;
-                const newRp = Math.max(0, rp + (isWin ? 25 : -15)); 
-                const newStreak = isWin ? streak + 1 : 0; 
                 const newGames = gamesPlayed + 1;
-                const rewardCoins = isWin ? coins + 1000 : coins + 250;
+                const newStreak = isWin ? streak + 1 : 0;
+
+                const rpChange = isRanked ? (isWin ? 25 : -15) : 0;
+                const newRp = Math.max(0, rp + rpChange);
 
                 setWins(newWins); 
                 setLosses(newLosses); 
                 setRp(newRp); 
                 setStreak(newStreak); 
                 setGamesPlayed(newGames);
-                setCoins(rewardCoins);
+                setCoins(newCoins);
 
                 await saveProfile({ 
                     wins: newWins, 
@@ -547,10 +1140,18 @@
                     rp: newRp, 
                     streak: newStreak, 
                     games_played: newGames,
-                    coins: rewardCoins
+                    coins: newCoins
                 });
+
+                setMatchSummary({
+                    win: isWin,
+                    mode: isRanked ? 'Online Ranked' : `VS CPU (${matchState.difficulty?.name || 'Standard'})`,
+                    coinsEarned: earnedCoins,
+                    rpChange: rpChange
+                });
+
                 setMatchState({...matchState, active: false}); 
-                navigate('ranked');
+                navigate('menu');
             };
 
             if (loading) return <ParticleIntro onComplete={() => {}} />;
@@ -579,16 +1180,19 @@
 
             return (
                 <div className="h-full w-full bg-gray-950 text-white flex flex-col relative overflow-hidden">
-                    <div className="bg-black/90 backdrop-blur-md p-4 flex justify-between items-center border-b border-gray-800 z-20 shrink-0">
+                    <div className="bg-black/90 backdrop-blur-md p-3.5 flex justify-between items-center border-b border-gray-800 z-20 shrink-0">
                         <div className="flex items-center gap-2">
                             <div className="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 font-oswald">SLACKED<span className="text-blue-500">OUT</span></div>
-                            <div className="h-4 w-px bg-gray-700 mx-2"></div>
+                            <div className="h-4 w-px bg-gray-700 mx-1"></div>
                             <div className="flex items-center gap-1 cursor-pointer" onClick={() => navigate('profile')}>
                                 <span className={`text-sm font-bold ${userRole === 'owner' ? 'gold-gradient' : 'text-gray-300'}`}>{displayName}</span>
                                 {userRole === 'owner' && <img src="/owner.PNG" alt="Owner" className="w-5 h-5 rounded-full border border-yellow-500 ml-1" />}
                             </div>
                         </div>
-                        <div className="text-sm font-bold text-yellow-400">💰 {coins.toLocaleString()} SC</div>
+                        <div className="flex items-center gap-3">
+                            <span className="text-[11px] font-bold text-gray-400 hidden sm:inline">OVR <span className="text-white">{calculateTeamOvr()}</span></span>
+                            <div className="text-sm font-bold text-yellow-400">💰 {coins.toLocaleString()} SC</div>
+                        </div>
                     </div>
 
                     <div className="flex-1 overflow-y-auto pb-24 relative scroll-smooth">
@@ -597,10 +1201,37 @@
                             <div className="p-4 flex flex-col space-y-4 pt-6 animate-fade-in">
                                 {clanLogo && <img src={clanLogo} className="w-24 h-24 mx-auto rounded-full border-4 shadow-2xl object-contain" style={{ borderColor: clanColor }} />}
                                 <h2 className="text-center text-2xl font-black font-oswald tracking-widest" style={{ color: clanColor }}>{clanName || "FREE AGENTS"}</h2>
-                                <button onClick={() => navigate('ranked')} className="w-full bg-blue-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(37,99,235,0.4)] mt-4">Play Ranked</button>
-                                <div className="grid grid-cols-2 gap-3 mt-4">
-                                    <button onClick={() => navigate('lineup')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🛡️</span><span className="font-bold text-sm">My Team</span><span className="text-[10px] text-yellow-400 font-bold">OVR: {calculateTeamOvr()}</span></button>
-                                    <button onClick={() => navigate('packs')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🎁</span><span className="font-bold text-sm">Store</span></button>
+                                
+                                {matchSummary && (
+                                    <div className={`p-4 rounded-xl border ${matchSummary.win ? 'bg-green-950/60 border-green-500' : 'bg-red-950/60 border-red-500'} flex justify-between items-center`}>
+                                        <div>
+                                            <p className="text-xs font-bold uppercase text-gray-400">{matchSummary.mode}</p>
+                                            <p className={`text-xl font-black font-oswald ${matchSummary.win ? 'text-green-400' : 'text-red-400'}`}>
+                                                {matchSummary.win ? 'VICTORY!' : 'DEFEAT'}
+                                            </p>
+                                            <p className="text-xs text-yellow-400 font-bold">
+                                                +{matchSummary.coinsEarned} SC {matchSummary.rpChange !== 0 ? `• ${matchSummary.rpChange > 0 ? '+' : ''}${matchSummary.rpChange} RP` : ''}
+                                            </p>
+                                        </div>
+                                        <button onClick={() => setMatchSummary(null)} className="text-xs bg-black/50 px-3 py-1.5 rounded-lg text-gray-300 font-bold">Dismiss</button>
+                                    </div>
+                                )}
+
+                                <div className="space-y-3 mt-2">
+                                    <button onClick={() => navigate('ranked')} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(37,99,235,0.4)] flex flex-col items-center">
+                                        <span>🌐 Online Ranked H2H</span>
+                                        <span className="text-[10px] font-sans font-semibold text-blue-200 tracking-normal mt-0.5">Live Online Matchmaking • +25 RP & +500-1,000 SC</span>
+                                    </button>
+
+                                    <button onClick={() => { playSound('sfx-click'); setShowCpuModal(true); }} className="w-full bg-gradient-to-r from-emerald-600 to-teal-700 py-4 rounded-xl text-lg font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(16,185,129,0.35)] flex flex-col items-center border border-emerald-400/30">
+                                        <span>🤖 Games VS CPU</span>
+                                        <span className="text-[10px] font-sans font-semibold text-emerald-100 tracking-normal mt-0.5">Choose Difficulty • Win +500 to +1,000 SC</span>
+                                    </button>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3 mt-2">
+                                    <button onClick={() => navigate('lineup')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🛡️</span><span className="font-bold text-sm">My Team & Catalog</span><span className="text-[10px] text-yellow-400 font-bold">OVR: {calculateTeamOvr()} • {inventory.length} Cards</span></button>
+                                    <button onClick={() => navigate('packs')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">🎁</span><span className="font-bold text-sm">Pack Store</span><span className="text-[10px] text-cyan-400 font-bold">Zero Chill & Most Feared</span></button>
                                     <button onClick={() => navigate('leaderboard')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">📊</span><span className="font-bold text-sm">Leaderboard</span></button>
                                     <button onClick={() => navigate('settings')} className="bg-gray-900/80 border border-gray-800 p-4 rounded-xl flex flex-col items-center"><span className="text-2xl mb-1">⚙️</span><span className="font-bold text-sm">Settings</span></button>
                                 </div>
@@ -656,7 +1287,7 @@
                         {activeTab === 'ranked' && (
                             <div className="p-4 space-y-4 animate-fade-in">
                                 <div className="bg-gray-900/80 border border-gray-800 p-5 rounded-xl text-center shadow-lg relative overflow-hidden backdrop-blur-sm">
-                                    <div className="absolute top-0 right-0 bg-yellow-500 text-black text-[10px] font-bold px-3 py-1 rounded-bl-lg">CURRENT RANK</div>
+                                    <div className="absolute top-0 right-0 bg-yellow-500 text-black text-[10px] font-bold px-3 py-1 rounded-bl-lg">ONLINE RANKED</div>
                                     <h2 className={`text-3xl font-black font-oswald tracking-widest mt-2 ${currentRank.color}`}>{currentRank.name}</h2>
                                     <div className="text-4xl font-black text-white mt-1">{rp} <span className="text-lg text-gray-400">RP</span></div>
                                     <div className="mt-4">
@@ -664,36 +1295,86 @@
                                             <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all" style={{ width: `${Math.min(100, ((rp - currentRank.minRP) / (currentRank.maxRP - currentRank.minRP)) * 100)}%` }}></div>
                                         </div>
                                     </div>
+                                    <p className="text-xs text-gray-400 mt-3">Win Reward: <span className="text-yellow-400 font-bold">+500 to +1,000 SC</span> & <span className="text-green-400 font-bold">+25 RP</span></p>
                                 </div>
-                                <button onClick={() => { const isHome = Math.random() > 0.5; setMatchState({...matchState, active: true, homeScore: 0, awayScore: 0, clock: "12:00", quarter: "1ST QTR", possession: 'home', down: 1, distance: 10, yardLine: 25, firstDownLine: 35, drivePlays: 0, driveYards: 0, commentary: "Welcome to GameCast.", isHome}); navigate('match'); }} className="w-full bg-green-600 py-4 rounded-xl text-lg font-bold uppercase tracking-widest font-oswald mt-4 shadow-[0_0_20px_rgba(22,163,74,0.4)]">Find Match</button>
+
+                                <button onClick={startRankedQueue} className="w-full bg-green-600 hover:bg-green-500 py-4 rounded-xl text-lg font-bold uppercase tracking-widest font-oswald mt-2 shadow-[0_0_20px_rgba(22,163,74,0.4)]">
+                                    🌐 Queue Online Ranked Match
+                                </button>
+
+                                <button onClick={() => { playSound('sfx-click'); setShowCpuModal(true); }} className="w-full bg-gray-900 hover:bg-gray-800 border border-emerald-600/50 text-emerald-400 py-3.5 rounded-xl text-sm font-bold uppercase tracking-wider font-oswald">
+                                    🤖 Or Play Games VS CPU (+500-1,000 SC)
+                                </button>
                             </div>
                         )}
 
+                        {/* DETAILED PACK STORE */}
                         {activeTab === 'packs' && (
                             <div className="p-4 space-y-4 animate-fade-in">
-                                <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-gray-800 pb-2">PACK STORE</h2>
+                                <div className="flex justify-between items-end border-b border-gray-800 pb-2">
+                                    <div>
+                                        <h2 className="text-2xl font-black font-oswald tracking-wider">PACK STORE</h2>
+                                        <p className="text-[11px] text-gray-400">5 Cards Per Pack • Tap Info for Odds</p>
+                                    </div>
+                                    <div className="text-xs font-bold text-yellow-400 bg-yellow-950/50 border border-yellow-600/40 px-2.5 py-1 rounded">
+                                        {coins.toLocaleString()} SC
+                                    </div>
+                                </div>
+
+                                {/* Featured Program Banner */}
+                                <div className="bg-gradient-to-r from-red-950 via-cyan-950 to-amber-950 border border-white/15 rounded-xl p-3 flex justify-between items-center">
+                                    <div>
+                                        <span className="text-[9px] font-black uppercase tracking-widest text-orange-400 block">FEATURED PROGRAMS LIVE</span>
+                                        <p className="text-xs font-bold text-white">🌋 Most Feared (150-205) • ❄️ Zero Chill (93-97) • 🎫 Golden Ticket (87-92)</p>
+                                    </div>
+                                </div>
+
                                 <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                                     {["Currency", "Milestone", "Streak", "Performance", "Championship"].map(cat => (
                                         <button key={cat} onClick={() => { playSound('sfx-click'); setPackCategory(cat); }} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold ${packCategory === cat ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 border border-gray-600'}`}>{cat}</button>
                                     ))}
                                 </div>
-                                <div className="grid grid-cols-2 gap-3">
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {PACKS_DB.filter(p => p.cat === packCategory).map(pack => {
                                         let isLocked = coins < pack.cost;
                                         let lockReason = "Not enough coins";
                                         
                                         if (pack.reqType) {
                                             const val = pack.reqType === 'wins' ? wins : pack.reqType === 'streak' ? streak : pack.reqType === 'games_played' ? gamesPlayed : 0;
-                                            if (val < pack.req) { isLocked = true; lockReason = `Need ${pack.req} ${pack.reqType.replace('_', ' ')}`; }
+                                            if (val < pack.req) { isLocked = true; lockReason = `Requires ${pack.req} ${pack.reqType.replace('_', ' ')}`; }
                                         }
 
+                                        const guarTier = RARITY_TIERS[pack.guaranteed] || RARITY_TIERS["Bronze"];
+
                                         return (
-                                            <div key={pack.id} className={`bg-gray-900/80 border border-gray-800 rounded-xl p-3 flex flex-col items-center relative overflow-hidden backdrop-blur-sm ${isLocked ? 'opacity-60 grayscale' : ''}`}>
-                                                <div className="absolute top-0 right-0 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg">{isLocked ? '🔒' : 'x1'}</div>
-                                                <div className="w-16 h-20 bg-gradient-to-b from-blue-900/40 to-black rounded mb-2 flex items-center justify-center text-2xl border border-gray-700 shadow-inner">{isLocked ? '🔒' : '🎁'}</div>
-                                                <h3 className="font-bold text-xs text-center">{pack.name}</h3>
-                                                <p className="text-[9px] text-gray-400 mb-2 text-center h-6 leading-tight">{isLocked ? lockReason : pack.desc}</p>
-                                                <button onClick={() => { if(!isLocked) startPackOpening(pack); }} className={`w-full text-xs font-bold py-1.5 rounded ${isLocked ? 'bg-gray-700 text-gray-400 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-500'}`}>{pack.cost === 0 ? 'CLAIM' : `${pack.cost.toLocaleString()} SC`}</button>
+                                            <div key={pack.id} className={`bg-gray-900/90 border border-gray-800 rounded-xl p-3.5 flex flex-col justify-between relative overflow-hidden ${isLocked ? 'opacity-65' : 'hover:border-blue-500/50'}`}>
+                                                <div>
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${guarTier.badgeClass}`}>
+                                                            {pack.tag}
+                                                        </span>
+                                                        <button onClick={() => setPreviewPack(pack)} className="text-[10px] text-blue-400 hover:text-blue-300 font-bold underline">
+                                                            Odds & Info
+                                                        </button>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-3 my-2">
+                                                        <div className={`w-14 h-20 rounded-lg flex flex-col items-center justify-center text-2xl shrink-0 ${guarTier.frameClass}`}>
+                                                            <span>{isLocked ? '🔒' : pack.art}</span>
+                                                            <span className="text-[7px] font-black font-oswald text-white mt-1">{pack.cardsCount}X</span>
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <h3 className="font-black font-oswald text-base tracking-wide text-white truncate">{pack.name}</h3>
+                                                            <p className="text-[11px] text-gray-300 leading-snug mt-0.5">{pack.desc}</p>
+                                                            <p className="text-[9px] text-cyan-300 font-semibold mt-1">{pack.odds}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <button onClick={() => { if(!isLocked) startPackOpening(pack); }} className={`w-full text-xs font-black font-oswald tracking-wider py-2.5 rounded-lg mt-2 uppercase ${isLocked ? 'bg-gray-800 text-gray-400 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-500 shadow-lg'}`}>
+                                                    {isLocked ? `🔒 ${lockReason}` : (pack.cost === 0 ? 'CLAIM FREE PACK' : `BUY PACK • ${pack.cost.toLocaleString()} SC`)}
+                                                </button>
                                             </div>
                                         )
                                     })}
@@ -701,77 +1382,329 @@
                             </div>
                         )}
 
-                        {openingPack && (
-                            <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4">
-                                <h2 className="text-2xl font-black text-yellow-400 mb-6 animate-pulse font-oswald tracking-widest">PACK OPENING!</h2>
-                                <div className="flex flex-wrap gap-3 justify-center">
-                                    {packResults.map((player, idx) => <PlayerCard key={idx} player={player} isFlipped={revealedCards[idx]} onClick={() => { const r = [...revealedCards]; r[idx]=true; setRevealedCards(r); playSound('sfx-click'); }} />)}
+                        {/* PACK ODDS PREVIEW MODAL */}
+                        {previewPack && (
+                            <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+                                <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-sm p-5 space-y-4">
+                                    <div className="flex justify-between items-center border-b border-gray-800 pb-2">
+                                        <h3 className="text-xl font-black font-oswald text-white">{previewPack.name}</h3>
+                                        <button onClick={() => setPreviewPack(null)} className="text-gray-400 font-bold">✕</button>
+                                    </div>
+                                    <p className="text-xs text-gray-300">{previewPack.desc}</p>
+                                    <div className="bg-black/60 border border-gray-800 rounded-xl p-3 space-y-1.5">
+                                        <p className="text-[10px] font-bold uppercase text-gray-500">Guaranteed Pull Tier</p>
+                                        <p className="text-sm font-black text-yellow-400">{previewPack.guaranteed} ({RARITY_TIERS[previewPack.guaranteed]?.program})</p>
+                                        <p className="text-[10px] font-bold uppercase text-gray-500 pt-2">Pack Odds Breakdown</p>
+                                        <p className="text-xs text-cyan-300 font-semibold">{previewPack.odds}</p>
+                                    </div>
+                                    <button onClick={() => startPackOpening(previewPack)} disabled={coins < previewPack.cost} className="w-full bg-blue-600 disabled:bg-gray-700 py-3 rounded-xl font-black font-oswald tracking-wider uppercase">
+                                        {previewPack.cost === 0 ? 'OPEN PACK' : `OPEN FOR ${previewPack.cost.toLocaleString()} SC`}
+                                    </button>
                                 </div>
-                                <button onClick={finishPackOpening} className="mt-8 bg-blue-600 px-10 py-3 rounded-full font-bold shadow-[0_0_20px_rgba(37,99,235,0.6)]">ADD TO COLLECTION</button>
                             </div>
                         )}
 
+                        {/* PACK OPENING REVEAL OVERLAY */}
+                        {openingPack && (
+                            <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 overflow-y-auto">
+                                <h2 className="text-2xl font-black text-yellow-400 mb-2 animate-pulse font-oswald tracking-widest">PACK OPENING!</h2>
+                                <p className="text-xs text-gray-400 mb-5">Tap each card to reveal</p>
+                                <div className="flex flex-wrap gap-3 justify-center max-w-2xl">
+                                    {packResults.map((player, idx) => (
+                                        <DetailedPlayerCard
+                                            key={idx}
+                                            player={player}
+                                            flipMode={true}
+                                            isFlipped={revealedCards[idx]}
+                                            onClick={() => {
+                                                const r = [...revealedCards];
+                                                r[idx] = true;
+                                                setRevealedCards(r);
+                                                playSound('sfx-click');
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                                <div className="flex gap-3 mt-8">
+                                    <button onClick={() => setRevealedCards(new Array(5).fill(true))} className="bg-gray-800 border border-gray-600 px-5 py-3 rounded-full font-bold text-xs uppercase">
+                                        Reveal All
+                                    </button>
+                                    <button onClick={finishPackOpening} className="bg-blue-600 px-8 py-3 rounded-full font-bold text-xs uppercase shadow-[0_0_20px_rgba(37,99,235,0.6)]">
+                                        Add to Collection
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* MADDEN-STYLE MY TEAM, MY ITEMS & CATALOG LAYOUT */}
                         {activeTab === 'lineup' && (
-                            <div className="p-4 animate-fade-in">
-                                <div className="flex justify-between items-center mb-6 bg-gradient-to-r from-blue-900/40 to-purple-900/40 p-4 rounded-xl border border-blue-800 backdrop-blur-sm">
-                                    <div><h2 className="text-xl font-bold font-oswald uppercase">{clanName || displayName}</h2><p className="text-xs text-gray-400 font-bold">Starting Lineup</p></div>
-                                    <div className="text-3xl font-black text-yellow-400 drop-shadow-md">{calculateTeamOvr()} <span className="text-sm text-white">OVR</span></div>
-                                </div>
-                                <div className="mb-4">
-                                    <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-800 pb-1">Offense</h3>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE', 'OL1', 'OL2'].map(pos => (
-                                            <div key={pos} onClick={() => setSelectingPos(pos)} className="flex flex-col bg-gray-900 border border-gray-800 p-2 rounded-lg cursor-pointer hover:border-blue-500">
-                                                <span className="text-[10px] text-gray-500 font-bold">{pos}</span>
-                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].player_name} <span className="text-yellow-400">{lineup[pos].player_ovr}</span></span> : <span className="text-xs text-blue-400">Select Player →</span>}
-                                            </div>
-                                        ))}
+                            <div className="p-3 sm:p-4 animate-fade-in space-y-3">
+                                {/* Top Madden-Style Navigation Bar */}
+                                <div className="bg-[#0f1117] border border-gray-800 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                                    <div className="flex items-center gap-1.5 sm:gap-2">
+                                        <button onClick={() => setTeamSubTab('lineup')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'lineup' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                            MY LINEUP
+                                        </button>
+                                        <button onClick={() => setTeamSubTab('items')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'items' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                            MY ITEMS ({inventory.length})
+                                        </button>
+                                        <button onClick={() => setTeamSubTab('catalog')} className={`px-3 py-1.5 rounded text-xs font-black font-oswald tracking-wider uppercase transition-colors ${teamSubTab === 'catalog' ? 'bg-yellow-400 text-black' : 'bg-gray-900 text-gray-400 hover:text-white'}`}>
+                                            CATALOG
+                                        </button>
                                     </div>
-                                </div>
-                                <div>
-                                    <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 border-b border-gray-800 pb-1">Defense</h3>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {['EDGE1', 'EDGE2', 'DT', 'LB1', 'LB2', 'CB1', 'CB2', 'S'].map(pos => (
-                                            <div key={pos} onClick={() => setSelectingPos(pos)} className="flex flex-col bg-gray-900 border border-gray-800 p-2 rounded-lg cursor-pointer hover:border-red-500">
-                                                <span className="text-[10px] text-gray-500 font-bold">{pos}</span>
-                                                {lineup[pos] ? <span className="text-sm font-bold truncate">{lineup[pos].player_name} <span className="text-yellow-400">{lineup[pos].player_ovr}</span></span> : <span className="text-xs text-red-400">Select Player →</span>}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                                {selectingPos && (
-                                    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col p-4 backdrop-blur-md">
-                                        <div className="flex justify-between items-center mb-4">
-                                            <h3 className="text-xl font-bold font-oswald text-yellow-400">SELECT {selectingPos}</h3>
-                                            <button onClick={() => setSelectingPos(null)} className="text-gray-400 text-sm font-bold bg-gray-800 px-3 py-1 rounded">CLOSE</button>
+                                    <div className="flex items-center gap-3">
+                                        {teamSubTab === 'lineup' && (
+                                            <button onClick={autoBestLineup} className="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-3 py-1.5 rounded uppercase font-oswald tracking-wider">
+                                                ⚡ Best Lineup
+                                            </button>
+                                        )}
+                                        <div className="bg-black border border-gray-700 px-3 py-1 rounded text-right">
+                                            <span className="text-[9px] text-gray-400 font-bold uppercase mr-1">TEAM OVR</span>
+                                            <span className="text-lg font-black font-oswald text-yellow-400">{calculateTeamOvr()}</span>
                                         </div>
-                                        <div className="flex-1 overflow-y-auto grid grid-cols-3 gap-2">
-                                            {inventory.filter(p => p.player_pos === selectingPos.replace(/[0-9]/g, '')).map((p, i) => (
-                                                <div key={i} onClick={() => { setLineup({...lineup, [selectingPos]: p}); setSelectingPos(null); playSound('sfx-click'); }} className="flex flex-col items-center bg-gray-900 p-2 rounded border border-gray-700 hover:border-blue-500">
-                                                    <span className="text-lg font-black text-yellow-400">{p.player_ovr}</span>
-                                                    <span className="text-[10px] text-white font-bold truncate w-full text-center">{p.player_name}</span>
-                                                    <span className="text-[8px] text-gray-500">{p.player_rarity}</span>
+                                    </div>
+                                </div>
+
+                                {/* SUB-TAB 1: STARTING LINEUP WITH ACTUAL PLAYER CARDS */}
+                                {teamSubTab === 'lineup' && (
+                                    <div className="space-y-5">
+                                        <div>
+                                            <div className="flex justify-between items-center border-b border-gray-800 pb-1 mb-3">
+                                                <h3 className="text-sm font-black font-oswald text-blue-400 uppercase tracking-widest">Offense Starters</h3>
+                                                <span className="text-[10px] text-gray-500">Tap any card slot to swap player</span>
+                                            </div>
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                {['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE', 'OL1', 'OL2'].map(pos => (
+                                                    <div key={pos} onClick={() => setSelectingPos(pos)} className="bg-[#0d1016] border border-gray-800 hover:border-blue-500 rounded-xl p-2 flex flex-col items-center cursor-pointer transition-all">
+                                                        <div className="w-full flex justify-between items-center mb-1.5 px-1">
+                                                            <span className="text-[11px] font-black font-oswald text-gray-300">{pos}</span>
+                                                            {lineup[pos] && <span className="text-[9px] font-black text-green-400 uppercase">ACTIVE</span>}
+                                                        </div>
+                                                        {lineup[pos] ? (
+                                                            <div className="w-full">
+                                                                <DetailedPlayerCard player={lineup[pos]} size="sm" badgeText="STARTER" />
+                                                            </div>
+                                                        ) : (
+                                                            <div className="w-full h-44 rounded-xl border-2 border-dashed border-gray-700 bg-black/40 flex flex-col items-center justify-center text-center p-2 hover:border-blue-400">
+                                                                <span className="text-2xl text-gray-600 mb-1">+</span>
+                                                                <span className="text-xs font-bold text-blue-400 font-oswald uppercase">Assign {pos}</span>
+                                                                <span className="text-[9px] text-gray-500 mt-0.5">Tap to select card</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div className="flex justify-between items-center border-b border-gray-800 pb-1 mb-3">
+                                                <h3 className="text-sm font-black font-oswald text-red-400 uppercase tracking-widest">Defense Starters</h3>
+                                                <span className="text-[10px] text-gray-500">Tap any card slot to swap player</span>
+                                            </div>
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                {['EDGE1', 'EDGE2', 'DT', 'LB1', 'LB2', 'CB1', 'CB2', 'S'].map(pos => (
+                                                    <div key={pos} onClick={() => setSelectingPos(pos)} className="bg-[#0d1016] border border-gray-800 hover:border-red-500 rounded-xl p-2 flex flex-col items-center cursor-pointer transition-all">
+                                                        <div className="w-full flex justify-between items-center mb-1.5 px-1">
+                                                            <span className="text-[11px] font-black font-oswald text-gray-300">{pos}</span>
+                                                            {lineup[pos] && <span className="text-[9px] font-black text-green-400 uppercase">ACTIVE</span>}
+                                                        </div>
+                                                        {lineup[pos] ? (
+                                                            <div className="w-full">
+                                                                <DetailedPlayerCard player={lineup[pos]} size="sm" badgeText="STARTER" />
+                                                            </div>
+                                                        ) : (
+                                                            <div className="w-full h-44 rounded-xl border-2 border-dashed border-gray-700 bg-black/40 flex flex-col items-center justify-center text-center p-2 hover:border-red-400">
+                                                                <span className="text-2xl text-gray-600 mb-1">+</span>
+                                                                <span className="text-xs font-bold text-red-400 font-oswald uppercase">Assign {pos}</span>
+                                                                <span className="text-[9px] text-gray-500 mt-0.5">Tap to select card</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* SUB-TABS 2 & 3: MADDEN 24 CATALOG / MY ITEMS GRID WITH LEFT FILTER SIDEBAR */}
+                                {(teamSubTab === 'items' || teamSubTab === 'catalog') && (
+                                    <div className="flex flex-col md:flex-row gap-3">
+                                        {/* Left Sidebar Filter Panel (Matches Madden Catalog Screenshot) */}
+                                        <div className="w-full md:w-52 bg-[#0d1016] border border-gray-800 rounded-xl p-3 space-y-3 shrink-0">
+                                            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Filter By</p>
+                                            
+                                            <div>
+                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Search Name</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="e.g. Brady, Mahomes..."
+                                                    value={catalogSearch}
+                                                    onChange={e => setCatalogSearch(e.target.value)}
+                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none focus:border-yellow-400"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Position</label>
+                                                <select
+                                                    value={catalogPosFilter}
+                                                    onChange={e => setCatalogPosFilter(e.target.value)}
+                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none"
+                                                >
+                                                    <option value="ALL">All Positions</option>
+                                                    {['QB', 'RB', 'WR', 'TE', 'OL', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K'].map(p => (
+                                                        <option key={p} value={p}>{p}</option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label className="text-[9px] font-bold text-gray-500 uppercase">Program</label>
+                                                <select
+                                                    value={catalogProgramFilter}
+                                                    onChange={e => setCatalogProgramFilter(e.target.value)}
+                                                    className="w-full bg-black border border-gray-700 rounded p-2 text-xs text-white mt-1 outline-none"
+                                                >
+                                                    <option value="ALL">All Programs</option>
+                                                    <option value="MOST FEARED">Most Feared (Voided)</option>
+                                                    <option value="CANTON LTD">Canton LTD (98)</option>
+                                                    <option value="ZERO CHILL">Zero Chill (GM)</option>
+                                                    <option value="GOLDEN TICKET">Golden Ticket (SS)</option>
+                                                    <option value="ALL-MADDEN">All-Madden (Legendary)</option>
+                                                    <option value="EMERALD">Emerald (Jade)</option>
+                                                    <option value="PHENOM">Phenom (Epic)</option>
+                                                    <option value="CORE ELITE">Core Elite (Platinum)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="pt-2 border-t border-gray-800 space-y-1 text-[10px]">
+                                                <div className="flex items-center gap-1.5 text-orange-400 font-bold"><span>🌋</span> Most Feared (150-205)</div>
+                                                <div className="flex items-center gap-1.5 text-cyan-300 font-bold"><span>❄️</span> Zero Chill (93-97)</div>
+                                                <div className="flex items-center gap-1.5 text-amber-300 font-bold"><span>🎫</span> Golden Ticket (87-92)</div>
+                                            </div>
+                                        </div>
+
+                                        {/* Right Catalog / Collection Grid */}
+                                        <div className="flex-1 space-y-3">
+                                            <div className="flex justify-between items-center bg-[#0d1016] border border-gray-800 px-3 py-2 rounded-xl">
+                                                <span className="text-xs font-black font-oswald text-white">{displayedCatalogItems.length} Items Found</span>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-[10px] text-gray-400 font-bold">OVR</span>
+                                                    <button onClick={() => setCatalogSortOrder(o => o === 'desc' ? 'asc' : 'desc')} className="bg-black border border-gray-700 px-2.5 py-1 rounded text-[11px] font-bold text-white">
+                                                        {catalogSortOrder === 'desc' ? 'Descending ↓' : 'Ascending ↑'}
+                                                    </button>
                                                 </div>
-                                            ))}
-                                            {inventory.filter(p => p.player_pos === selectingPos.replace(/[0-9]/g, '')).length === 0 && <p className="col-span-3 text-center text-gray-500 mt-10">No players found. Open packs!</p>}
+                                            </div>
+
+                                            {displayedCatalogItems.length === 0 ? (
+                                                <div className="bg-[#0d1016] border border-gray-800 rounded-xl p-10 text-center">
+                                                    <p className="text-sm font-bold text-gray-400">No cards match your filter.</p>
+                                                    {teamSubTab === 'items' && (
+                                                        <button onClick={() => navigate('packs')} className="mt-3 bg-blue-600 px-4 py-2 rounded-lg text-xs font-bold uppercase">
+                                                            Open Packs in Store
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                                                    {displayedCatalogItems.map((item, idx) => {
+                                                        const itemName = item.player_name || item.name;
+                                                        const itemOvr = item.player_ovr || item.ovr;
+                                                        const isOwned = teamSubTab === 'items' || inventory.some(inv => inv.player_name === itemName && inv.player_ovr === itemOvr);
+
+                                                        return (
+                                                            <div key={item.id || idx} onClick={() => setInspectedCard(item)} className="bg-[#0d1016] border border-gray-800 hover:border-yellow-400 rounded-xl p-2 flex flex-col justify-between cursor-pointer transition-all">
+                                                                <DetailedPlayerCard player={item} size="sm" />
+                                                                <div className={`mt-2 py-1 rounded text-center text-[10px] font-black font-oswald tracking-widest uppercase ${isOwned ? 'bg-green-950/70 text-green-400 border border-green-600/40' : 'bg-gray-900 text-gray-500 border border-gray-800'}`}>
+                                                                    {isOwned ? 'OWNED' : 'UNOWNED'}
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* LINEUP POSITION SELECTOR MODAL (Shows actual cards) */}
+                                {selectingPos && (
+                                    <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 backdrop-blur-md">
+                                        <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
+                                            <div>
+                                                <h3 className="text-xl font-black font-oswald text-yellow-400">SELECT {selectingPos} STARTER</h3>
+                                                <p className="text-[11px] text-gray-400">Tap a card from your collection to assign it</p>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                {lineup[selectingPos] && (
+                                                    <button onClick={() => { setLineup({...lineup, [selectingPos]: null}); setSelectingPos(null); }} className="text-red-400 text-xs font-bold bg-red-950/50 border border-red-800 px-3 py-1.5 rounded">
+                                                        REMOVE
+                                                    </button>
+                                                )}
+                                                <button onClick={() => setSelectingPos(null)} className="text-gray-300 text-xs font-bold bg-gray-800 px-3 py-1.5 rounded">CLOSE</button>
+                                            </div>
+                                        </div>
+                                        <div className="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-3 pb-10">
+                                            {inventory
+                                                .filter(p => {
+                                                    const base = selectingPos.replace(/[0-9]/g, '');
+                                                    if (base === 'OL') return ['OT', 'OG', 'OL'].includes(p.player_pos);
+                                                    return p.player_pos === base;
+                                                })
+                                                .sort((a, b) => b.player_ovr - a.player_ovr)
+                                                .map((p, i) => (
+                                                    <div key={p.id || i} onClick={() => { setLineup({...lineup, [selectingPos]: p}); setSelectingPos(null); playSound('sfx-click'); }}>
+                                                        <DetailedPlayerCard player={p} size="sm" badgeText="EQUIP" />
+                                                    </div>
+                                                ))}
+                                            {inventory.filter(p => {
+                                                const base = selectingPos.replace(/[0-9]/g, '');
+                                                if (base === 'OL') return ['OT', 'OG', 'OL'].includes(p.player_pos);
+                                                return p.player_pos === base;
+                                            }).length === 0 && (
+                                                <div className="col-span-full text-center mt-12 space-y-3">
+                                                    <p className="text-gray-400 font-bold">No {selectingPos.replace(/[0-9]/g, '')} cards in your collection yet.</p>
+                                                    <button onClick={() => { setSelectingPos(null); navigate('packs'); }} className="bg-blue-600 px-5 py-2.5 rounded-xl text-xs font-bold uppercase">
+                                                        Go to Pack Store
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 )}
                             </div>
                         )}
 
+                        {/* FULL-SCREEN CARD INSPECTOR MODAL */}
+                        {inspectedCard && (
+                            <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4" onClick={() => setInspectedCard(null)}>
+                                <div onClick={e => e.stopPropagation()} className="flex flex-col items-center space-y-4">
+                                    <DetailedPlayerCard player={inspectedCard} size="lg" />
+                                    <button onClick={() => setInspectedCard(null)} className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-2.5 rounded-full text-xs font-bold uppercase">
+                                        Close Card View
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                         {activeTab === 'match' && matchState.active && (
                             <div className="h-full flex flex-col absolute inset-0 bg-[#0d1117] z-10 animate-fade-in overflow-y-auto pb-24">
                                 <div className="bg-[#161b22] border-b border-gray-800 p-2 sticky top-0 z-20 flex justify-between items-center shadow-lg">
-                                    <div className="flex items-center gap-2"><span className="text-yellow-500 text-xl">📺</span><span className="font-oswald font-black tracking-widest text-lg">GAMECAST</span></div>
-                                    <div className="flex gap-2 text-gray-400"><button onClick={() => setMatchState({...matchState, active: false})} className="px-2 py-1 bg-red-900/50 text-red-400 rounded">✕ FORFEIT</button></div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-yellow-500 text-xl">📺</span>
+                                        <span className="font-oswald font-black tracking-widest text-lg">GAMECAST</span>
+                                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${matchState.mode === 'ranked' ? 'bg-blue-900/70 text-blue-300 border border-blue-500/40' : 'bg-emerald-900/70 text-emerald-300 border border-emerald-500/40'}`}>
+                                            {matchState.mode === 'ranked' ? '🌐 Online Ranked' : `🤖 ${matchState.difficulty?.name || 'CPU'}`}
+                                        </span>
+                                    </div>
+                                    <div className="flex gap-2 text-gray-400"><button onClick={() => setMatchState({...matchState, active: false})} className="px-2 py-1 bg-red-900/50 text-red-400 rounded text-xs font-bold">✕ FORFEIT</button></div>
                                 </div>
                                 <div className="p-4 space-y-4 max-w-lg mx-auto w-full">
                                     <div className="bg-[#1c2128] rounded-lg p-3 border border-gray-700 shadow-md">
                                         <div className="flex justify-between items-center mb-2">
-                                            <div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full ${matchState.possession === 'home' ? 'bg-green-500' : 'bg-green-800'} flex items-center justify-center text-xs font-bold`}>H</div><span className="font-bold text-sm">{matchState.isHome ? (clanName || displayName) : "RIVALS"}</span></div>
+                                            <div className="flex items-center gap-2"><div className={`w-8 h-8 rounded-full ${matchState.possession === 'home' ? 'bg-green-500' : 'bg-green-800'} flex items-center justify-center text-xs font-bold`}>H</div><span className="font-bold text-sm truncate max-w-[90px]">{matchState.isHome ? (clanName || displayName) : matchState.oppName}</span></div>
                                             <div className="bg-black px-4 py-1 rounded text-center"><div className="text-xl font-black font-oswald">{matchState.homeScore} - {matchState.awayScore}</div><div className="text-[10px] text-yellow-500 font-bold">{matchState.clock} {matchState.quarter}</div></div>
-                                            <div className="flex items-center gap-2"><span className="font-bold text-sm">{matchState.isHome ? "RIVALS" : (clanName || displayName)}</span><div className={`w-8 h-8 rounded-full ${matchState.possession === 'away' ? 'bg-blue-500' : 'bg-blue-800'} flex items-center justify-center text-xs font-bold`}>R</div></div>
+                                            <div className="flex items-center gap-2"><span className="font-bold text-sm truncate max-w-[90px]">{matchState.isHome ? matchState.oppName : (clanName || displayName)}</span><div className={`w-8 h-8 rounded-full ${matchState.possession === 'away' ? 'bg-blue-500' : 'bg-blue-800'} flex items-center justify-center text-xs font-bold`}>A</div></div>
                                         </div>
                                     </div>
                                     <div className="bg-[#1c2128] border border-gray-800 p-3 rounded-lg flex justify-between items-center">
@@ -808,7 +1741,12 @@
                                             </>
                                         )}
                                     </div>
-                                    <button onClick={() => endMatch(Math.random() > 0.5)} className="w-full mt-4 bg-yellow-600/20 text-yellow-500 border border-yellow-700/50 font-bold py-3 rounded-xl uppercase tracking-wider">Fast Sim Rest of Game</button>
+                                    <button onClick={() => {
+                                        const teamOvr = calculateTeamOvr();
+                                        const oppOvr = matchState.oppOvr || 80;
+                                        const winChance = Math.min(0.85, Math.max(0.20, 0.50 + (teamOvr - oppOvr) * 0.015));
+                                        endMatch(Math.random() < winChance);
+                                    }} className="w-full mt-4 bg-yellow-600/20 text-yellow-500 border border-yellow-700/50 font-bold py-3 rounded-xl uppercase tracking-wider">Fast Sim Rest of Game</button>
                                 </div>
                             </div>
                         )}
@@ -866,12 +1804,60 @@
                         )}
                     </div>
 
+                    {/* CPU DIFFICULTY SELECTION MODAL */}
+                    {showCpuModal && (
+                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+                            <div className="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+                                <div className="flex justify-between items-center border-b border-gray-800 pb-3">
+                                    <div>
+                                        <h2 className="text-2xl font-black font-oswald tracking-wider text-white">🤖 GAMES VS CPU</h2>
+                                        <p className="text-xs text-yellow-400 font-bold">Every Win Pays +500 to +1,000 SC</p>
+                                    </div>
+                                    <button onClick={() => setShowCpuModal(false)} className="bg-gray-800 hover:bg-gray-700 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 font-bold">✕</button>
+                                </div>
+
+                                <p className="text-xs text-gray-400">Select your CPU opponent difficulty:</p>
+
+                                <div className="space-y-2.5">
+                                    {CPU_DIFFICULTIES.map(diff => (
+                                        <button key={diff.id} onClick={() => startCpuMatch(diff)} className={`w-full text-left p-3.5 rounded-xl border ${diff.color} ${diff.badge} hover:scale-[1.01] transition-transform flex justify-between items-center`}>
+                                            <div>
+                                                <div className="font-oswald font-black text-lg tracking-wide uppercase">{diff.name}</div>
+                                                <div className="text-[11px] text-gray-300 mt-0.5">{diff.desc}</div>
+                                            </div>
+                                            <div className="bg-black/60 px-3 py-1.5 rounded-lg border border-white/10 text-center shrink-0 ml-2">
+                                                <div className="text-sm font-black font-oswald text-white">{diff.ovr}</div>
+                                                <div className="text-[9px] text-gray-400 font-bold">OVR</div>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ONLINE RANKED MATCHMAKING QUEUE OVERLAY */}
+                    {isQueueing && (
+                        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+                            <div className="w-20 h-20 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-6 shadow-[0_0_25px_rgba(59,130,246,0.5)]"></div>
+                            <h2 className="text-3xl font-black font-oswald tracking-widest text-white mb-2">ONLINE MATCHMAKING</h2>
+                            <p className="text-sm text-blue-400 font-bold mb-1">{queueStatus}</p>
+                            <p className="text-xs text-gray-500 font-mono mb-6">Queue Time: {Math.floor(queueSeconds / 60)}:{(queueSeconds % 60).toString().padStart(2, '0')} • Your OVR: {calculateTeamOvr()}</p>
+                            <div className="bg-gray-900/90 border border-gray-800 rounded-xl p-4 max-w-xs w-full mb-6">
+                                <p className="text-xs text-gray-400">Searching Supabase for another queued player. Match starts automatically as soon as an opponent joins.</p>
+                            </div>
+                            <button onClick={cleanupQueue} className="bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 px-8 py-3 rounded-full font-bold text-sm uppercase tracking-wider">
+                                Cancel Queue
+                            </button>
+                        </div>
+                    )}
+
                     {!openingPack && activeTab !== 'match' && (
                         <div className="bg-black/90 border-t border-gray-800 p-2 flex justify-around absolute bottom-0 w-full z-20 pb-safe backdrop-blur-md">
                             <NavBtn icon="🏠" label="Home" active={activeTab === 'menu'} onClick={() => navigate('menu')} />
                             <NavBtn icon="🏆" label="Ranked" active={activeTab === 'ranked'} onClick={() => navigate('ranked')} />
+                            <NavBtn icon="🛡️" label="My Team" active={activeTab === 'lineup'} onClick={() => navigate('lineup')} />
                             <NavBtn icon="🎁" label="Store" active={activeTab === 'packs'} onClick={() => navigate('packs')} />
-                            <NavBtn icon="📊" label="Leaderboard" active={activeTab === 'leaderboard'} onClick={() => navigate('leaderboard')} />
                             <NavBtn icon="👤" label="Profile" active={activeTab === 'profile'} onClick={() => navigate('profile')} />
                         </div>
                     )}
@@ -903,14 +1889,14 @@
                                     
                                     {adminTab === 'spawn' && (
                                         <>
-                                            <input type="text" placeholder="Player Name (e.g. Mahomes)" value={spawnInput} onChange={e => setSpawnInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
+                                            <input type="text" placeholder="Player Name (e.g. Tom Brady, Mahomes)" value={spawnInput} onChange={e => setSpawnInput(e.target.value)} className="w-full bg-black border border-gray-700 p-2 rounded text-sm text-white mb-2" />
                                             <button onClick={async () => {
-                                                const found = PLAYER_DB.find(p => p.name.toLowerCase() === spawnInput.toLowerCase());
+                                                const found = PLAYER_DB.find(p => p.name.toLowerCase().includes(spawnInput.toLowerCase()) && spawnInput.trim().length > 1);
                                                 if (found) { 
                                                     const row = { user_id: session.user.id, player_name: found.name, player_ovr: found.ovr, player_pos: found.pos, player_rarity: found.rarity };
                                                     const { data } = await window.supabaseClient.from('inventory').insert([row]).select();
                                                     setInventory(prev => [...prev, ...(data || [row])]);
-                                                    alert(`Spawned ${found.name}!`); 
+                                                    alert(`Spawned ${found.name} (${found.ovr} OVR)!`); 
                                                 } else alert("Card not found.");
                                             }} className="w-full bg-gray-800 p-3 rounded-lg border border-gray-700 text-sm font-bold mb-2">Spawn Specific Card</button>
                                             <button onClick={async () => { 
@@ -918,8 +1904,15 @@
                                                 const rows = voided.map(v => ({ user_id: session.user.id, player_name: v.name, player_ovr: v.ovr, player_pos: v.pos, player_rarity: v.rarity }));
                                                 const { data } = await window.supabaseClient.from('inventory').insert(rows).select();
                                                 setInventory(prev => [...prev, ...(data || rows)]); 
-                                                alert("All 5 Voided Cards added & saved!"); 
-                                            }} className="w-full bg-purple-900/50 text-purple-200 p-3 rounded-lg border border-purple-700 text-sm font-bold">Spawn Voided Cards</button>
+                                                alert("All 5 Most Feared (Voided) Cards added & saved!"); 
+                                            }} className="w-full bg-orange-950/70 text-orange-200 p-3 rounded-lg border border-orange-600 text-sm font-bold">🌋 Spawn Most Feared (Voided) Set</button>
+                                            <button onClick={async () => { 
+                                                const zc = PLAYER_DB.filter(p => p.rarity.startsWith("Grandmaster")).slice(0, 5); 
+                                                const rows = zc.map(v => ({ user_id: session.user.id, player_name: v.name, player_ovr: v.ovr, player_pos: v.pos, player_rarity: v.rarity }));
+                                                const { data } = await window.supabaseClient.from('inventory').insert(rows).select();
+                                                setInventory(prev => [...prev, ...(data || rows)]); 
+                                                alert("5 Zero Chill (Grandmaster) Cards added!"); 
+                                            }} className="w-full bg-cyan-950/70 text-cyan-200 p-3 rounded-lg border border-cyan-500 text-sm font-bold">❄️ Spawn Zero Chill Sample Pack</button>
                                         </>
                                     )}
 
