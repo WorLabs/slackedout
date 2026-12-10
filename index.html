@@ -275,8 +275,8 @@
             const fetchProfile = async (userId) => {
                 const { data } = await window.supabaseClient.from('profiles').select('*').eq('id', userId).single();
                 
-                // AUTO-OWNER CHECK
-                const userEmail = session?.user?.email;
+                // AUTO-OWNER CHECK (Fixed to use session state correctly)
+                const userEmail = session?.user?.email || "";
                 let assignedRole = data.role;
                 if (userEmail === 'astrowfrfr@gmail.com') {
                     assignedRole = 'owner';
