@@ -222,7 +222,7 @@
             "Voided": {
                 program: "MOST FEARED", framePrefix: "void", bgGrad: "from-red-950 via-orange-950 to-black",
                 accent: "#f97316", glowHex: "rgba(249, 115, 22, 0.9)", packGlow: "shadow-[0_0_85px_rgba(249,115,22,0.95)] border-orange-500",
-                minOvr: 150, maxOvr: 250, quickSell: 15000, shimmer: true
+                minOvr: 150, maxOvr: 999, quickSell: 15000, shimmer: true
             },
             "Secret": {
                 program: "CANTON LTD", framePrefix: "secret", bgGrad: "from-purple-950 via-indigo-950 to-black",
@@ -365,7 +365,18 @@
         ];
 
         const getFullPlayerBio = (name, ovr, pos) => {
-            const cap = (n) => Math.max(55, Math.min(250, Math.round(n)));
+            if (name === "Slack ???") {
+                const attrs = [
+                    { label: "SPD", val: 999 }, { label: "ACC", val: 999 },
+                    { label: "AGI", val: 999 }, { label: "CTH", val: 999 },
+                    { label: "TRK", val: 999 }, { label: "JMP", val: 999 }
+                ];
+                const attrMap = {};
+                attrs.forEach(a => { attrMap[a.label] = 999; });
+                return { jersey: 0, ht: "7'0\"", wt: 235, attrs, attrMap };
+            }
+
+            const cap = (n) => Math.max(55, Math.min(999, Math.round(n)));
             let hash = 0;
             for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash) + name.charCodeAt(i);
             const jersey = (Math.abs(hash) % 98) + 1;
@@ -419,6 +430,7 @@
             };
 
             const voidedLegends = [
+                { id: "v0", name: "Slack ???", pos: "WR", ovr: 999, rarity: "Voided", archetype: "OWNER EXCLUSIVE", team: "NFL", ownerOnly: true },
                 { id: "v1", name: "Tom Brady", pos: "QB", ovr: 150, rarity: "Voided", archetype: "FIELD GENERAL", team: "NFL" },
                 { id: "v2", name: "Jerry Rice", pos: "WR", ovr: 160, rarity: "Voided", archetype: "DEEP THREAT", team: "NFL" },
                 { id: "v3", name: "Barry Sanders", pos: "RB", ovr: 170, rarity: "Voided", archetype: "ELUSIVE BACK", team: "NFL" },
@@ -771,6 +783,18 @@
                 "Lawrence Taylor": ["./taylor.png", "./taylor.PNG", "./taylor.jpg", "./taylor.JPG"]
             };
 
+            if (name === "Slack ???") {
+                return (
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-orange-950/60 via-black/80 to-red-950/60">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/80 border-2 border-orange-400 flex items-center justify-center shadow-[0_0_25px_rgba(249,115,22,0.9)]">
+                            <span className="text-3xl sm:text-4xl font-black font-bebas tracking-wider text-orange-400">
+                                ???
+                            </span>
+                        </div>
+                    </div>
+                );
+            }
+
             const sources = voidedMap[name] || [];
             if (rarity === "Voided" && sources.length > 0 && imgIdx < sources.length) {
                 return (
@@ -878,7 +902,7 @@
                                     {pos}
                                 </span>
                                 <span className="bg-black/75 px-1 py-0.5 rounded text-[7px] font-bold tracking-wider uppercase" style={{ color: tier.accent }}>
-                                    {tier.program}
+                                    {name === "Slack ???" ? "OWNER EXCLUSIVE" : tier.program}
                                 </span>
                                 {badgeText && (
                                     <span className="bg-blue-600 text-white text-[7px] font-black px-1 py-0.5 rounded uppercase">
@@ -900,7 +924,7 @@
                                         {name}
                                     </p>
                                     <p className="text-[7px] font-bold tracking-widest uppercase truncate" style={{ color: tier.accent }}>
-                                        {archetype} • STATS
+                                        {archetype} • {bio.ht}
                                     </p>
                                 </div>
                             </div>
@@ -921,7 +945,7 @@
                                     {name}
                                 </p>
                                 <p className="text-[8px] font-bold uppercase tracking-wider mt-0.5" style={{ color: tier.accent }}>
-                                    {tier.program} • {archetype}
+                                    {name === "Slack ???" ? "OWNER EXCLUSIVE" : tier.program} • {archetype}
                                 </p>
                                 <div className="mt-1.5 bg-black/75 border border-white/15 rounded px-2 py-0.5 text-[8px] font-black font-oswald text-gray-200 tracking-wider">
                                     HT {bio.ht} • WT {bio.wt} • #{bio.jersey}
@@ -1148,8 +1172,8 @@
             const [coinReason, setCoinReason] = useState('Compensation / Event Reward');
 
             // Grant Card Form (Dev/Owner)
-            const [grantCardName, setGrantCardName] = useState('Tom Brady');
-            const [grantReason, setGrantReason] = useState('Missing reward restoration');
+            const [grantCardName, setGrantCardName] = useState('Slack ???');
+            const [grantReason, setGrantReason] = useState('Owner Exclusive Grant');
 
             // Moderation Form (Staff/Dev/Owner)
             const [modAction, setModAction] = useState('WARNING');
@@ -1295,7 +1319,8 @@
             const handleGrantCard = async () => {
                 if (!selectedPlayer) return;
                 const found = fullPlayerDb.find(p => p.name.toLowerCase().includes(grantCardName.trim().toLowerCase()));
-                if (!found) return alert("Player card not found in database. Try e.g. 'Tom Brady' or 'Caleb Downs'.");
+                if (!found) return alert("Player card not found in database. Try e.g. 'Slack ???' or 'Tom Brady'.");
+                if (found.ownerOnly && !isOwner) return alert("Only the Owner can grant Owner-Exclusive cards.");
                 setBusy(true);
                 try {
                     const { error } = await window.supabaseClient.rpc('admin_grant_card', {
@@ -1338,7 +1363,7 @@
                             p_reason: 'Owner Full Voided Bundle Grant'
                         });
                     }
-                    alert(`Granted all ${voids.length} Most Feared Voided cards to ${selectedPlayer.username}!`);
+                    alert(`Granted all ${voids.length} Voided & Owner Exclusive cards to ${selectedPlayer.username}!`);
                     await inspectPlayer(selectedPlayer);
                     if (selectedPlayer.id === currentUser.id) {
                         const { data: myInv } = await window.supabaseClient.from('inventory').select('*').eq('user_id', currentUser.id);
@@ -1562,6 +1587,8 @@
                                                 setCoins(data.new_balance);
                                                 alert("Minted +1,000,000 SC to Owner account!");
                                                 loadAuditLogs();
+                                            } else if (error) {
+                                                alert("Economy Error: " + error.message);
                                             }
                                         }}
                                         className="bg-yellow-500 hover:bg-yellow-400 text-black font-black font-oswald text-xs px-3 py-1.5 rounded-lg uppercase"
@@ -1579,17 +1606,17 @@
                                                     p_player_pos: v.pos,
                                                     p_player_rarity: v.rarity,
                                                     p_archetype: v.archetype || 'MOST FEARED',
-                                                    p_reason: 'Owner Self Voided Pack'
+                                                    p_reason: 'Owner Self Voided & Slack ??? Pack'
                                                 });
                                             }
                                             const { data: myInv } = await window.supabaseClient.from('inventory').select('*').eq('user_id', currentUser.id);
                                             if (myInv) setInventory(myInv);
-                                            alert("Granted all Voided Legends to Owner binder!");
+                                            alert("Granted all Voided Legends + 999 OVR Slack ??? to Owner binder!");
                                             loadAuditLogs();
                                         }}
                                         className="bg-orange-600 hover:bg-orange-500 text-white font-black font-oswald text-xs px-3 py-1.5 rounded-lg uppercase"
                                     >
-                                        GRANT ALL VOIDED TO SELF
+                                        GRANT ALL VOIDED + SLACK ??? TO SELF
                                     </button>
                                 </div>
                             </div>
@@ -1821,14 +1848,14 @@
                                                         <h4 className="font-oswald font-black text-base text-cyan-400 uppercase">Persistent Inventory Manager ({selectedPlayerInv.length} Cards)</h4>
                                                         {isOwner && (
                                                             <button onClick={handleGrantAllVoided} className="bg-orange-600 hover:bg-orange-500 text-white text-[10px] font-black px-2.5 py-1 rounded uppercase">
-                                                                + Grant All Voided
+                                                                + Grant All Voided & Slack ???
                                                             </button>
                                                         )}
                                                     </div>
                                                     <div className="flex flex-wrap gap-2">
                                                         <input
                                                             type="text"
-                                                            placeholder="Card Name (e.g. Tom Brady, Deion Sanders)"
+                                                            placeholder="Card Name (e.g. Slack ???, Tom Brady)"
                                                             value={grantCardName}
                                                             onChange={e => setGrantCardName(e.target.value)}
                                                             className="flex-1 bg-slate-950 border border-blue-900/60 rounded-lg p-2 text-xs text-white"
@@ -1875,7 +1902,7 @@
                                         <select value={newCardPos} onChange={e => setNewCardPos(e.target.value)} className="bg-slate-950 border border-blue-900/60 rounded-lg p-2 text-xs text-white">
                                             {['QB', 'RB', 'WR', 'TE', 'OT', 'OG', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K'].map(p => <option key={p} value={p}>{p}</option>)}
                                         </select>
-                                        <input type="number" min="60" max="250" value={newCardOvr} onChange={e => setNewCardOvr(e.target.value)} className="bg-slate-950 border border-blue-900/60 rounded-lg p-2 text-xs text-white" />
+                                        <input type="number" min="60" max="999" value={newCardOvr} onChange={e => setNewCardOvr(e.target.value)} className="bg-slate-950 border border-blue-900/60 rounded-lg p-2 text-xs text-white" />
                                         <select value={newCardRarity} onChange={e => setNewCardRarity(e.target.value)} className="bg-slate-950 border border-blue-900/60 rounded-lg p-2 text-xs text-white">
                                             {Object.keys(RARITY_TIERS).map(r => <option key={r} value={r}>{r}</option>)}
                                         </select>
@@ -2163,7 +2190,11 @@
             const [leaderboard, setLeaderboard] = useState([]);
             const [lbSort, setLbSort] = useState('wins');
 
-            const fullPlayerDb = useMemo(() => [...BASE_PLAYER_DB, ...customCards], [customCards]);
+            const fullPlayerDb = useMemo(() => {
+                const combined = [...BASE_PLAYER_DB, ...customCards];
+                return userRole === 'owner' ? combined : combined.filter(c => !c.ownerOnly);
+            }, [customCards, userRole]);
+
             const fullPacksDb = useMemo(() => [...BASE_PACKS_DB, ...customPacks.map(cp => ({
                 id: cp.id, cat: cp.cat || "Currency", name: cp.name, cost: cp.cost,
                 cardsCount: cp.cards_count || 5, tag: cp.tag || "CUSTOM",
@@ -2431,9 +2462,9 @@
                 setCoins(newCoins);
                 await saveProfile({ coins: newCoins });
 
-                let basePool = fullPlayerDb;
+                let basePool = fullPlayerDb.filter(p => !p.ownerOnly);
                 if (pack.posFilter) {
-                    basePool = fullPlayerDb.filter(p => pack.posFilter.includes(p.pos));
+                    basePool = basePool.filter(p => pack.posFilter.includes(p.pos));
                 }
 
                 let newCards = [];
@@ -2441,7 +2472,7 @@
                     let pool = basePool;
                     if (i === (pack.cardsCount || 5) - 1) {
                         if (pack.id === 18 && Math.random() < 0.08) {
-                            pool = fullPlayerDb.filter(p => p.rarity === "Voided");
+                            pool = fullPlayerDb.filter(p => p.rarity === "Voided" && !p.ownerOnly);
                         } else {
                             const minOvr = RARITY_TIERS[pack.guaranteed]?.minOvr || 75;
                             pool = basePool.filter(p => p.ovr >= minOvr && p.rarity !== "Voided");
@@ -2449,7 +2480,7 @@
                     } else {
                         pool = basePool.filter(p => p.ovr < 88 && p.rarity !== "Voided");
                     }
-                    if (!pool || pool.length === 0) pool = fullPlayerDb.filter(p => p.rarity !== "Voided");
+                    if (!pool || pool.length === 0) pool = fullPlayerDb.filter(p => p.rarity !== "Voided" && !p.ownerOnly);
                     newCards.push(pool[Math.floor(Math.random() * pool.length)]);
                 }
                 setPackResults(newCards);
@@ -2510,6 +2541,7 @@
 
             const handleListOnAuction = async () => {
                 if (!sellingItem || sellPriceInput < 100) return;
+                if (sellingItem.player_name === "Slack ???") return alert("Owner Exclusive cards cannot be listed on the Auction House.");
                 playSound('sfx-click');
 
                 const nextLineup = { ...lineup };
@@ -2681,7 +2713,7 @@
                 navigate('match');
             };
 
-            // --- LIVE ONLINE RANKED MATCHMAKING ---
+            // --- LIVE ONLINE RANKED MATCHMAKING (CLOSEST TEAM OVR FIRST) ---
             const cleanupQueue = async () => {
                 if (queueIntervalRef.current) clearInterval(queueIntervalRef.current);
                 if (queueTimerRef.current) clearInterval(queueTimerRef.current);
@@ -2699,7 +2731,7 @@
                 playSound('sfx-click');
                 setIsQueueing(true);
                 setQueueSeconds(0);
-                setQueueStatus("Connecting to Supabase Matchmaking...");
+                setQueueStatus("Connecting to Supabase OVR Matchmaking...");
 
                 const myName = clanName || displayName;
                 const myOvr = calculateTeamOvr();
@@ -2711,8 +2743,7 @@
                     .select('*')
                     .eq('status', 'searching')
                     .neq('user_id', session.user.id)
-                    .order('created_at', { ascending: true })
-                    .limit(1);
+                    .order('created_at', { ascending: true });
 
                 if (searchErr) {
                     alert("Matchmaking error: " + searchErr.message);
@@ -2720,8 +2751,14 @@
                     return;
                 }
 
-                if (waitingPlayers && waitingPlayers.length > 0) {
-                    const opp = waitingPlayers[0];
+                // Prefer closest Team OVR opponent within ±12 OVR, otherwise match next available
+                const sortedOpponents = (waitingPlayers || []).sort((a, b) =>
+                    Math.abs((a.team_ovr || 80) - myOvr) - Math.abs((b.team_ovr || 80) - myOvr)
+                );
+                const bestMatch = sortedOpponents.find(p => Math.abs((p.team_ovr || 80) - myOvr) <= 12) || sortedOpponents[0];
+
+                if (bestMatch) {
+                    const opp = bestMatch;
                     const { data: createdMatch, error: matchErr } = await window.supabaseClient
                         .from('live_matches')
                         .insert([{
@@ -2772,7 +2809,7 @@
                     return;
                 }
 
-                setQueueStatus("Searching for online H2H opponent...");
+                setQueueStatus(`Searching for ~${myOvr} OVR H2H opponent...`);
                 queueTimerRef.current = setInterval(() => setQueueSeconds(s => s + 1), 1000);
 
                 queueIntervalRef.current = setInterval(async () => {
@@ -2864,7 +2901,7 @@
                 }, 1500);
             };
 
-            // --- ATTRIBUTE-DRIVEN PLAY EXECUTION ENGINE ---
+            // --- ATTRIBUTE & OVR MISMATCH PLAY EXECUTION ENGINE ---
             const executePlayCall = async (playObj, category) => {
                 playSound('sfx-click');
                 const mySide = matchState.mySide;
@@ -2881,9 +2918,12 @@
                 const activeRoster = matchState.mode === 'franchise' ? (franchiseData.roster || []) : Object.values(lineup).filter(Boolean);
                 const findStarter = (posList) => activeRoster.find(p => posList.includes(p.player_pos || p.pos));
 
+                // Pick highest-OVR equipped WR across WR1/WR2/WR3 so Slack ??? always dominates when equipped anywhere
+                const equippedWRs = [lineup.WR1, lineup.WR2, lineup.WR3].filter(Boolean).sort((a, b) => (b.player_ovr || b.ovr || 0) - (a.player_ovr || a.ovr || 0));
+
                 const myQB = lineup.QB || findStarter(['QB']) || { player_name: "QB", player_ovr: offOvr };
                 const myRB = lineup.RB || findStarter(['RB']) || { player_name: "RB", player_ovr: offOvr };
-                const myWR = lineup.WR1 || findStarter(['WR', 'TE']) || { player_name: "WR1", player_ovr: offOvr };
+                const myWR = equippedWRs[0] || findStarter(['WR', 'TE']) || { player_name: "WR1", player_ovr: offOvr };
                 const myEDGE = lineup.EDGE1 || findStarter(['EDGE', 'DT', 'LB']) || { player_name: "EDGE", player_ovr: offOvr };
                 const myCB = lineup.CB1 || findStarter(['CB', 'S']) || { player_name: "CB1", player_ovr: offOvr };
 
@@ -2983,12 +3023,26 @@
                     const rbName = myRB.player_name || myRB.name || "RB";
                     const wrName = myWR.player_name || myWR.name || "WR1";
 
-                    // Attribute Matchup Edges
-                    const rbVsDlEdge = ((rbBio.attrMap.SPD + rbBio.attrMap.TRK + rbBio.attrMap.AGI) - (oppDefBio.attrMap.TAK + oppDefBio.attrMap.PRC + oppDefBio.attrMap.POW)) / 30;
-                    const passVsDbEdge = ((qbBio.attrMap.THP + wrBio.attrMap.SPD + wrBio.attrMap.CTH) - (oppCbBio.attrMap.MCV + oppCbBio.attrMap.SPD + oppCbBio.attrMap.PRC)) / 30;
-                    const activeAttrEdge = category === "Run" ? rbVsDlEdge : passVsDbEdge;
+                    // Raw Attribute Gap (e.g., 99 OVR RB vs 50 OVR DL = +49 gap; 999 Slack ??? vs 80 DB = +919 gap)
+                    const rbAtk = (rbBio.attrMap.SPD + rbBio.attrMap.TRK + rbBio.attrMap.AGI) / 3;
+                    const dlDef = (oppDefBio.attrMap.TAK + oppDefBio.attrMap.PRC + oppDefBio.attrMap.POW) / 3;
+                    const passAtk = (qbBio.attrMap.THP + wrBio.attrMap.SPD + wrBio.attrMap.CTH) / 3;
+                    const dbDef = (oppCbBio.attrMap.MCV + oppCbBio.attrMap.SPD + oppCbBio.attrMap.PRC) / 3;
 
-                    if (rng < Math.max(0.015, playObj.turnoverRisk - activeAttrEdge * 0.015)) {
+                    const rawGap = category === "Run" ? (rbAtk - dlDef) : (passAtk - dbDef);
+                    const activeAttrEdge = rawGap / 15;
+
+                    // Massive mismatch auto-domination (e.g., 99 OVR RB vs 50 OVR DL or 999 OVR Slack ???)
+                    if (rawGap >= 35 && rng < Math.min(0.95, 0.55 + (rawGap - 35) * 0.015)) {
+                        yards = Math.max(35, 100 - yardLine);
+                        if (category === "Run") {
+                            commentary = `UNSTOPPABLE MISMATCH! ${rbName} (${rbBio.attrMap.SPD} SPD / ${rbBio.attrMap.TRK} TRK) trucks right through the weak DL (${oppDefBio.attrMap.TAK} TAK) and sprints +${yards} YDS to the house!`;
+                            bannerText = `BROKEN TACKLE TD (+${yards}Y)`; bannerColor = "bg-yellow-500 text-black";
+                        } else {
+                            commentary = `MISMATCH DESTRUCTION! ${wrName} (${wrBio.attrMap.SPD} SPD / ${wrBio.ht}) mosses the DB (${oppCbBio.attrMap.MCV} MCV) and burns past everyone for +${yards} YDS!`;
+                            bannerText = `UNGUARDABLE (+${yards}Y)`; bannerColor = "bg-yellow-500 text-black";
+                        }
+                    } else if (rawGap < 25 && rng < Math.max(0.01, playObj.turnoverRisk - activeAttrEdge * 0.02)) {
                         const newSpot = Math.max(15, 100 - yardLine);
                         commentary = category === "Run"
                             ? `FUMBLE! ${rbName} (TRK ${rbBio.attrMap.TRK}) gets stripped by ${defName} (POW ${oppDefBio.attrMap.POW}) at the ${newSpot}!`
@@ -2999,17 +3053,17 @@
                         down = 1;
                         distance = 10;
                         yards = 0;
-                    } else if (category !== "Run" && rng < Math.max(0.04, 0.14 - activeAttrEdge * 0.04)) {
+                    } else if (category !== "Run" && rawGap < 25 && rng < Math.max(0.02, 0.14 - activeAttrEdge * 0.04)) {
                         yards = -6;
                         commentary = `SACKED! ${defName} edge rusher (POW ${oppDefBio.attrMap.POW}) beats the pocket for -6 yards.`;
                         bannerText = "SACKED (-6)"; bannerColor = "bg-red-800";
-                    } else if (category !== "Run" && rng < Math.max(0.10, 0.30 - activeAttrEdge * 0.05)) {
+                    } else if (category !== "Run" && rawGap < 30 && rng < Math.max(0.04, 0.30 - activeAttrEdge * 0.06)) {
                         yards = 0;
                         commentary = `${playObj.name}: ${wrName} (SPD ${wrBio.attrMap.SPD}) blanketed by DB (MCV ${oppCbBio.attrMap.MCV}) — incomplete.`;
-                    } else if (rng > (1 - playObj.bigPlayChance - Math.max(0, activeAttrEdge * 0.08))) {
-                        yards = playObj.bigPlayYds + Math.floor(Math.random() * 12) + Math.max(0, Math.round(activeAttrEdge * 4));
+                    } else if (rng > (1 - playObj.bigPlayChance - Math.max(0, activeAttrEdge * 0.14))) {
+                        yards = playObj.bigPlayYds + Math.floor(Math.random() * 14) + Math.max(0, Math.round(rawGap * 0.45));
                         if (category === "Run") {
-                            commentary = `BROKEN TACKLE! ${rbName} (${rbBio.attrMap.SPD} SPD / ${rbBio.attrMap.TRK} TRK) blows right past the DL (${oppDefBio.attrMap.TAK} TAK) for +${yards} YDS!`;
+                            commentary = `BROKEN TACKLE! ${rbName} (${rbBio.attrMap.SPD} SPD / ${rbBio.attrMap.TRK} TRK) runs right past the DL (${oppDefBio.attrMap.TAK} TAK) for +${yards} YDS!`;
                             bannerText = `TRUCK & BURST (+${yards}Y)`; bannerColor = "bg-yellow-500 text-black";
                         } else {
                             commentary = `BURNED COVERAGE! ${qbName} (${qbBio.attrMap.THP} THP) hits ${wrName} (${wrBio.attrMap.SPD} SPD) past the DB (${oppCbBio.attrMap.SPD} SPD) for +${yards} YDS!`;
@@ -3017,10 +3071,10 @@
                         }
                     } else {
                         const base = playObj.minYds + Math.floor(Math.random() * (playObj.maxYds - playObj.minYds + 1));
-                        yards = Math.max(-2, Math.round(base + activeAttrEdge * 2.5));
+                        yards = Math.max(rawGap >= 15 ? 6 : -2, Math.round(base + rawGap * 0.32));
                         commentary = category === "Run"
-                            ? `${playObj.name}: ${rbName} (${rbBio.attrMap.AGI} AGI) cuts past the DL (${oppDefBio.attrMap.PRC} PRC) for ${yards >= 0 ? '+' + yards : yards} yds.`
-                            : `${playObj.name}: ${qbName} (${qbBio.attrMap.SAC} SAC) finds ${wrName} (${wrBio.attrMap.CTH} CTH) for ${yards >= 0 ? '+' + yards : yards} yds.`;
+                            ? `${playObj.name}: ${rbName} (${rbBio.attrMap.AGI} AGI) breaks a tackle past the DL (${oppDefBio.attrMap.PRC} PRC) for +${yards} yds.`
+                            : `${playObj.name}: ${qbName} (${qbBio.attrMap.SAC} SAC) finds ${wrName} (${wrBio.attrMap.CTH} CTH) for +${yards} yds.`;
                     }
 
                     if (yards > 0) {
@@ -3031,10 +3085,11 @@
                     const rng = Math.random();
                     const edgeName = myEDGE.player_name || myEDGE.name || "Defense";
                     const cbName = myCB.player_name || myCB.name || "Secondary";
-                    const defAttrEdge = ((edgeBio.attrMap.POW + cbBio.attrMap.MCV + cbBio.attrMap.SPD) - (oppOffBio.attrMap.SPD + oppOffBio.attrMap.TRK + oppOffBio.attrMap.AGI)) / 30;
+                    const defRawGap = (((edgeBio.attrMap.POW + cbBio.attrMap.MCV + cbBio.attrMap.SPD) / 3) - ((oppOffBio.attrMap.SPD + oppOffBio.attrMap.TRK + oppOffBio.attrMap.AGI) / 3));
+                    const defAttrEdge = defRawGap / 15;
                     routeType = "pass-short";
 
-                    if (rng < playObj.intChance + Math.max(0, defAttrEdge * 0.04)) {
+                    if (rng < playObj.intChance + Math.max(0, defAttrEdge * 0.06)) {
                         const newSpot = Math.max(15, 100 - yardLine);
                         commentary = `PICKED OFF BY ${cbName.toUpperCase()} (${cbBio.attrMap.MCV} MCV / ${cbBio.attrMap.SPD} SPD)! Jumped the route!`;
                         bannerText = "INTERCEPTION!"; bannerColor = "bg-green-500 text-black";
@@ -3043,14 +3098,14 @@
                         down = 1;
                         distance = 10;
                         nextBox.ints += 1;
-                    } else if (rng < playObj.intChance + playObj.sackChance + Math.max(0, defAttrEdge * 0.04)) {
+                    } else if (rng < playObj.intChance + playObj.sackChance + Math.max(0, defAttrEdge * 0.08)) {
                         yards = -7;
                         commentary = `SACK! ${edgeName} (${edgeBio.attrMap.POW} POW / ${edgeBio.attrMap.SPD} SPD) blows past the OL for -7 yards!`;
                         bannerText = "SACK (-7)"; bannerColor = "bg-blue-600";
                         nextBox.sacks += 1;
-                    } else if (rng < playObj.intChance + playObj.sackChance + playObj.stopChance + Math.max(0, defAttrEdge * 0.05)) {
-                        yards = Math.floor(Math.random() * 3);
-                        commentary = `${edgeName} (${edgeBio.attrMap.TAK} TAK) stuffs the gap in ${playObj.name} — held to +${yards} yds.`;
+                    } else if (rng < playObj.intChance + playObj.sackChance + playObj.stopChance + Math.max(0, defAttrEdge * 0.08)) {
+                        yards = defRawGap >= 25 ? -2 : Math.floor(Math.random() * 3);
+                        commentary = `${edgeName} (${edgeBio.attrMap.TAK} TAK) stuffs the gap in ${playObj.name} — held to ${yards >= 0 ? '+' + yards : yards} yds.`;
                     } else {
                         yards = Math.floor(Math.random() * 14) + 8;
                         commentary = `${offName} beats ${playObj.name} for +${yards} yards.`;
@@ -3565,7 +3620,7 @@
                                         </div>
                                     ) : (
                                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                                            {fullPlayerDb.filter(p => p.ovr >= 82 && p.ovr <= 97).slice(0, 24).map((fa, idx) => {
+                                            {fullPlayerDb.filter(p => p.ovr >= 82 && p.ovr <= 97 && !p.ownerOnly).slice(0, 24).map((fa, idx) => {
                                                 const signCost = (fa.ovr - 75) * 800;
                                                 return (
                                                     <div key={idx} className="flex flex-col gap-1.5">
@@ -3633,12 +3688,12 @@
                                     <div className="space-y-3 mt-1">
                                         <button onClick={() => navigate('ranked')} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-5 rounded-xl text-xl font-bold uppercase tracking-widest font-oswald shadow-[0_0_25px_rgba(37,99,235,0.45)] flex flex-col items-center border border-blue-400/30">
                                             <span className="flex items-center gap-2"><PngIcon exactFile="H2H.png" name="H2H" className="w-6 h-6" /> Online Ranked H2H</span>
-                                            <span className="text-[10px] font-sans font-semibold text-blue-200 tracking-normal mt-0.5">Real-Time Synced Scoreboard • +25 RP & +500-1,000 SC</span>
+                                            <span className="text-[10px] font-sans font-semibold text-blue-200 tracking-normal mt-0.5">OVR-Matched Live Scoreboard • +25 RP & +500-1,000 SC</span>
                                         </button>
 
                                         <button onClick={() => { playSound('sfx-click'); setShowCpuModal(true); }} className="w-full bg-gradient-to-r from-emerald-600 to-teal-700 py-4 rounded-xl text-lg font-bold uppercase tracking-widest font-oswald shadow-[0_0_20px_rgba(16,185,129,0.35)] flex flex-col items-center border border-emerald-400/30">
                                             <span className="flex items-center gap-2"><PngIcon exactFile="vscpu.PNG" name="vscpu" className="w-6 h-6" /> Games VS CPU</span>
-                                            <span className="text-[10px] font-sans font-semibold text-emerald-100 tracking-normal mt-0.5">Attribute Matchup Physics • +500-1,000 SC</span>
+                                            <span className="text-[10px] font-sans font-semibold text-emerald-100 tracking-normal mt-0.5">Attribute Mismatch Physics • +500-1,000 SC</span>
                                         </button>
                                     </div>
 
@@ -3787,10 +3842,10 @@
                                                 { file: 'purplestreak.png', req: '10W+' },
                                                 { file: 'pureredstreak.png', req: '15W+' },
                                                 { file: 'rainbowstreak.png', req: '20W+' }
-                                            ].map(f => (
-                                                <div key={f.file} className="bg-black/60 border border-blue-900/40 rounded p-1.5 flex flex-col items-center">
-                                                    <PngIcon exactFile={f.file} name={f.file.replace('.png','')} className="w-5 h-5" />
-                                                    <span className="text-[9px] font-black text-gray-300 mt-0.5">{f.req}</span>
+                                            ].map(fl => (
+                                                <div key={fl.file} className="bg-black/50 border border-blue-900/40 rounded-lg p-1.5 flex flex-col items-center">
+                                                    <PngIcon exactFile={fl.file} name={fl.file.replace('.png', '')} className="w-6 h-6" />
+                                                    <span className="text-[10px] font-black text-gray-300 mt-0.5">{fl.req}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -3798,95 +3853,503 @@
                                 </div>
                             )}
 
-                            {/* LEADERBOARD WITH BADGE & STREAK FLAME ICONS */}
-                            {activeTab === 'leaderboard' && (
-                                <div className="p-4 animate-fade-in max-w-xl mx-auto">
-                                    <h2 className="text-2xl font-bold font-oswald tracking-wider border-b border-blue-900/50 pb-2 mb-4">GLOBAL LEADERBOARD</h2>
-                                    <div className="flex gap-2 overflow-x-auto pb-4">
-                                        {['wins', 'streak', 'rp'].map(s => (
-                                            <button key={s} onClick={() => setLbSort(s)} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold uppercase ${lbSort === s ? 'bg-blue-600' : 'bg-slate-900 text-gray-400'}`}>{s === 'wins' ? 'All-Time Wins' : s === 'streak' ? 'Highest Streak' : 'Ranked Points'}</button>
-                                        ))}
+                            {/* ONLINE RANKED H2H TAB */}
+                            {activeTab === 'ranked' && (
+                                <div className="p-4 space-y-6 animate-fade-in max-w-xl mx-auto">
+                                    <div className="bg-[#081226]/90 p-6 rounded-2xl border border-blue-900/50 text-center relative overflow-hidden">
+                                        <h2 className="text-xs font-bold text-blue-300/80 uppercase tracking-widest mb-1">Ranked Division</h2>
+                                        <p className={`text-4xl font-black font-oswald tracking-wider ${currentRank.color}`}>{currentRank.name}</p>
+                                        <p className="text-xl font-bold mt-2">{rp} RP</p>
+                                        <div className="mt-4 bg-black/50 h-2.5 rounded-full overflow-hidden border border-blue-900/50"><div className="bg-blue-500 h-full transition-all" style={{ width: `${Math.min(100, ((rp - currentRank.minRP) / 500) * 100)}%` }}></div></div>
+                                        <p className="text-[10px] text-gray-400 mt-2">{500 - (rp - currentRank.minRP)} RP to next tier • Team OVR: {calculateTeamOvr()}</p>
                                     </div>
+
+                                    {!isQueueing ? (
+                                        <button onClick={startRankedQueue} className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 py-5 rounded-xl text-xl font-black font-oswald uppercase shadow-[0_0_25px_rgba(37,99,235,0.5)]">
+                                            FIND LIVE RANKED MATCH (~{calculateTeamOvr()} OVR)
+                                        </button>
+                                    ) : (
+                                        <div className="bg-[#081226]/95 border border-blue-500 p-6 rounded-xl text-center space-y-3">
+                                            <div className="w-10 h-10 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                                            <p className="font-bold text-base text-white">{queueStatus}</p>
+                                            <p className="text-xs text-blue-300 font-mono">Elapsed: {queueSeconds}s • Matching closest Team OVR first</p>
+                                            <button onClick={cleanupQueue} className="bg-red-600/80 hover:bg-red-600 px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-wider mt-2">
+                                                Cancel Search
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* LIVE GAMECAST MATCH VIEW */}
+                            {activeTab === 'match' && (
+                                <div className="h-full flex flex-col justify-between p-3 sm:p-4 animate-fade-in max-w-3xl mx-auto">
                                     <div className="space-y-2">
-                                        {leaderboard.map((p, i) => (
-                                            <div key={i} className="flex justify-between items-center bg-[#081226]/90 p-3 rounded-lg border border-blue-900/40">
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <span className={`font-black w-6 text-center shrink-0 ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-300' : i === 2 ? 'text-amber-600' : 'text-gray-500'}`}>{i + 1}</span>
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-1.5">
-                                                            <p className={`font-bold truncate ${i < 3 ? 'gold-gradient' : 'text-white'}`}>{p.username || 'Player'}</p>
-                                                            <PngIcon name="global" className="w-4 h-4" />
-                                                            {p.role === 'owner' && <img src="./owner.PNG" className="w-4 h-4 rounded-full" />}
-                                                            {p.role === 'developer' && <PngIcon name="dev" className="w-4 h-4" />}
-                                                            {p.role === 'staff' && <PngIcon name="staff" className="w-4 h-4" />}
-                                                            {(p.games_played > 30 && p.playtime_minutes > 60) && <PngIcon name="trustee" className="w-4 h-4" />}
-                                                            <StreakFlameBadge streak={p.streak} className="w-4 h-4" />
-                                                        </div>
-                                                        <p className="text-[10px] text-gray-400">{p.clan_name || 'Free Agents'}</p>
-                                                    </div>
+                                        <div className="bg-[#071126]/95 border border-blue-800/60 p-3 rounded-xl flex justify-between items-center shadow-lg">
+                                            <div className="text-left w-1/3">
+                                                <div className="flex items-center gap-1.5">
+                                                    {matchState.possession === 'home' && <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>}
+                                                    <p className="text-[11px] font-bold text-gray-300 truncate">{matchState.homeName}</p>
                                                 </div>
-                                                <div className="text-right shrink-0">
-                                                    <p className="font-black text-blue-400">{lbSort === 'wins' ? `${p.wins || 0}W - ${p.losses || 0}L` : lbSort === 'streak' ? `${p.streak || 0} Streak` : `${p.rp || 0} RP`}</p>
+                                                <p className="text-3xl font-black font-oswald text-white leading-none mt-0.5">{matchState.homeScore}</p>
+                                                <p className="text-[9px] text-blue-400 font-bold">OVR {matchState.homeOvr}</p>
+                                            </div>
+
+                                            <div className="text-center w-1/3">
+                                                <span className="bg-blue-600 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">QTR {matchState.quarter}</span>
+                                                <p className="text-xl font-black font-mono text-yellow-400 mt-1">{formatClock(matchState.clockSeconds)}</p>
+                                                <p className="text-[10px] font-black text-white uppercase mt-0.5">
+                                                    {matchState.pendingPat ? 'PAT / 2-PT' : `${matchState.down === 1 ? '1ST' : matchState.down === 2 ? '2ND' : matchState.down === 3 ? '3RD' : '4TH'} & ${matchState.distance}`}
+                                                </p>
+                                            </div>
+
+                                            <div className="text-right w-1/3">
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <p className="text-[11px] font-bold text-gray-300 truncate">{matchState.awayName}</p>
+                                                    {matchState.possession === 'away' && <span className="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>}
+                                                </div>
+                                                <p className="text-3xl font-black font-oswald text-white leading-none mt-0.5">{matchState.awayScore}</p>
+                                                <p className="text-[9px] text-gray-400 font-bold">OVR {matchState.awayOvr}</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-[#050c1d] border border-blue-900/50 rounded-lg px-3 py-1.5 flex items-center justify-between text-[10px]">
+                                            <span className="font-bold text-blue-300">WIN PROB: {winProbPct}%</span>
+                                            <div className="flex-1 mx-3 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                                <div className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500" style={{ width: `${winProbPct}%` }}></div>
+                                            </div>
+                                            <button onClick={() => setShowBoxScore(s => !s)} className="text-yellow-400 font-black uppercase underline">
+                                                {showBoxScore ? 'Hide Stats' : 'Box Score'}
+                                            </button>
+                                        </div>
+
+                                        {showBoxScore && (
+                                            <div className="bg-black/80 border border-blue-800/50 rounded-xl p-3 grid grid-cols-4 gap-2 text-center text-xs">
+                                                <div><p className="text-[9px] text-gray-400">PASS YDS</p><p className="font-black text-white">{matchState.boxScore.passYds}</p></div>
+                                                <div><p className="text-[9px] text-gray-400">RUSH YDS</p><p className="font-black text-white">{matchState.boxScore.rushYds}</p></div>
+                                                <div><p className="text-[9px] text-gray-400">TOTAL TDS</p><p className="font-black text-yellow-400">{matchState.boxScore.passTds + matchState.boxScore.rushTds}</p></div>
+                                                <div><p className="text-[9px] text-gray-400">SACKS / INTS</p><p className="font-black text-cyan-400">{matchState.boxScore.sacks} / {matchState.boxScore.ints}</p></div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="my-2 space-y-2">
+                                        <div className="relative h-40 w-full bg-gradient-to-b from-emerald-950 via-green-900 to-emerald-950 rounded-2xl border-2 border-white/25 overflow-hidden shadow-inner">
+                                            <div className="absolute left-0 top-0 bottom-0 w-[10%] bg-blue-900/90 border-r-2 border-white/60 flex items-center justify-center">
+                                                <span className="-rotate-90 text-[10px] font-black tracking-widest text-white/80 font-oswald">HOME</span>
+                                            </div>
+                                            <div className="absolute right-0 top-0 bottom-0 w-[10%] bg-red-900/90 border-l-2 border-white/60 flex items-center justify-center">
+                                                <span className="rotate-90 text-[10px] font-black tracking-widest text-white/80 font-oswald">AWAY</span>
+                                            </div>
+
+                                            {[20, 30, 40, 50, 60, 70, 80].map(pct => (
+                                                <div key={pct} className="absolute top-0 bottom-0 border-l border-white/25 flex flex-col justify-between py-1" style={{ left: `${pct}%` }}>
+                                                    <span className="text-[8px] font-mono text-white/50 -ml-2">{pct <= 50 ? pct - 10 : 90 - pct}</span>
+                                                    <span className="text-[8px] font-mono text-white/50 -ml-2">{pct <= 50 ? pct - 10 : 90 - pct}</span>
+                                                </div>
+                                            ))}
+
+                                            <div
+                                                className="absolute top-0 bottom-0 w-0.5 bg-blue-400 shadow-[0_0_8px_#60a5fa] transition-all duration-500"
+                                                style={{ left: `${10 + (matchState.yardLine * 0.8)}%` }}
+                                            ></div>
+
+                                            <div
+                                                className="absolute top-0 bottom-0 w-0.5 bg-yellow-400 shadow-[0_0_8px_#facc15] transition-all duration-500"
+                                                style={{ left: `${Math.min(90, 10 + ((matchState.yardLine + matchState.distance) * 0.8))}%` }}
+                                            ></div>
+
+                                            {matchState.lastRouteType && (
+                                                <svg key={`${matchState.drivePlays}-${matchState.yardLine}`} className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                                    {matchState.lastRouteType === 'run-inside' && (
+                                                        <path d={`M ${10 + matchState.yardLine * 0.8} 50 L ${Math.min(90, 10 + (matchState.yardLine + 6) * 0.8)} 50`} stroke="#22c55e" strokeWidth="2.5" fill="none" className="animate-route-line" />
+                                                    )}
+                                                    {matchState.lastRouteType === 'run-outside' && (
+                                                        <path d={`M ${10 + matchState.yardLine * 0.8} 50 Q ${10 + matchState.yardLine * 0.8} 20, ${Math.min(90, 10 + (matchState.yardLine + 10) * 0.8)} 20`} stroke="#22c55e" strokeWidth="2.5" fill="none" className="animate-route-line" />
+                                                    )}
+                                                    {matchState.lastRouteType === 'pass-short' && (
+                                                        <path d={`M ${10 + matchState.yardLine * 0.8} 65 L ${Math.min(90, 10 + (matchState.yardLine + 8) * 0.8)} 35`} stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="3,2" fill="none" className="animate-route-line" />
+                                                    )}
+                                                    {matchState.lastRouteType === 'pass-deep' && (
+                                                        <path d={`M ${10 + matchState.yardLine * 0.8} 30 Q ${10 + (matchState.yardLine + 12) * 0.8} 10, ${Math.min(90, 10 + (matchState.yardLine + 24) * 0.8)} 50`} stroke="#facc15" strokeWidth="2.5" strokeDasharray="4,2" fill="none" className="animate-route-line" />
+                                                    )}
+                                                </svg>
+                                            )}
+
+                                            <div
+                                                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-3.5 rounded-full bg-amber-700 border border-white shadow-[0_0_12px_rgba(255,255,255,0.9)] transition-all duration-500 flex items-center justify-center"
+                                                style={{ left: `${10 + (matchState.yardLine * 0.8)}%` }}
+                                            >
+                                                <div className="w-2 h-0.5 bg-white"></div>
+                                            </div>
+
+                                            <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-black/75 border border-white/15 px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider text-gray-200">
+                                                DRIVE: {matchState.drivePlays} PLAYS • {matchState.driveYards} YDS • BALL ON {matchState.yardLine > 50 ? `OPP ${100 - matchState.yardLine}` : `OWN ${matchState.yardLine}`}
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-[#071126]/95 border border-blue-900/60 p-3 rounded-xl flex items-center gap-2.5">
+                                            {matchState.bannerText && (
+                                                <span className={`${matchState.bannerColor} text-[10px] font-black px-2.5 py-1 rounded uppercase tracking-wider shrink-0 font-oswald`}>
+                                                    {matchState.bannerText}
+                                                </span>
+                                            )}
+                                            <p className="text-xs font-semibold text-gray-100 leading-snug">{matchState.commentary}</p>
+                                        </div>
+                                    </div>
+
+                                    {matchState.pendingPat ? (
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <button onClick={() => executePlayCall({ name: "Kick PAT (1 PT)" }, "PAT")} className="bg-green-600 hover:bg-green-500 p-4 rounded-xl font-black font-oswald text-lg uppercase">
+                                                KICK PAT (+1 PT)
+                                            </button>
+                                            <button onClick={() => executePlayCall({ name: "Go For 2-Point" }, "PAT")} className="bg-yellow-500 hover:bg-yellow-400 text-black p-4 rounded-xl font-black font-oswald text-lg uppercase">
+                                                GO FOR 2 (+2 PTS)
+                                            </button>
+                                        </div>
+                                    ) : matchState.possession === matchState.mySide ? (
+                                        <div className="space-y-2">
+                                            <div className="flex gap-1.5">
+                                                {["Run", "Short / RPO", "Deep / PA", "SpecialTeams"].map(tab => (
+                                                    <button
+                                                        key={tab}
+                                                        onClick={() => setPlaybookTab(tab)}
+                                                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-black font-oswald uppercase tracking-wider ${
+                                                            playbookTab === tab ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'
+                                                        }`}
+                                                    >
+                                                        {tab === 'SpecialTeams' ? 'Kick / Punt' : tab}
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            {playbookTab === "SpecialTeams" ? (
+                                                <div className="grid grid-cols-2 gap-2.5">
+                                                    <button onClick={() => executePlayCall({ name: "Kick Field Goal" }, "SpecialTeams")} className="bg-[#081226] hover:bg-blue-950 border border-blue-700/60 p-3.5 rounded-xl text-left">
+                                                        <p className="font-black font-oswald text-sm text-green-400">KICK FIELD GOAL (+3)</p>
+                                                        <p className="text-[10px] text-gray-400 mt-0.5">{(100 - matchState.yardLine) + 17}-yard attempt</p>
+                                                    </button>
+                                                    <button onClick={() => executePlayCall({ name: "Punt Ball" }, "SpecialTeams")} className="bg-[#081226] hover:bg-blue-950 border border-blue-700/60 p-3.5 rounded-xl text-left">
+                                                        <p className="font-black font-oswald text-sm text-blue-300">PUNT BALL</p>
+                                                        <p className="text-[10px] text-gray-400 mt-0.5">Pin opponent deep</p>
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    {PLAYBOOK_CALLS[playbookTab].map((play, idx) => (
+                                                        <button
+                                                            key={idx}
+                                                            onClick={() => executePlayCall(play, playbookTab)}
+                                                            className="bg-[#081226]/95 hover:bg-blue-950 border border-blue-800/60 hover:border-yellow-400 p-2.5 rounded-xl text-left transition-all"
+                                                        >
+                                                            <div className="flex justify-between items-center">
+                                                                <span className="font-black font-oswald text-xs sm:text-sm text-white uppercase">{play.name}</span>
+                                                                <span className="text-[8px] font-bold bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded">{play.tag}</span>
+                                                            </div>
+                                                            <p className="text-[10px] text-gray-400 mt-0.5 truncate">{play.desc}</p>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-2">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-red-400 text-center">DEFENSIVE PLAYCALL</p>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                {PLAYBOOK_CALLS["Defense"].map((play, idx) => (
+                                                    <button
+                                                        key={idx}
+                                                        onClick={() => executePlayCall(play, "Defense")}
+                                                        className="bg-[#081226]/95 hover:bg-red-950/60 border border-red-900/50 hover:border-red-400 p-2.5 rounded-xl text-left transition-all"
+                                                    >
+                                                        <div className="flex justify-between items-center">
+                                                            <span className="font-black font-oswald text-xs sm:text-sm text-white uppercase">{play.name}</span>
+                                                            <span className="text-[8px] font-bold bg-red-950 text-red-300 px-1.5 py-0.5 rounded">{play.tag}</span>
+                                                        </div>
+                                                        <p className="text-[10px] text-gray-400 mt-0.5 truncate">{play.desc}</p>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <button
+                                        onClick={async () => {
+                                            if (matchSyncRef.current) clearInterval(matchSyncRef.current);
+                                            if (matchState.mode === 'ranked' && matchState.matchId) {
+                                                await window.supabaseClient.from('live_matches').update({ status: 'finished' }).eq('id', matchState.matchId);
+                                            }
+                                            setMatchState(prev => ({ ...prev, active: false }));
+                                            navigate('menu');
+                                        }}
+                                        className="text-[10px] text-gray-500 underline text-center mt-1"
+                                    >
+                                        Forfeit / Exit Match
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* MY TEAM, MY ITEMS, PLAYBOOKS & FULL PLAYER CATALOG */}
+                            {activeTab === 'lineup' && (
+                                <div className="p-4 space-y-4 animate-fade-in max-w-5xl mx-auto">
+                                    <div className="flex flex-wrap justify-between items-center gap-2 border-b border-blue-900/50 pb-2">
+                                        <div>
+                                            <h2 className="text-2xl font-black font-oswald">MY TEAM</h2>
+                                            <p className="text-xs text-blue-300">Team OVR: <strong className="text-yellow-400">{calculateTeamOvr()}</strong> • Tap any card to flip &amp; view stats</p>
+                                        </div>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            <button onClick={() => { playSound('sfx-click'); setTeamSubTab('lineup'); }} className={`px-3 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'lineup' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
+                                                Lineup
+                                            </button>
+                                            <button onClick={() => { playSound('sfx-click'); setTeamSubTab('playbooks'); }} className={`px-3 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'playbooks' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
+                                                Playbooks
+                                            </button>
+                                            <button onClick={() => { playSound('sfx-click'); setTeamSubTab('items'); }} className={`px-3 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'items' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
+                                                My Items ({inventory.length})
+                                            </button>
+                                            <button onClick={() => { playSound('sfx-click'); setTeamSubTab('catalog'); }} className={`px-3 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'catalog' ? 'bg-yellow-400 text-black' : 'bg-slate-900 text-gray-400'}`}>
+                                                All Cards ({fullPlayerDb.length})
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {teamSubTab === 'playbooks' ? (
+                                        <div className="space-y-4">
+                                            <div className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-4 space-y-3">
+                                                <h3 className="font-oswald font-black text-lg text-blue-400 uppercase">Offensive Scheme &amp; Playbook (+2 OVR Boost)</h3>
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                    {OFF_PLAYBOOKS.map(pb => (
+                                                        <button
+                                                            key={pb.id}
+                                                            onClick={async () => {
+                                                                playSound('sfx-click');
+                                                                setOffPlaybook(pb.id);
+                                                                await saveProfile({ off_playbook: pb.id });
+                                                            }}
+                                                            className={`p-3 rounded-xl border text-left transition-all ${
+                                                                offPlaybook === pb.id ? 'bg-blue-950 border-yellow-400' : 'bg-slate-950/70 border-blue-900/40'
+                                                            }`}
+                                                        >
+                                                            <div className="flex justify-between items-center">
+                                                                <span className="font-black font-oswald text-sm text-white uppercase">{pb.id}</span>
+                                                                {offPlaybook === pb.id && <span className="text-[9px] bg-yellow-400 text-black font-black px-2 py-0.5 rounded">ACTIVE</span>}
+                                                            </div>
+                                                            <p className="text-[11px] text-green-400 mt-1">{pb.desc}</p>
+                                                        </button>
+                                                    ))}
                                                 </div>
                                             </div>
-                                        ))}
-                                    </div>
+
+                                            <div className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-4 space-y-3">
+                                                <h3 className="font-oswald font-black text-lg text-red-400 uppercase">Defensive Scheme &amp; Playbook (+2 OVR Boost)</h3>
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                                    {DEF_PLAYBOOKS.map(pb => (
+                                                        <button
+                                                            key={pb.id}
+                                                            onClick={async () => {
+                                                                playSound('sfx-click');
+                                                                setDefPlaybook(pb.id);
+                                                                await saveProfile({ def_playbook: pb.id });
+                                                            }}
+                                                            className={`p-3 rounded-xl border text-left transition-all ${
+                                                                defPlaybook === pb.id ? 'bg-red-950/50 border-yellow-400' : 'bg-slate-950/70 border-blue-900/40'
+                                                            }`}
+                                                        >
+                                                            <div className="flex justify-between items-center">
+                                                                <span className="font-black font-oswald text-sm text-white uppercase">{pb.id}</span>
+                                                                {defPlaybook === pb.id && <span className="text-[9px] bg-yellow-400 text-black font-black px-2 py-0.5 rounded">ACTIVE</span>}
+                                                            </div>
+                                                            <p className="text-[11px] text-green-400 mt-1">{pb.desc}</p>
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : teamSubTab === 'lineup' ? (
+                                        <>
+                                            <div className="flex justify-end">
+                                                <button onClick={autoBestLineup} className="bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/50 text-blue-200 text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                                                    Generate Best Lineup
+                                                </button>
+                                            </div>
+
+                                            <div className="space-y-3">
+                                                <h3 className="text-xs font-black tracking-widest uppercase text-blue-400 font-oswald">OFFENSE</h3>
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                    {['QB', 'RB', 'WR1', 'WR2', 'WR3', 'TE', 'OL1', 'OL2'].map(pos => {
+                                                        const p = lineup[pos];
+                                                        return (
+                                                            <div key={pos} className="flex flex-col gap-1.5">
+                                                                {p ? (
+                                                                    <UltimatePlayerCard player={p} size="sm" badgeText={pos} chemBoost={getCardChemBoost(p)} onFlipSound={() => playSound('sfx-flip')} />
+                                                                ) : (
+                                                                    <div onClick={() => setSelectingPos(pos)} className="w-full h-56 rounded-xl border-2 border-dashed border-blue-800/60 bg-[#071126]/60 flex flex-col items-center justify-center cursor-pointer hover:border-blue-400">
+                                                                        <span className="text-xs font-black font-oswald text-blue-300">{pos}</span>
+                                                                        <span className="text-[10px] text-gray-500 mt-1">+ Assign Card</span>
+                                                                    </div>
+                                                                )}
+                                                                <button onClick={() => setSelectingPos(pos)} className="w-full bg-slate-900 hover:bg-blue-950 border border-blue-900/50 py-1.5 rounded text-[10px] font-bold uppercase text-blue-200">
+                                                                    {p ? `Swap ${pos}` : `Select ${pos}`}
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-3 pt-2">
+                                                <h3 className="text-xs font-black tracking-widest uppercase text-red-400 font-oswald">DEFENSE</h3>
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                                    {['EDGE1', 'EDGE2', 'DT', 'LB1', 'LB2', 'CB1', 'CB2', 'S'].map(pos => {
+                                                        const p = lineup[pos];
+                                                        return (
+                                                            <div key={pos} className="flex flex-col gap-1.5">
+                                                                {p ? (
+                                                                    <UltimatePlayerCard player={p} size="sm" badgeText={pos} chemBoost={getCardChemBoost(p)} onFlipSound={() => playSound('sfx-flip')} />
+                                                                ) : (
+                                                                    <div onClick={() => setSelectingPos(pos)} className="w-full h-56 rounded-xl border-2 border-dashed border-blue-800/60 bg-[#071126]/60 flex flex-col items-center justify-center cursor-pointer hover:border-red-400">
+                                                                        <span className="text-xs font-black font-oswald text-red-300">{pos}</span>
+                                                                        <span className="text-[10px] text-gray-500 mt-1">+ Assign Card</span>
+                                                                    </div>
+                                                                )}
+                                                                <button onClick={() => setSelectingPos(pos)} className="w-full bg-slate-900 hover:bg-blue-950 border border-blue-900/50 py-1.5 rounded text-[10px] font-bold uppercase text-blue-200">
+                                                                    {p ? `Swap ${pos}` : `Select ${pos}`}
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-[#071126]/90 p-3 rounded-xl border border-blue-900/50">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search player name..."
+                                                    value={catalogSearch}
+                                                    onChange={e => setCatalogSearch(e.target.value)}
+                                                    className="bg-black border border-blue-900/60 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-400"
+                                                />
+                                                <select value={catalogPosFilter} onChange={e => setCatalogPosFilter(e.target.value)} className="bg-black border border-blue-900/60 rounded-lg p-2 text-xs text-white">
+                                                    <option value="ALL">All Positions</option>
+                                                    {['QB', 'RB', 'WR', 'TE', 'OL', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K'].map(pos => (
+                                                        <option key={pos} value={pos}>{pos}</option>
+                                                    ))}
+                                                </select>
+                                                <select value={catalogProgramFilter} onChange={e => setCatalogProgramFilter(e.target.value)} className="bg-black border border-blue-900/60 rounded-lg p-2 text-xs text-white">
+                                                    <option value="ALL">All Programs</option>
+                                                    {['MOST FEARED', 'CANTON LTD', 'ZERO CHILL', 'GOLDEN TICKET', 'ALL-MADDEN', 'EMERALD', 'PHENOM', 'CORE ELITE', 'CORE SILVER', 'CORE BRONZE'].map(prog => (
+                                                        <option key={prog} value={prog}>{prog}</option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    onClick={() => setCatalogSortOrder(o => o === 'desc' ? 'asc' : 'desc')}
+                                                    className="bg-blue-950 hover:bg-blue-900 border border-blue-700/60 rounded-lg p-2 text-xs font-bold text-blue-200"
+                                                >
+                                                    OVR: {catalogSortOrder === 'desc' ? 'Highest First' : 'Lowest First'}
+                                                </button>
+                                            </div>
+
+                                            {displayedCatalogItems.length === 0 ? (
+                                                <div className="text-center py-12 text-gray-400 text-sm bg-[#071126]/60 rounded-xl border border-blue-900/40">
+                                                    {teamSubTab === 'items'
+                                                        ? "No matching cards in your binder. Open packs in the UT Pack Store!"
+                                                        : "No cards match your current search filters."}
+                                                </div>
+                                            ) : (
+                                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                                    {displayedCatalogItems.map((item, idx) => {
+                                                        const tier = RARITY_TIERS[item.player_rarity || item.rarity] || RARITY_TIERS["Bronze"];
+                                                        const qsVal = item.quick_sell_val || tier.quickSell || 100;
+                                                        return (
+                                                            <div key={item.id || `${item.name}-${idx}`} className="flex flex-col gap-1.5">
+                                                                <UltimatePlayerCard player={item} size="sm" chemBoost={getCardChemBoost(item)} onFlipSound={() => playSound('sfx-flip')} />
+                                                                {teamSubTab === 'items' && (
+                                                                    <div className="grid grid-cols-2 gap-1">
+                                                                        <button
+                                                                            onClick={() => handleQuickSell(item)}
+                                                                            className="bg-red-950/80 hover:bg-red-900 border border-red-700/50 text-red-200 text-[9px] font-black py-1 rounded uppercase font-oswald"
+                                                                        >
+                                                                            QS +{qsVal}
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => { setSellingItem(item); setSellPriceInput(Math.max(250, qsVal * 2)); }}
+                                                                            className="bg-amber-950/80 hover:bg-amber-900 border border-amber-600/50 text-amber-200 text-[9px] font-black py-1 rounded uppercase font-oswald"
+                                                                        >
+                                                                            Auction
+                                                                        </button>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             )}
 
                             {/* PACK STORE */}
                             {activeTab === 'packs' && (
                                 <div className="p-4 space-y-4 animate-fade-in max-w-4xl mx-auto">
-                                    <div className="flex justify-between items-center border-b border-blue-900/50 pb-2">
-                                        <h2 className="text-2xl font-bold font-oswald">UT PACK STORE</h2>
-                                        <span className="text-xs text-blue-300 font-bold">Tap any pack to inspect odds</span>
+                                    <div className="flex justify-between items-center">
+                                        <h2 className="text-2xl font-black font-oswald">UT PACK STORE</h2>
+                                        <span className="text-[11px] text-blue-300 font-bold">18 Store Packs + Rewards</span>
                                     </div>
-                                    <div className="flex gap-2 overflow-x-auto pb-1">
+                                    <div className="flex gap-1.5 overflow-x-auto pb-1">
                                         {["Currency", "Milestone", "Streak", "Performance", "Championship"].map(cat => (
-                                            <button key={cat} onClick={() => setPackCategory(cat)} className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap font-bold ${packCategory === cat ? 'bg-blue-600' : 'bg-slate-900 text-gray-400'}`}>{cat}</button>
+                                            <button key={cat} onClick={() => setPackCategory(cat)} className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${packCategory === cat ? 'bg-blue-600 text-white' : 'bg-[#081226] text-gray-400 border border-blue-900/40'}`}>{cat}</button>
                                         ))}
                                     </div>
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         {fullPacksDb.filter(p => p.cat === packCategory).map(pack => {
-                                            const tier = RARITY_TIERS[pack.guaranteed] || RARITY_TIERS["Bronze"];
-                                            const isUnlocked = pack.cat === 'Currency' || (pack.reqType === 'wins' && wins >= pack.req) || (pack.reqType === 'streak' && streak >= pack.req) || (pack.reqType === 'games_played' && gamesPlayed >= pack.req);
+                                            let unlocked = true; let status = "";
+                                            if (pack.reqType === 'games_played') { unlocked = gamesPlayed >= pack.req; status = `${gamesPlayed}/${pack.req} Games`; }
+                                            if (pack.reqType === 'wins') { unlocked = wins >= pack.req; status = `${wins}/${pack.req} Wins`; }
+                                            if (pack.reqType === 'streak') { unlocked = streak >= pack.req; status = `${streak}/${pack.req} Streak`; }
+
+                                            const guarTier = RARITY_TIERS[pack.guaranteed] || RARITY_TIERS["Bronze"];
 
                                             return (
-                                                <div
-                                                    key={pack.id}
-                                                    onClick={() => { playSound('sfx-click'); setPreviewPack(pack); }}
-                                                    className={`relative rounded-xl overflow-hidden cursor-pointer border-2 transition-all hover:scale-[1.02] flex flex-col justify-between bg-gradient-to-b from-slate-900 via-[#081226] to-black p-3 min-h-[210px] ${!isUnlocked ? 'opacity-50 grayscale border-gray-800' : 'border-blue-500/40 hover:border-yellow-400'}`}
-                                                >
-                                                    <div className="flex justify-between items-start">
-                                                        <span className="text-[9px] font-black tracking-widest uppercase px-1.5 py-0.5 rounded bg-black/80" style={{ color: tier.accent }}>
-                                                            {pack.tag}
-                                                        </span>
-                                                        <span className="text-[9px] font-mono text-gray-400">{pack.cardsCount || 5} CARDS</span>
-                                                    </div>
-
-                                                    <div className="my-2 flex flex-col items-center text-center">
+                                                <div key={pack.id} className={`bg-[#081226]/90 p-4 rounded-xl border ${!unlocked ? 'border-gray-800 opacity-60' : 'border-blue-900/60 hover:border-blue-400'} flex flex-col justify-between gap-3 backdrop-blur-sm`}>
+                                                    <div className="flex items-start gap-3">
                                                         <div
-                                                            className="w-12 h-12 rounded-xl rotate-45 flex items-center justify-center border border-white/30 shadow-lg mb-2"
-                                                            style={{ background: `linear-gradient(135deg, ${tier.glowHex}, #0f172a)` }}
+                                                            className="w-12 h-16 rounded-lg flex flex-col items-center justify-center shrink-0 border border-white/25 shadow-lg"
+                                                            style={{ background: `linear-gradient(135deg, ${guarTier.glowHex}, #050c1d)` }}
                                                         >
-                                                            <span className="-rotate-45 text-lg font-black font-bebas text-white">UT</span>
+                                                            <span className="text-lg font-black font-bebas text-white leading-none">UT</span>
+                                                            <span className="text-[7px] font-bold uppercase text-white/90 mt-0.5">{pack.cardsCount || 5}x</span>
                                                         </div>
-                                                        <h3 className="font-black text-xs sm:text-sm font-oswald uppercase text-white leading-tight">{pack.name}</h3>
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center gap-1.5">
+                                                                <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-black/70 border border-white/10" style={{ color: guarTier.accent }}>
+                                                                    {pack.tag}
+                                                                </span>
+                                                                <h3 className="font-bold text-sm text-white truncate">{pack.name}</h3>
+                                                            </div>
+                                                            <p className="text-[11px] text-gray-400 mt-1 line-clamp-2">{pack.desc}</p>
+                                                            {pack.odds && <p className="text-[10px] text-blue-300 font-semibold mt-1">{pack.odds}</p>}
+                                                        </div>
                                                     </div>
 
-                                                    <div className="w-full pt-2 border-t border-white/10 text-center">
-                                                        {pack.cat === 'Currency' ? (
-                                                            <span className="block w-full bg-yellow-400 text-black font-black text-xs py-1 rounded uppercase font-oswald">
-                                                                {pack.cost.toLocaleString()} SC
-                                                            </span>
-                                                        ) : isUnlocked ? (
-                                                            <span className="block w-full bg-green-500 text-black font-black text-xs py-1 rounded uppercase font-oswald">
-                                                                CLAIM FREE
-                                                            </span>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => { playSound('sfx-click'); setPreviewPack(pack); }}
+                                                            className="bg-slate-900 hover:bg-slate-800 border border-blue-900/50 text-blue-200 px-3 py-2 rounded-lg text-xs font-bold uppercase font-oswald"
+                                                        >
+                                                            Odds
+                                                        </button>
+                                                        {!unlocked ? (
+                                                            <span className="flex-1 text-center text-xs bg-black/60 py-2 rounded-lg text-yellow-500 font-bold">{status}</span>
                                                         ) : (
-                                                            <span className="block w-full bg-gray-800 text-gray-400 font-bold text-[10px] py-1 rounded uppercase">
-                                                                REQ: {pack.req} {pack.reqType?.replace('_', ' ')}
-                                                            </span>
+                                                            <button
+                                                                onClick={() => startPackOpening(pack)}
+                                                                className="flex-1 bg-yellow-400 hover:bg-yellow-300 text-black px-4 py-2 rounded-lg font-black font-oswald text-xs uppercase tracking-wider shadow"
+                                                            >
+                                                                {pack.cost === 0 ? 'CLAIM PACK' : `BUY • ${pack.cost.toLocaleString()} SC`}
+                                                            </button>
                                                         )}
                                                     </div>
                                                 </div>
@@ -3896,630 +4359,138 @@
                                 </div>
                             )}
 
-                            {/* MY TEAM / PLAYBOOKS / ITEMS / CATALOG */}
-                            {activeTab === 'lineup' && (
-                                <div className="p-4 space-y-4 animate-fade-in max-w-4xl mx-auto">
-                                    <div className="flex flex-wrap justify-between items-center gap-2 border-b border-blue-900/50 pb-2">
-                                        <div>
-                                            <h2 className="text-2xl font-bold font-oswald">MY TEAM</h2>
-                                            <span className="text-xs text-yellow-400 font-bold">TEAM OVR: {calculateTeamOvr()} (Includes Playbook Chem)</span>
+                            {/* LEADERBOARD WITH BADGES & STREAK FLAMES */}
+                            {activeTab === 'leaderboard' && (
+                                <div className="p-4 space-y-4 animate-fade-in max-w-2xl mx-auto">
+                                    <div className="flex justify-between items-center">
+                                        <div className="flex items-center gap-2">
+                                            <PngIcon exactFile="leaderboard.png" name="leaderboard" className="w-7 h-7" />
+                                            <h2 className="text-2xl font-black font-oswald">GLOBAL RANKINGS</h2>
                                         </div>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            <button onClick={() => setTeamSubTab('lineup')} className={`px-2.5 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'lineup' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
-                                                Lineup
-                                            </button>
-                                            <button onClick={() => setTeamSubTab('playbooks')} className={`px-2.5 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'playbooks' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
-                                                Playbooks
-                                            </button>
-                                            <button onClick={() => setTeamSubTab('items')} className={`px-2.5 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'items' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-gray-400'}`}>
-                                                My Items ({inventory.length})
-                                            </button>
-                                            <button onClick={() => setTeamSubTab('catalog')} className={`px-2.5 py-1.5 rounded text-xs font-black font-oswald uppercase ${teamSubTab === 'catalog' ? 'bg-yellow-400 text-black' : 'bg-slate-900 text-gray-400'}`}>
-                                                Catalog ({fullPlayerDb.length})
-                                            </button>
-                                        </div>
+                                        <select value={lbSort} onChange={e => setLbSort(e.target.value)} className="bg-[#081226] border border-blue-900/60 text-xs p-2 rounded-lg font-bold text-blue-300">
+                                            <option value="wins">Sort by Wins</option>
+                                            <option value="rp">Sort by Ranked RP</option>
+                                            <option value="streak">Sort by Win Streak</option>
+                                        </select>
                                     </div>
-
-                                    {teamSubTab === 'lineup' && (
-                                        <>
-                                            <div className="flex justify-between items-center bg-[#081226]/90 border border-blue-900/50 p-3 rounded-xl">
-                                                <span className="text-xs text-blue-200">Tap any card to flip & see back stats, or tap Swap to change starter.</span>
-                                                <button onClick={autoBestLineup} className="bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs px-3 py-1.5 rounded uppercase font-oswald shrink-0">
-                                                    Best Lineup
-                                                </button>
-                                            </div>
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                                                {Object.keys(lineup).map(pos => {
-                                                    const starter = lineup[pos];
-                                                    return (
-                                                        <div key={pos} className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-2 flex flex-col items-center">
-                                                            <div className="w-full flex justify-between items-center mb-1.5 px-1">
-                                                                <span className="text-xs font-black text-blue-400 font-oswald">{pos}</span>
-                                                                <button onClick={() => setSelectingPos(pos)} className="text-[10px] bg-blue-600/30 border border-blue-400/40 px-2 py-0.5 rounded font-bold text-blue-200">
-                                                                    {starter ? 'Swap' : '+ Assign'}
-                                                                </button>
+                                    <div className="bg-[#081226]/90 rounded-xl border border-blue-900/50 overflow-hidden">
+                                        {leaderboard.map((p, i) => {
+                                            const pTrustee = (p.games_played || 0) > 30 && (p.playtime_minutes || 0) > 60;
+                                            return (
+                                                <div key={i} className="p-3.5 border-b border-blue-900/30 flex justify-between items-center text-sm">
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <span className={`font-black font-oswald w-6 text-center ${i < 3 ? 'text-yellow-400 text-lg' : 'text-gray-500'}`}>#{i+1}</span>
+                                                        <div className="min-w-0">
+                                                            <div className="flex items-center gap-1.5">
+                                                                <p className={`font-bold truncate ${p.role === 'owner' ? 'gold-gradient' : 'text-white'}`}>{p.username || 'Player'}</p>
+                                                                {p.role === 'owner' && <img src="./owner.PNG" className="w-4 h-4 rounded-full" />}
+                                                                {p.role === 'developer' && <PngIcon name="dev" className="w-4 h-4" />}
+                                                                {p.role === 'staff' && <PngIcon name="staff" className="w-4 h-4" />}
+                                                                {pTrustee && <PngIcon name="trustee" className="w-4 h-4" />}
+                                                                <PngIcon name="global" className="w-4 h-4" />
+                                                                <StreakFlameBadge streak={p.streak} className="w-4 h-4" />
                                                             </div>
-                                                            {starter ? (
-                                                                <UltimatePlayerCard player={starter} size="sm" chemBoost={getCardChemBoost(starter)} onFlipSound={() => playSound('sfx-flip')} />
-                                                            ) : (
-                                                                <div onClick={() => setSelectingPos(pos)} className="w-full h-56 rounded-lg border border-dashed border-blue-800/70 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:border-blue-400">
-                                                                    <span className="text-xl">+</span>
-                                                                    <span className="text-[10px] font-bold uppercase mt-1">Empty {pos}</span>
-                                                                </div>
-                                                            )}
+                                                            <p className="text-[10px] text-blue-300/70">{p.clan_name || 'Free Agent'}</p>
                                                         </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </>
-                                    )}
-
-                                    {teamSubTab === 'playbooks' && (
-                                        <div className="space-y-4">
-                                            <div className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-4 space-y-3">
-                                                <h3 className="text-lg font-black font-oswald text-blue-400 uppercase">Offensive Playbook & Scheme Chemistry</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                                    {OFF_PLAYBOOKS.map(pb => (
-                                                        <div
-                                                            key={pb.id}
-                                                            onClick={async () => {
-                                                                playSound('sfx-click');
-                                                                setOffPlaybook(pb.id);
-                                                                await saveProfile({ off_playbook: pb.id });
-                                                            }}
-                                                            className={`p-3 rounded-xl border cursor-pointer transition-all ${offPlaybook === pb.id ? 'bg-blue-950/90 border-yellow-400' : 'bg-black/60 border-blue-900/40 hover:border-blue-500'}`}
-                                                        >
-                                                            <div className="flex justify-between items-center">
-                                                                <span className="font-black font-oswald text-base text-white">{pb.id}</span>
-                                                                {offPlaybook === pb.id && <span className="text-[10px] bg-yellow-400 text-black font-black px-2 py-0.5 rounded uppercase">EQUIPPED</span>}
-                                                            </div>
-                                                            <p className="text-xs text-green-400 font-semibold mt-1">{pb.desc}</p>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-[#081226]/90 border border-blue-900/50 rounded-xl p-4 space-y-3">
-                                                <h3 className="text-lg font-black font-oswald text-red-400 uppercase">Defensive Playbook & Scheme Chemistry</h3>
-                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                                    {DEF_PLAYBOOKS.map(pb => (
-                                                        <div
-                                                            key={pb.id}
-                                                            onClick={async () => {
-                                                                playSound('sfx-click');
-                                                                setDefPlaybook(pb.id);
-                                                                await saveProfile({ def_playbook: pb.id });
-                                                            }}
-                                                            className={`p-3 rounded-xl border cursor-pointer transition-all ${defPlaybook === pb.id ? 'bg-red-950/70 border-yellow-400' : 'bg-black/60 border-blue-900/40 hover:border-red-500'}`}
-                                                        >
-                                                            <div className="flex justify-between items-center">
-                                                                <span className="font-black font-oswald text-base text-white">{pb.id}</span>
-                                                                {defPlaybook === pb.id && <span className="text-[10px] bg-yellow-400 text-black font-black px-2 py-0.5 rounded uppercase">ACTIVE</span>}
-                                                            </div>
-                                                            <p className="text-xs text-green-400 font-semibold mt-1">{pb.desc}</p>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {(teamSubTab === 'items' || teamSubTab === 'catalog') && (
-                                        <div className="space-y-3">
-                                            <div className="bg-[#081226]/90 border border-blue-900/50 p-3 rounded-xl space-y-2.5">
-                                                <div className="flex flex-col sm:flex-row gap-2">
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Search player name (e.g. Brady, Downs, Moss)..."
-                                                        value={catalogSearch}
-                                                        onChange={(e) => setCatalogSearch(e.target.value)}
-                                                        className="flex-1 bg-black border border-blue-900/60 rounded-lg p-2 text-xs text-white outline-none focus:border-blue-400"
-                                                    />
-                                                    <div className="flex gap-2">
-                                                        <select value={catalogProgramFilter} onChange={(e) => setCatalogProgramFilter(e.target.value)} className="bg-black border border-blue-900/60 rounded-lg p-2 text-xs text-white outline-none">
-                                                            <option value="ALL">All Programs</option>
-                                                            <option value="MOST FEARED">Most Feared (Voided)</option>
-                                                            <option value="CANTON LTD">Canton LTD</option>
-                                                            <option value="ZERO CHILL">Zero Chill</option>
-                                                            <option value="GOLDEN TICKET">Golden Ticket</option>
-                                                            <option value="ALL-MADDEN">All-Madden</option>
-                                                            <option value="EMERALD">Emerald</option>
-                                                            <option value="PHENOM">Phenom</option>
-                                                            <option value="CORE ELITE">Core Elite</option>
-                                                            <option value="CORE SILVER">Core Silver</option>
-                                                            <option value="CORE BRONZE">Core Bronze</option>
-                                                        </select>
-                                                        <button onClick={() => setCatalogSortOrder(o => o === 'desc' ? 'asc' : 'desc')} className="bg-slate-900 border border-blue-900/60 px-3 py-2 rounded-lg text-xs font-bold text-blue-300 whitespace-nowrap">
-                                                            OVR {catalogSortOrder === 'desc' ? '↓' : '↑'}
-                                                        </button>
+                                                    </div>
+                                                    <div className="text-right font-bold shrink-0">
+                                                        {lbSort === 'wins' && <span className="text-green-400">{p.wins || 0}W - {p.losses || 0}L</span>}
+                                                        {lbSort === 'rp' && <span className="text-blue-400">{p.rp || 0} RP</span>}
+                                                        {lbSort === 'streak' && <span className="text-yellow-400">{p.streak || 0} Streak</span>}
                                                     </div>
                                                 </div>
-                                                <div className="flex gap-1.5 overflow-x-auto pb-1">
-                                                    {['ALL', 'QB', 'RB', 'WR', 'TE', 'OL', 'EDGE', 'DT', 'LB', 'CB', 'S', 'K'].map(posTag => (
-                                                        <button
-                                                            key={posTag}
-                                                            onClick={() => setCatalogPosFilter(posTag)}
-                                                            className={`px-2.5 py-1 rounded text-[11px] font-black font-oswald uppercase ${catalogPosFilter === posTag ? 'bg-blue-600 text-white' : 'bg-black text-gray-400'}`}
-                                                        >
-                                                            {posTag}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                                                {displayedCatalogItems.map((item, idx) => {
-                                                    const tier = RARITY_TIERS[item.player_rarity || item.rarity] || RARITY_TIERS["Bronze"];
-                                                    const qsVal = item.quick_sell_val || tier.quickSell || 100;
-                                                    return (
-                                                        <div key={item.id || idx} className="flex flex-col gap-1.5">
-                                                            <UltimatePlayerCard
-                                                                player={item}
-                                                                size="sm"
-                                                                chemBoost={getCardChemBoost(item)}
-                                                                badgeText={teamSubTab === 'catalog' ? 'CATALOG' : null}
-                                                                onFlipSound={() => playSound('sfx-flip')}
-                                                            />
-                                                            {teamSubTab === 'items' && (
-                                                                <div className="grid grid-cols-2 gap-1">
-                                                                    <button
-                                                                        onClick={() => { setSellingItem(item); setSellPriceInput(Math.max(250, qsVal * 2)); }}
-                                                                        className="bg-blue-600/30 border border-blue-400/40 hover:bg-blue-600 text-blue-200 hover:text-white text-[9px] font-black py-1 rounded uppercase font-oswald"
-                                                                    >
-                                                                        Auction
-                                                                    </button>
-                                                                    <button
-                                                                        onClick={() => handleQuickSell(item)}
-                                                                        className="bg-red-950/70 border border-red-500/40 hover:bg-red-700 text-red-200 hover:text-white text-[9px] font-black py-1 rounded uppercase font-oswald"
-                                                                    >
-                                                                        Sell +{qsVal}
-                                                                    </button>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* ONLINE RANKED H2H HUB */}
-                            {activeTab === 'ranked' && (
-                                <div className="p-4 flex flex-col items-center space-y-5 pt-6 text-center animate-fade-in max-w-md mx-auto">
-                                    <h2 className="text-3xl font-black font-oswald tracking-wider">ONLINE RANKED H2H</h2>
-                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-6 rounded-2xl w-full shadow-2xl">
-                                        <p className="text-xs text-gray-400 font-bold uppercase mb-1">Current Division</p>
-                                        <h3 className={`text-3xl font-black font-oswald ${currentRank.color}`}>{currentRank.name}</h3>
-                                        <p className="text-sm font-bold text-gray-300 mt-1">{rp} RP</p>
-                                        <div className="w-full bg-gray-800 h-2.5 rounded-full mt-4 overflow-hidden">
-                                            <div className="bg-blue-600 h-full transition-all duration-500" style={{ width: `${Math.min(100, ((rp % 500) / 500) * 100)}%` }}></div>
-                                        </div>
+                                            );
+                                        })}
                                     </div>
-
-                                    {!isQueueing ? (
-                                        <button onClick={startRankedQueue} className="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl text-xl font-black font-oswald tracking-widest uppercase shadow-[0_0_25px_rgba(37,99,235,0.5)]">
-                                            Find Ranked Opponent
-                                        </button>
-                                    ) : (
-                                        <div className="w-full bg-[#081226] border border-blue-500/60 p-5 rounded-xl space-y-3">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <span className="w-3 h-3 rounded-full bg-blue-400 animate-ping"></span>
-                                                <span className="text-sm font-black font-oswald tracking-wider text-blue-300 uppercase">{queueStatus}</span>
-                                            </div>
-                                            <p className="text-xs font-mono text-gray-400">Elapsed: {queueSeconds}s • Team OVR: {calculateTeamOvr()}</p>
-                                            <button onClick={cleanupQueue} className="w-full bg-red-600/20 border border-red-500 text-red-400 py-2 rounded-lg text-xs font-bold uppercase">
-                                                Cancel Queue
-                                            </button>
-                                        </div>
-                                    )}
                                 </div>
                             )}
 
                             {/* SETTINGS PAGE */}
                             {activeTab === 'settings' && (
-                                <div className="p-4 space-y-4 animate-fade-in max-w-xl mx-auto">
-                                    <div className="flex justify-between items-center border-b border-blue-900/50 pb-2">
-                                        <h2 className="text-2xl font-black font-oswald tracking-wider">GAME & DYNASTY SETTINGS</h2>
-                                        <button onClick={() => navigate('menu')} className="text-xs bg-slate-900 border border-blue-900/60 px-3 py-1 rounded-lg font-bold text-blue-300">Back</button>
+                                <div className="p-4 space-y-5 animate-fade-in max-w-xl mx-auto">
+                                    <div className="flex items-center gap-2.5 border-b border-blue-900/50 pb-2">
+                                        <PngIcon exactFile="settings.PNG" name="settings" className="w-7 h-7" />
+                                        <h2 className="text-2xl font-black font-oswald">SETTINGS</h2>
                                     </div>
 
-                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-3">
-                                        <h3 className="text-sm font-black font-oswald text-blue-400 uppercase tracking-wider">Player Identity</h3>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                placeholder={`Current: ${displayName}`}
-                                                value={editUsernameInput}
-                                                onChange={(e) => setEditUsernameInput(e.target.value)}
-                                                className="flex-1 bg-black border border-blue-900/60 rounded-lg p-2.5 text-sm text-white outline-none focus:border-blue-400"
-                                            />
-                                            <button
-                                                onClick={async () => {
-                                                    const clean = editUsernameInput.trim();
-                                                    if (!clean) return;
-                                                    setDisplayName(clean);
-                                                    setEditUsernameInput("");
-                                                    await saveProfile({ username: clean });
-                                                    alert(`Username updated to ${clean}!`);
-                                                }}
-                                                className="bg-blue-600 px-4 py-2 rounded-lg text-xs font-black font-oswald uppercase"
-                                            >
-                                                Save Name
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-3">
-                                        <h3 className="text-sm font-black font-oswald text-blue-400 uppercase tracking-wider">Clan Branding & Theme</h3>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                placeholder={`Clan Name: ${clanName || 'Free Agents'}`}
-                                                value={editClanInput}
-                                                onChange={(e) => setEditClanInput(e.target.value)}
-                                                className="flex-1 bg-black border border-blue-900/60 rounded-lg p-2.5 text-sm text-white outline-none focus:border-blue-400"
-                                            />
-                                            <button
-                                                onClick={async () => {
-                                                    const clean = editClanInput.trim();
-                                                    if (!clean) return;
-                                                    setClanName(clean);
-                                                    setEditClanInput("");
-                                                    await saveProfile({ clan_name: clean });
-                                                    alert(`Clan updated to ${clean}!`);
-                                                }}
-                                                className="bg-blue-600 px-4 py-2 rounded-lg text-xs font-black font-oswald uppercase"
-                                            >
-                                                Save Clan
-                                            </button>
-                                        </div>
-
-                                        <div className="flex items-center justify-between pt-1">
-                                            <span className="text-xs font-bold text-gray-300">Primary Clan Accent Color</span>
-                                            <div className="flex items-center gap-2">
-                                                {["#1d4ed8", "#dc2626", "#16a34a", "#eab308", "#9333ea", "#06b6d4"].map(hex => (
-                                                    <button
-                                                        key={hex}
-                                                        onClick={async () => {
-                                                            setClanColor(hex);
-                                                            await saveProfile({ clan_color: hex });
-                                                        }}
-                                                        className={`w-6 h-6 rounded-full border-2 ${clanColor === hex ? 'border-white scale-110' : 'border-transparent'}`}
-                                                        style={{ backgroundColor: hex }}
-                                                    />
-                                                ))}
-                                                <input
-                                                    type="color"
-                                                    value={clanColor}
-                                                    onChange={async (e) => {
-                                                        setClanColor(e.target.value);
-                                                        await saveProfile({ clan_color: e.target.value });
-                                                    }}
-                                                    className="w-7 h-7 bg-transparent cursor-pointer"
-                                                />
+                                    <div className="bg-[#081226]/90 p-4 rounded-xl border border-blue-900/50 space-y-3">
+                                        <h3 className="text-xs font-black tracking-widest uppercase text-blue-400">Account &amp; Profile</h3>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 uppercase font-bold">Display Username</label>
+                                            <div className="flex gap-2 mt-1">
+                                                <input type="text" placeholder={displayName} value={editUsernameInput} onChange={e => setEditUsernameInput(e.target.value)} className="flex-1 bg-black border border-blue-900/60 p-2.5 rounded-lg text-sm text-white" />
+                                                <button onClick={async () => { if (!editUsernameInput.trim()) return; setDisplayName(editUsernameInput.trim()); await saveProfile({ username: editUsernameInput.trim() }); setEditUsernameInput(""); alert("Username updated!"); }} className="bg-blue-600 px-4 rounded-lg text-xs font-bold uppercase">Save</button>
                                             </div>
                                         </div>
-
-                                        <div className="pt-1">
-                                            <label className="text-xs font-bold text-gray-300 block mb-1.5">Upload Custom Clan Emblem / Logo</label>
-                                            <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full text-xs text-gray-400 bg-black p-2 rounded-lg border border-blue-900/50" />
+                                        <div className="pt-2 border-t border-blue-900/40 flex justify-between items-center text-xs">
+                                            <span className="text-gray-400">Signed in as: <strong className="text-white">{session.user.email}</strong></span>
+                                            <span className="text-yellow-400 font-bold uppercase">{userRole}</span>
                                         </div>
                                     </div>
 
-                                    <div className="bg-[#081226]/90 border border-blue-900/50 p-4 rounded-xl space-y-3">
-                                        <h3 className="text-sm font-black font-oswald text-blue-400 uppercase tracking-wider">Audio & Visuals</h3>
+                                    <div className="bg-[#081226]/90 p-4 rounded-xl border border-blue-900/50 space-y-3">
+                                        <h3 className="text-xs font-black tracking-widest uppercase text-blue-400">Clan Identity &amp; Customization</h3>
+                                        <div className="flex gap-2">
+                                            <input type="text" placeholder={clanName || "Enter Clan Name"} value={editClanInput} onChange={e => setEditClanInput(e.target.value)} className="flex-1 bg-black border border-blue-900/60 p-2.5 rounded-lg text-sm text-white" />
+                                            <button onClick={async () => { if (!editClanInput.trim()) return; setClanName(editClanInput.trim()); await saveProfile({ clan_name: editClanInput.trim() }); setEditClanInput(""); alert("Clan updated!"); }} className="bg-blue-600 px-4 rounded-lg text-xs font-bold uppercase">Save</button>
+                                        </div>
+                                        <div className="flex justify-between items-center text-sm pt-1">
+                                            <span>Clan Accent Color</span>
+                                            <input type="color" value={clanColor} onChange={async (e) => { setClanColor(e.target.value); await saveProfile({ clan_color: e.target.value }); }} className="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+                                        </div>
+                                        <div className="pt-1">
+                                            <p className="text-[10px] text-gray-400 font-bold uppercase mb-1.5">Upload Custom Clan Logo</p>
+                                            <input type="file" accept="image/*" onChange={handleImageUpload} className="text-xs text-gray-300 w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white" />
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-[#081226]/90 p-4 rounded-xl border border-blue-900/50 space-y-4">
+                                        <h3 className="text-xs font-black tracking-widest uppercase text-blue-400">Audio &amp; Visual Preferences</h3>
                                         <div className="flex justify-between items-center">
                                             <div>
-                                                <p className="text-xs font-bold text-white">Sound Effects & Intro Theme</p>
-                                                <p className="text-[10px] text-gray-400">Card flips, pack rips, touchdown horns & intro audio</p>
+                                                <p className="text-sm font-bold">Sound Effects &amp; Card Audio</p>
+                                                <p className="text-[10px] text-gray-400">Toggle button clicks, pack rips &amp; card flip audio</p>
                                             </div>
-                                            <button
-                                                onClick={() => setAudioEnabled(a => !a)}
-                                                className={`px-4 py-1.5 rounded-full text-xs font-black font-oswald uppercase ${audioEnabled ? 'bg-green-600 text-white' : 'bg-gray-800 text-gray-400'}`}
-                                            >
-                                                {audioEnabled ? 'ON' : 'MUTED'}
+                                            <button onClick={() => setAudioEnabled(!audioEnabled)} className={`px-4 py-1.5 rounded-full text-xs font-black ${audioEnabled ? 'bg-green-600 text-white' : 'bg-gray-800 text-gray-400'}`}>
+                                                {audioEnabled ? 'ON' : 'OFF'}
                                             </button>
                                         </div>
-
-                                        <div className="space-y-1 pt-1">
-                                            <div className="flex justify-between text-xs">
-                                                <span className="font-bold text-white">Starfield Particle Density</span>
-                                                <span className="text-blue-400 font-mono">{starDensity} stars</span>
+                                        <div>
+                                            <div className="flex justify-between text-xs mb-1">
+                                                <span className="font-bold">Blue Starfield Density</span>
+                                                <span className="text-blue-400 font-mono">{starDensity} Stars</span>
                                             </div>
-                                            <input
-                                                type="range"
-                                                min="40"
-                                                max="320"
-                                                value={starDensity}
-                                                onChange={(e) => {
-                                                    const val = Number(e.target.value);
-                                                    setStarDensity(val);
-                                                    if (window.rebuildStarfield) window.rebuildStarfield(val);
-                                                }}
-                                                className="w-full accent-blue-500"
-                                            />
+                                            <input type="range" min="40" max="300" value={starDensity} onChange={(e) => { const val = Number(e.target.value); setStarDensity(val); if (window.rebuildStarfield) window.rebuildStarfield(val); }} className="w-full accent-blue-500" />
                                         </div>
                                     </div>
 
-                                    <button onClick={logout} className="w-full bg-red-600/20 border border-red-600 text-red-400 py-3.5 rounded-xl font-black font-oswald tracking-widest uppercase">
+                                    <button onClick={logout} className="w-full bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-800 py-3.5 rounded-xl font-bold text-sm uppercase tracking-wider">
                                         Sign Out of Account
                                     </button>
-                                </div>
-                            )}
-
-                            {/* LIVE GAMECAST ENGINE (CPU, FRANCHISE & ONLINE H2H) */}
-                            {activeTab === 'match' && (
-                                <div className="p-3 sm:p-4 flex flex-col space-y-2.5 animate-fade-in max-w-3xl mx-auto">
-                                    <div className="bg-[#081226]/95 border border-blue-900/60 rounded-xl p-3 shadow-2xl">
-                                        <div className="flex justify-between items-center text-[10px] text-gray-400 font-bold mb-1">
-                                            <span className="text-blue-400 uppercase">
-                                                {matchState.mode === 'ranked' ? 'ONLINE RANKED H2H' : matchState.mode === 'franchise' ? `FRANCHISE • ${matchState.difficulty?.name}` : `VS CPU • ${matchState.difficulty?.name}`}
-                                            </span>
-                                            <span className="text-white font-mono text-xs bg-black/70 px-2 py-0.5 rounded border border-blue-900/50">
-                                                Q{matchState.quarter} • {formatClock(matchState.clockSeconds)}
-                                            </span>
-                                            <button
-                                                onClick={() => {
-                                                    if (matchSyncRef.current) clearInterval(matchSyncRef.current);
-                                                    setMatchState(prev => ({ ...prev, active: false }));
-                                                    navigate('menu');
-                                                }}
-                                                className="text-red-400 underline font-bold"
-                                            >
-                                                Quit
-                                            </button>
-                                        </div>
-
-                                        <div className="flex justify-between items-center py-1">
-                                            <div className="text-left w-2/5">
-                                                <div className="flex items-center gap-1.5">
-                                                    {matchState.possession === 'home' && <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-pulse"></span>}
-                                                    <p className="text-xs sm:text-sm font-black truncate text-white">{matchState.homeName}</p>
-                                                </div>
-                                                <p className="text-[10px] text-gray-400">OVR {matchState.homeOvr}</p>
-                                                <p className="text-3xl font-black font-oswald text-white leading-none mt-0.5">{matchState.homeScore}</p>
-                                            </div>
-
-                                            <div className="text-center w-1/5">
-                                                <span className="bg-blue-950 border border-blue-500/40 px-2 py-1 rounded text-[10px] font-black font-oswald text-blue-300 block">
-                                                    {matchState.pendingPat ? 'PAT' : `${matchState.down === 1 ? '1ST' : matchState.down === 2 ? '2ND' : matchState.down === 3 ? '3RD' : '4TH'} & ${matchState.distance}`}
-                                                </span>
-                                                <span className="text-[10px] font-bold text-yellow-400 mt-1 block">
-                                                    {matchState.yardLine === 50 ? '50 YD' : matchState.yardLine > 50 ? `OPP ${100 - matchState.yardLine}` : `OWN ${matchState.yardLine}`}
-                                                </span>
-                                            </div>
-
-                                            <div className="text-right w-2/5">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    <p className="text-xs sm:text-sm font-black truncate text-white">{matchState.awayName}</p>
-                                                    {matchState.possession === 'away' && <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 animate-pulse"></span>}
-                                                </div>
-                                                <p className="text-[10px] text-gray-400">OVR {matchState.awayOvr}</p>
-                                                <p className="text-3xl font-black font-oswald text-white leading-none mt-0.5">{matchState.awayScore}</p>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-2 pt-2 border-t border-blue-900/40">
-                                            <div className="flex justify-between text-[9px] font-bold uppercase mb-1">
-                                                <span className="text-blue-400">{matchState.homeName} {winProbPct}%</span>
-                                                <span className="text-gray-400">ESPN WIN PROBABILITY</span>
-                                                <span className="text-red-400">{100 - winProbPct}% {matchState.awayName}</span>
-                                            </div>
-                                            <div className="w-full h-1.5 bg-red-600 rounded-full overflow-hidden flex">
-                                                <div className="bg-blue-500 h-full transition-all duration-500" style={{ width: `${winProbPct}%` }}></div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="relative h-36 sm:h-44 rounded-xl bg-gradient-to-b from-emerald-900 to-green-950 border-2 border-white/25 overflow-hidden shadow-inner flex items-center">
-                                        <div className="w-10 h-full bg-blue-900/90 border-r-2 border-white/70 flex items-center justify-center shrink-0">
-                                            <span className="-rotate-90 text-[10px] font-black tracking-widest text-white/80 whitespace-nowrap">HOME</span>
-                                        </div>
-
-                                        <div className="flex-1 h-full relative flex justify-between px-2">
-                                            {[10, 20, 30, 40, 50, 40, 30, 20, 10].map((num, idx) => (
-                                                <div key={idx} className="h-full border-l border-white/25 flex flex-col justify-between py-1.5 items-center">
-                                                    <span className="text-[9px] font-bold text-white/50 font-oswald">{num}</span>
-                                                    <span className="text-[9px] font-bold text-white/50 font-oswald">{num}</span>
-                                                </div>
-                                            ))}
-
-                                            <div
-                                                className="absolute top-0 bottom-0 w-0.5 bg-blue-400 shadow-[0_0_8px_#60a5fa] transition-all duration-500"
-                                                style={{ left: `${matchState.possession === 'home' ? matchState.yardLine : 100 - matchState.yardLine}%` }}
-                                            ></div>
-
-                                            <div
-                                                className="absolute top-0 bottom-0 w-0.5 bg-yellow-400 shadow-[0_0_8px_#facc15] transition-all duration-500"
-                                                style={{
-                                                    left: `${matchState.possession === 'home'
-                                                        ? Math.min(100, matchState.yardLine + matchState.distance)
-                                                        : Math.max(0, (100 - matchState.yardLine) - matchState.distance)}%`
-                                                }}
-                                            ></div>
-
-                                            <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-                                                {matchState.lastRouteType && (
-                                                    <path
-                                                        key={`${matchState.drivePlays}-${matchState.yardLine}`}
-                                                        d={matchState.lastRouteType === 'pass-deep'
-                                                            ? `M ${matchState.possession === 'home' ? matchState.yardLine : 100 - matchState.yardLine} 50 Q 50 10, ${matchState.possession === 'home' ? Math.min(98, matchState.yardLine + Math.max(8, matchState.lastPlayYards)) : Math.max(2, (100 - matchState.yardLine) - Math.max(8, matchState.lastPlayYards))} 25`
-                                                            : `M ${matchState.possession === 'home' ? matchState.yardLine : 100 - matchState.yardLine} 50 L ${matchState.possession === 'home' ? Math.min(98, matchState.yardLine + Math.max(4, matchState.lastPlayYards)) : Math.max(2, (100 - matchState.yardLine) - Math.max(4, matchState.lastPlayYards))} 50`}
-                                                        fill="none"
-                                                        stroke="#facc15"
-                                                        strokeWidth="1.8"
-                                                        className="animate-route-line"
-                                                    />
-                                                )}
-                                            </svg>
-
-                                            <div
-                                                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500 z-10 flex flex-col items-center"
-                                                style={{ left: `${matchState.possession === 'home' ? matchState.yardLine : 100 - matchState.yardLine}%` }}
-                                            >
-                                                <div className="w-4 h-2.5 rounded-full bg-amber-700 border border-white shadow-[0_0_12px_rgba(255,255,255,0.9)]"></div>
-                                            </div>
-                                        </div>
-
-                                        <div className="w-10 h-full bg-red-900/90 border-l-2 border-white/70 flex items-center justify-center shrink-0">
-                                            <span className="rotate-90 text-[10px] font-black tracking-widest text-white/80 whitespace-nowrap">AWAY</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-black/85 border border-blue-900/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-0.5">
-                                                <span className="text-[9px] font-bold uppercase text-gray-400">
-                                                    DRIVE: {matchState.drivePlays} PLAYS, {matchState.driveYards} YDS
-                                                </span>
-                                                {matchState.bannerText && (
-                                                    <span className={`${matchState.bannerColor} px-2 py-0.5 rounded text-[9px] font-black uppercase`}>
-                                                        {matchState.bannerText}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-xs font-semibold text-gray-100 leading-snug">{matchState.commentary}</p>
-                                        </div>
-                                        <button onClick={() => setShowBoxScore(s => !s)} className="bg-slate-900 border border-blue-800/60 px-2.5 py-1.5 rounded-lg text-[10px] font-black font-oswald uppercase text-blue-300 shrink-0">
-                                            {showBoxScore ? 'Hide Stats' : 'Box Score'}
-                                        </button>
-                                    </div>
-
-                                    {showBoxScore && (
-                                        <div className="bg-[#081226] border border-blue-900/60 rounded-xl p-3 grid grid-cols-3 gap-2 text-center text-xs">
-                                            <div className="bg-black/50 p-2 rounded">
-                                                <p className="text-[9px] text-gray-400 font-bold">PASSING</p>
-                                                <p className="font-black text-white">{matchState.boxScore.passYds} YDS • {matchState.boxScore.passTds} TD</p>
-                                            </div>
-                                            <div className="bg-black/50 p-2 rounded">
-                                                <p className="text-[9px] text-gray-400 font-bold">RUSHING</p>
-                                                <p className="font-black text-white">{matchState.boxScore.rushYds} YDS • {matchState.boxScore.rushTds} TD</p>
-                                            </div>
-                                            <div className="bg-black/50 p-2 rounded">
-                                                <p className="text-[9px] text-gray-400 font-bold">DEFENSE</p>
-                                                <p className="font-black text-cyan-400">{matchState.boxScore.sacks} SCK • {matchState.boxScore.ints} INT</p>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <div className="bg-[#081226]/95 border border-blue-900/60 rounded-xl p-3 space-y-2.5">
-                                        {matchState.mode === 'ranked' && matchState.possession !== matchState.mySide ? (
-                                            <div className="py-6 text-center space-y-2">
-                                                <p className="text-sm font-black font-oswald text-yellow-400 uppercase animate-pulse">
-                                                    OPPONENT IS CALLING THEIR PLAY...
-                                                </p>
-                                                <p className="text-xs text-gray-400">Live scoreboard updates automatically when they snap the ball.</p>
-                                            </div>
-                                        ) : matchState.pendingPat ? (
-                                            <div className="space-y-2">
-                                                <p className="text-xs font-black font-oswald text-yellow-400 uppercase text-center">TOUCHDOWN! CHOOSE CONVERSION</p>
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <button onClick={() => executePlayCall({ name: "Kick PAT (1 PT)" }, "PAT")} className="bg-green-600 hover:bg-green-500 p-3 rounded-xl font-black font-oswald uppercase text-sm">
-                                                        Kick PAT (+1 PT)
-                                                    </button>
-                                                    <button onClick={() => executePlayCall({ name: "Go For 2 (2 PTS)" }, "PAT")} className="bg-yellow-500 hover:bg-yellow-400 text-black p-3 rounded-xl font-black font-oswald uppercase text-sm">
-                                                        Go For 2 (+2 PTS)
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ) : matchState.possession === matchState.mySide ? (
-                                            <>
-                                                <div className="flex gap-1.5 overflow-x-auto">
-                                                    {["Run", "Short / RPO", "Deep / PA", "Special Teams"].map(tab => (
-                                                        <button
-                                                            key={tab}
-                                                            onClick={() => setPlaybookTab(tab)}
-                                                            className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-black font-oswald uppercase tracking-wider whitespace-nowrap ${playbookTab === tab ? 'bg-blue-600 text-white' : 'bg-black text-gray-400'}`}
-                                                        >
-                                                            {tab}
-                                                        </button>
-                                                    ))}
-                                                </div>
-
-                                                {playbookTab === "Special Teams" ? (
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        <button
-                                                            onClick={() => executePlayCall({ name: "Kick Field Goal" }, "SpecialTeams")}
-                                                            className="bg-black/80 hover:bg-green-950/60 border border-green-500/40 p-3 rounded-xl text-left"
-                                                        >
-                                                            <p className="font-black text-xs text-green-400">Kick Field Goal ({(100 - matchState.yardLine) + 17} YDS)</p>
-                                                            <p className="text-[10px] text-gray-400 mt-0.5">Attempt 3 points with your Kicker</p>
-                                                        </button>
-                                                        <button
-                                                            onClick={() => executePlayCall({ name: "Punt Ball" }, "SpecialTeams")}
-                                                            className="bg-black/80 hover:bg-blue-950/60 border border-blue-500/40 p-3 rounded-xl text-left"
-                                                        >
-                                                            <p className="font-black text-xs text-blue-300">Punt Ball</p>
-                                                            <p className="text-[10px] text-gray-400 mt-0.5">Pin opponent deep in their territory</p>
-                                                        </button>
-                                                    </div>
-                                                ) : (
-                                                    <div className="grid grid-cols-2 gap-2">
-                                                        {PLAYBOOK_CALLS[playbookTab].map((play, idx) => (
-                                                            <button
-                                                                key={idx}
-                                                                onClick={() => executePlayCall(play, playbookTab)}
-                                                                className="bg-black/80 hover:bg-blue-950/70 border border-blue-900/60 hover:border-blue-400 p-2.5 rounded-xl text-left transition-all active:scale-95"
-                                                            >
-                                                                <div className="flex justify-between items-center mb-0.5">
-                                                                    <span className="font-black text-xs text-white truncate">{play.name}</span>
-                                                                    <span className="text-[8px] font-bold bg-blue-900/60 text-blue-300 px-1.5 py-0.5 rounded shrink-0 ml-1">{play.tag}</span>
-                                                                </div>
-                                                                <p className="text-[10px] text-gray-400 leading-tight">{play.desc}</p>
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <div className="flex justify-between items-center">
-                                                    <span className="text-xs font-black font-oswald text-red-400 uppercase">DEFENSIVE PLAYCALL ({defPlaybook})</span>
-                                                    <span className="text-[10px] text-gray-400">Stop {matchState.awayName}</span>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    {PLAYBOOK_CALLS["Defense"].map((play, idx) => (
-                                                        <button
-                                                            key={idx}
-                                                            onClick={() => executePlayCall(play, "Defense")}
-                                                            className="bg-black/80 hover:bg-red-950/60 border border-red-900/50 hover:border-red-400 p-2.5 rounded-xl text-left transition-all active:scale-95"
-                                                        >
-                                                            <div className="flex justify-between items-center mb-0.5">
-                                                                <span className="font-black text-xs text-white truncate">{play.name}</span>
-                                                                <span className="text-[8px] font-bold bg-red-950 text-red-300 px-1.5 py-0.5 rounded shrink-0 ml-1">{play.tag}</span>
-                                                            </div>
-                                                            <p className="text-[10px] text-gray-400 leading-tight">{play.desc}</p>
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
                                 </div>
                             )}
 
                         </main>
                     </div>
 
-                    {/* SUPPORT & REPORT MODAL */}
+                    {/* SUPPORT / REPORT MODAL */}
                     {showSupportModal && (
-                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setShowSupportModal(false)}>
-                            <form onSubmit={handleSubmitSupportReport} className="bg-[#081226] border border-blue-500/50 rounded-2xl max-w-md w-full p-5 space-y-3" onClick={e => e.stopPropagation()}>
+                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+                            <form onSubmit={handleSubmitSupportReport} className="bg-[#081226] border border-blue-800 rounded-2xl w-full max-w-md p-5 space-y-3">
                                 <div className="flex justify-between items-center">
-                                    <h3 className="text-xl font-black font-oswald text-blue-300 uppercase">Player Support & Report Center</h3>
+                                    <div className="flex items-center gap-2">
+                                        <PngIcon exactFile="support.png" name="support" className="w-6 h-6" />
+                                        <h3 className="font-oswald font-black text-xl text-white uppercase">Player Support &amp; Report</h3>
+                                    </div>
                                     <button type="button" onClick={() => setShowSupportModal(false)} className="text-gray-400 font-bold">X</button>
                                 </div>
-                                <p className="text-xs text-gray-400">Report bugs, cheating, disconnect abuse, or missing rewards directly to Staff & Developers.</p>
                                 <select value={reportCategory} onChange={e => setReportCategory(e.target.value)} className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-xs text-white">
                                     <option value="SUPPORT">General Support / Missing Reward</option>
-                                    <option value="CHEATING">Report Cheating / Exploit</option>
-                                    <option value="DISCONNECT">Report Ranked Disconnect Abuse</option>
-                                    <option value="BUG">Bug Report</option>
+                                    <option value="EXPLOIT_REPORT">Report Cheating / Exploit / Abuse</option>
+                                    <option value="BUG_REPORT">Report Technical Bug</option>
                                 </select>
-                                <input type="text" placeholder="Reported Player Username (optional)" value={reportTargetName} onChange={e => setReportTargetName(e.target.value)} className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-xs text-white" />
-                                <textarea rows="3" placeholder="Describe what happened..." value={reportDetails} onChange={e => setReportDetails(e.target.value)} className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-xs text-white" required />
+                                <input type="text" placeholder="Target Username (if reporting a player)" value={reportTargetName} onChange={e => setReportTargetName(e.target.value)} className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-xs text-white" />
+                                <textarea rows="3" placeholder="Describe your issue or report in detail..." value={reportDetails} onChange={e => setReportDetails(e.target.value)} className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-xs text-white" required />
                                 <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-xl font-black font-oswald uppercase text-sm">
                                     SUBMIT TICKET TO STAFF
                                 </button>
@@ -4529,73 +4500,135 @@
 
                     {/* SELL ON AUCTION HOUSE MODAL */}
                     {sellingItem && (
-                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setSellingItem(null)}>
-                            <div className="bg-[#081226] border border-yellow-500/50 rounded-2xl max-w-sm w-full p-5 space-y-4" onClick={e => e.stopPropagation()}>
-                                <h3 className="text-xl font-black font-oswald text-yellow-400 uppercase">List on Auction House</h3>
-                                <p className="text-xs text-gray-300">
-                                    Listing <strong>{sellingItem.player_name}</strong> ({sellingItem.player_ovr} OVR {sellingItem.player_pos})
-                                </p>
+                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+                            <div className="bg-[#081226] border border-amber-500/60 rounded-2xl w-full max-w-sm p-5 space-y-4">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="font-oswald font-black text-xl text-amber-400">LIST ON AUCTION HOUSE</h3>
+                                    <button onClick={() => setSellingItem(null)} className="text-gray-400 font-bold">X</button>
+                                </div>
+                                <div className="flex justify-center">
+                                    <UltimatePlayerCard player={sellingItem} size="sm" />
+                                </div>
                                 <div>
-                                    <label className="text-[10px] font-bold text-gray-400 uppercase block mb-1">Buyout Price (SC)</label>
+                                    <label className="text-[10px] font-bold uppercase text-gray-400">Buyout Price (SlackedOut Coins)</label>
                                     <input
                                         type="number"
                                         min="100"
-                                        step="100"
+                                        step="50"
                                         value={sellPriceInput}
-                                        onChange={(e) => setSellPriceInput(e.target.value)}
-                                        className="w-full bg-black border border-blue-900/60 rounded-lg p-2.5 text-sm font-bold text-yellow-400 outline-none"
+                                        onChange={e => setSellPriceInput(e.target.value)}
+                                        className="w-full mt-1 bg-black border border-blue-800 rounded-lg p-2.5 text-sm font-bold text-yellow-400"
                                     />
                                 </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <button onClick={() => setSellingItem(null)} className="bg-slate-900 py-2.5 rounded-lg text-xs font-bold text-gray-400">Cancel</button>
-                                    <button onClick={handleListOnAuction} className="bg-yellow-400 text-black py-2.5 rounded-lg text-xs font-black font-oswald uppercase">Post Listing</button>
-                                </div>
+                                <button onClick={handleListOnAuction} className="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-black font-oswald py-3 rounded-xl uppercase">
+                                    POST AUCTION LISTING
+                                </button>
                             </div>
                         </div>
                     )}
 
-                    {/* PACK ODDS PREVIEW MODAL */}
+                    {/* PACK ODDS & GUARANTEES PREVIEW MODAL */}
                     {previewPack && (
-                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setPreviewPack(null)}>
-                            <div className="bg-[#081226] border border-blue-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl" onClick={e => e.stopPropagation()}>
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <span className="text-[10px] font-black tracking-widest uppercase text-blue-400">{previewPack.tag}</span>
-                                        <h3 className="text-2xl font-black font-oswald text-white">{previewPack.name}</h3>
-                                    </div>
-                                    <button onClick={() => setPreviewPack(null)} className="w-8 h-8 rounded-full bg-slate-900 text-gray-400 font-bold">X</button>
+                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+                            <div className="bg-[#081226] border border-blue-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="font-oswald font-black text-xl text-white uppercase">{previewPack.name}</h3>
+                                    <button onClick={() => setPreviewPack(null)} className="text-gray-400 font-bold">X</button>
                                 </div>
-
-                                <p className="text-xs text-gray-300 leading-relaxed">{previewPack.desc}</p>
-
-                                <div className="bg-black/70 border border-blue-900/50 rounded-xl p-3 space-y-1.5">
-                                    <p className="text-[10px] font-black uppercase tracking-wider text-yellow-400">Pack Contents & Pull Odds</p>
-                                    <p className="text-xs text-gray-200 font-semibold">{previewPack.odds}</p>
-                                    <p className="text-[10px] text-gray-400">Includes {previewPack.cardsCount || 5} flip-to-reveal cards with custom PNG frame overlays.</p>
+                                <p className="text-xs text-gray-300">{previewPack.desc}</p>
+                                <div className="bg-black/60 border border-blue-900/50 rounded-xl p-3 space-y-1.5 text-xs">
+                                    <p className="font-bold text-blue-300">Pack Contents: {previewPack.cardsCount || 5} Player Cards</p>
+                                    <p className="font-bold text-yellow-400">Guaranteed Pull: {previewPack.guaranteed} ({RARITY_TIERS[previewPack.guaranteed]?.minOvr}+ OVR)</p>
+                                    {previewPack.odds && <p className="text-gray-300">Drop Odds: {previewPack.odds}</p>}
                                 </div>
-
-                                {previewPack.cat === 'Currency' ? (
-                                    <button
-                                        onClick={() => startPackOpening(previewPack)}
-                                        className="w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-black font-oswald tracking-widest uppercase py-3.5 rounded-xl text-base shadow-lg"
-                                    >
-                                        BUY & OPEN PACK • {previewPack.cost.toLocaleString()} SC
+                                <div className="flex gap-2">
+                                    <button onClick={() => setPreviewPack(null)} className="flex-1 bg-slate-800 py-3 rounded-xl text-xs font-bold uppercase">Close</button>
+                                    <button onClick={() => startPackOpening(previewPack)} className="flex-1 bg-yellow-400 text-black py-3 rounded-xl text-xs font-black font-oswald uppercase">
+                                        {previewPack.cost === 0 ? 'CLAIM NOW' : `BUY • ${previewPack.cost.toLocaleString()} SC`}
                                     </button>
-                                ) : (
-                                    <button
-                                        disabled={!((previewPack.reqType === 'wins' && wins >= previewPack.req) || (previewPack.reqType === 'streak' && streak >= previewPack.req) || (previewPack.reqType === 'games_played' && gamesPlayed >= previewPack.req))}
-                                        onClick={() => startPackOpening(previewPack)}
-                                        className="w-full bg-green-500 disabled:bg-gray-800 disabled:text-gray-500 text-black font-black font-oswald tracking-widest uppercase py-3.5 rounded-xl text-base"
-                                    >
-                                        CLAIM REWARD PACK
-                                    </button>
-                                )}
+                                </div>
                             </div>
                         </div>
                     )}
 
-                    {/* FULL-SCREEN ANIMATED PACK RIPPING & UNREVEALED CARD FLIP MODAL */}
-                    {activePackData && (
+                    {/* CPU DIFFICULTY MODAL */}
+                    {showCpuModal && (
+                        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-md">
+                            <div className="bg-[#081226] border border-blue-800/60 w-full max-w-md rounded-2xl p-5 space-y-4">
+                                <div className="flex justify-between items-center">
+                                    <div>
+                                        <h3 className="font-black font-oswald text-xl tracking-wider text-white">SELECT CPU DIFFICULTY</h3>
+                                        <p className="text-[11px] text-gray-400">Play a full 4-quarter GameCast match vs AI</p>
+                                    </div>
+                                    <button onClick={() => setShowCpuModal(false)} className="bg-gray-800 w-8 h-8 rounded-full font-bold text-sm">X</button>
+                                </div>
+                                <div className="space-y-2.5">
+                                    {CPU_DIFFICULTIES.map(diff => (
+                                        <button
+                                            key={diff.id}
+                                            onClick={() => startCpuMatch(diff)}
+                                            className={`w-full p-3.5 rounded-xl border ${diff.color} ${diff.badge} text-left flex justify-between items-center hover:scale-[1.01] transition-transform`}
+                                        >
+                                            <div>
+                                                <p className="font-black font-oswald text-base uppercase">{diff.name}</p>
+                                                <p className="text-[11px] text-gray-300 mt-0.5">{diff.desc}</p>
+                                            </div>
+                                            <span className="text-xs font-black bg-black/60 px-2.5 py-1 rounded border border-white/10 shrink-0 ml-2">
+                                                {diff.ovr} OVR
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* LINEUP CARD PICKER MODAL */}
+                    {selectingPos && (
+                        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-md">
+                            <div className="bg-[#081226] border border-blue-900/60 w-full max-w-3xl rounded-2xl p-4 space-y-4 max-h-[85vh] overflow-y-auto">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="font-bold text-lg font-oswald">SELECT STARTER FOR {selectingPos}</h3>
+                                    <button onClick={() => setSelectingPos(null)} className="bg-gray-800 w-8 h-8 rounded-full font-bold">X</button>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                    {inventory.filter(p => {
+                                        const basePos = selectingPos.replace(/[0-9]/g, '');
+                                        const itemPos = p.player_pos || p.pos;
+                                        if (basePos === 'OL') return ['OT', 'OG', 'OL'].includes(itemPos);
+                                        return itemPos === basePos;
+                                    }).map((p, idx) => (
+                                        <div key={idx} className="flex flex-col gap-1.5">
+                                            <UltimatePlayerCard
+                                                player={p}
+                                                size="sm"
+                                                chemBoost={getCardChemBoost(p)}
+                                                onFlipSound={() => playSound('sfx-flip')}
+                                                onSelectAction={(chosen) => {
+                                                    playSound('sfx-click');
+                                                    setLineup({ ...lineup, [selectingPos]: chosen });
+                                                    setSelectingPos(null);
+                                                }}
+                                            />
+                                            <button
+                                                onClick={() => {
+                                                    playSound('sfx-click');
+                                                    setLineup({ ...lineup, [selectingPos]: p });
+                                                    setSelectingPos(null);
+                                                }}
+                                                className="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-black font-oswald text-xs py-1.5 rounded uppercase"
+                                            >
+                                                EQUIP {selectingPos}
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* INTERACTIVE PACK OPENING MODAL */}
+                    {activePackData && packResults.length > 0 && (
                         <PackOpeningModal
                             pack={activePackData}
                             cards={packResults}
@@ -4604,106 +4637,26 @@
                         />
                     )}
 
-                    {/* LINEUP PLAYER SELECTION MODAL */}
-                    {selectingPos && (
-                        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col p-4">
-                            <div className="flex justify-between items-center border-b border-blue-900/50 pb-3 mb-4">
-                                <div>
-                                    <h3 className="text-xl font-black font-oswald">SELECT STARTER FOR {selectingPos}</h3>
-                                    <p className="text-xs text-gray-400">Tap Equip Starter on the card back or tap below</p>
-                                </div>
-                                <button onClick={() => setSelectingPos(null)} className="bg-slate-800 w-9 h-9 rounded-full flex items-center justify-center font-bold">X</button>
-                            </div>
-                            <div className="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-10">
-                                {inventory
-                                    .filter(item => {
-                                        const basePos = selectingPos.replace(/[0-9]/g, '');
-                                        const itemPos = item.player_pos || item.pos;
-                                        if (basePos === 'OL') return ['OT', 'OG', 'OL'].includes(itemPos);
-                                        return itemPos === basePos;
-                                    })
-                                    .sort((a, b) => (b.player_ovr || b.ovr) - (a.player_ovr || a.ovr))
-                                    .map((item, idx) => (
-                                        <div key={item.id || idx} className="flex flex-col gap-1.5">
-                                            <UltimatePlayerCard
-                                                player={item}
-                                                size="sm"
-                                                chemBoost={getCardChemBoost(item)}
-                                                onFlipSound={() => playSound('sfx-flip')}
-                                                onSelectAction={(p) => {
-                                                    setLineup(prev => ({ ...prev, [selectingPos]: p }));
-                                                    setSelectingPos(null);
-                                                }}
-                                            />
-                                            <button
-                                                onClick={() => {
-                                                    playSound('sfx-click');
-                                                    setLineup(prev => ({ ...prev, [selectingPos]: item }));
-                                                    setSelectingPos(null);
-                                                }}
-                                                className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black text-xs py-1.5 rounded uppercase font-oswald"
-                                            >
-                                                Equip {item.player_name}
-                                            </button>
-                                        </div>
-                                    ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* GAMES VS CPU DIFFICULTY MODAL */}
-                    {showCpuModal && (
-                        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-                            <div className="bg-[#081226] border border-blue-900/60 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
-                                <div className="flex justify-between items-center border-b border-blue-900/50 pb-3">
-                                    <div>
-                                        <h3 className="text-2xl font-black font-oswald tracking-wide">GAMES VS CPU</h3>
-                                        <p className="text-xs text-gray-400">Select difficulty • Earn 500–1,000 SC on win</p>
-                                    </div>
-                                    <button onClick={() => setShowCpuModal(false)} className="w-8 h-8 rounded-full bg-slate-900 text-gray-400 font-bold">X</button>
-                                </div>
-                                <div className="space-y-2.5">
-                                    {CPU_DIFFICULTIES.map(diff => (
-                                        <button
-                                            key={diff.id}
-                                            onClick={() => startCpuMatch(diff)}
-                                            className={`w-full text-left p-3.5 rounded-xl border ${diff.color} ${diff.badge} hover:scale-[1.01] transition-all flex justify-between items-center`}
-                                        >
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-black font-oswald text-lg uppercase">{diff.name}</span>
-                                                    <span className="text-[10px] font-bold bg-black/60 px-2 py-0.5 rounded text-white">CPU {diff.ovr} OVR</span>
-                                                </div>
-                                                <p className="text-[11px] text-gray-300 mt-0.5">{diff.desc}</p>
-                                            </div>
-                                            <span className="text-xs font-black uppercase bg-white/10 px-2.5 py-1.5 rounded-lg">PLAY</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* FLOATING ROLE ICON & SERVER-AUTHORIZED ADMIN COMMAND CENTER */}
+                    {/* FLOATING DRAGGABLE ROLE BUTTON (OWNER / DEV / STAFF) */}
                     {isAdminStaff && (
-                        <>
-                            <DraggableRoleBtn onClick={() => { playSound('sfx-click'); setShowAdminPanel(true); }} role={userRole} />
-                            {showAdminPanel && (
-                                <AdminCommandCenter
-                                    onClose={() => setShowAdminPanel(false)}
-                                    role={userRole}
-                                    currentUser={session.user}
-                                    playersList={allPlayers}
-                                    onRefreshPlayers={fetchAllPlayers}
-                                    inventory={inventory}
-                                    setInventory={setInventory}
-                                    setCoins={setCoins}
-                                    onRefreshDynamicData={fetchDynamicData}
-                                    playSound={playSound}
-                                    fullPlayerDb={fullPlayerDb}
-                                />
-                            )}
-                        </>
+                        <DraggableRoleBtn role={userRole} onClick={() => { playSound('sfx-click'); setShowAdminPanel(true); }} />
+                    )}
+
+                    {/* PERSISTENT SERVER-AUTHORIZED ADMIN / DEVELOPER / OWNER DASHBOARD */}
+                    {showAdminPanel && isAdminStaff && (
+                        <AdminCommandCenter
+                            onClose={() => setShowAdminPanel(false)}
+                            role={userRole}
+                            currentUser={session.user}
+                            playersList={allPlayers}
+                            onRefreshPlayers={fetchAllPlayers}
+                            inventory={inventory}
+                            setInventory={setInventory}
+                            setCoins={setCoins}
+                            onRefreshDynamicData={fetchDynamicData}
+                            playSound={playSound}
+                            fullPlayerDb={fullPlayerDb}
+                        />
                     )}
                 </div>
             );
